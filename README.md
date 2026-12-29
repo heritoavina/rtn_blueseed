@@ -4,7 +4,12 @@ Application numérique qui reproduit le livre de comptes tenu à la main dans un
 
 C'est un **système de suivi financier journalier**, pas un logiciel de gestion de stock ni de comptabilité générale.
 
-> **État du projet : initialisation.** La pile technique n'est pas encore choisie et les règles de calcul restent à confirmer (voir [Questions ouvertes](#questions-ouvertes)).
+> **État du projet : initialisation.** Site web d'abord, application mobile ensuite. Les règles de calcul restent à confirmer (voir [Questions ouvertes](#questions-ouvertes)).
+
+- [Techno et architecture](docs/ARCHITECTURE.md) (Quasar, NestJS, PostgreSQL)
+- [Planning](docs/PLANNING.md)
+- [Design](docs/DESIGN.md) (menu latéral et tableau de bord)
+- [Assistant IA](docs/ASSISTANT_IA.md) (discussion avec Claude sur les comptes, en lecture seule)
 
 ## Principes de fonctionnement
 
@@ -87,7 +92,8 @@ La validation est **définitive** : une journée validée ne peut plus être mod
 
 **Historique**
 - [ ] Consulter les journées et récapitulations précédentes
-- [ ] Rechercher une journée par date
+- [ ] Calendrier : cliquer sur une date pour revoir ses opérations et sa récapitulation
+- [ ] Repérer dans le calendrier les journées en brouillon et validées
 - [ ] Comparer plusieurs journées
 
 **Exportation**
@@ -140,6 +146,6 @@ Priorités : simplicité, rapidité de saisie, fiabilité des calculs, traçabil
 
 1. Répondre aux questions ouvertes avec l'utilisateur du cahier, à partir de pages réelles.
 2. Rédiger les règles de calcul et les vérifier sur quelques journées du cahier.
-3. Choisir la pile technique.
+3. Valider la [pile technique proposée](docs/ARCHITECTURE.md).
 4. Maquetter les écrans de saisie et de récapitulation.
 5. Développer la saisie, puis la récapitulation, l'historique et les exports.
