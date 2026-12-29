@@ -5,19 +5,26 @@ Référence : la vue « Dashboards » d'Odoo (menu à gauche, filtre en haut, ca
 ## Disposition
 
 ```
-┌────────────────┬──────────────────────────────────────────────┐
-│ ≡ Menu         │ Tableau de bord            Période ▾         │
-│                ├──────────────────────────────────────────────┤
-│ Tableau de bord│ [Entrées] [Dépenses] [Solde] [Vente Tsena]   │
-│ Journée du jour│                                              │
-│ Calendrier     │ Évolution par jour (courbe)                  │
-│                │                                              │
-│ RUBRIQUES      │ Dernières entrées     Dernières dépenses     │
-│  Vente Tsena   │ Date Libellé Montant  Date Libellé Montant   │
-│  Dépenses      │                                              │
-│  …             │                                              │
-│ Assistant IA   │                                              │
-└────────────────┴──────────────────────────────────────────────┘
+┌───────────────────┬──────────────────────────────────────────────┐
+│ ≡ Menu            │ Tableau de bord            Période ▾         │
+│                   │                                              │
+│ Tableau de bord   │ [Entrées] [Dépenses] [Solde] [Vente Tsena]   │
+│ Journée du jour   │                                              │
+│ Calendrier        │ Évolution par jour (courbe)                  │
+│ Historique        │                                              │
+│                   │ Dernières entrées     Dernières dépenses     │
+│ RUBRIQUES         │ Date Libellé Montant  Date Libellé Montant   │
+│  Vente Tsena      │                                              │
+│  Dépenses         │                                              │
+│  Vente gros payé  │                                              │
+│  Vola autre       │                                              │
+│  Mvola            │                                              │
+│  Vente gros livré │                                              │
+│  Transfer         │                                              │
+│  Achat avy @Tsena │                                              │
+│  Non livré        │                                              │
+│  Arrivage         │                                (💬 Assistant)│
+└───────────────────┴──────────────────────────────────────────────┘
 ```
 
 ## Menu latéral (gauche, repliable)
@@ -26,10 +33,27 @@ Référence : la vue « Dashboards » d'Odoo (menu à gauche, filtre en haut, ca
 - Journée du jour
 - Calendrier
 - Historique
-- Rubriques : Vente Tsena, Dépenses, Vente gros payé, Vente gros livré, Transfer, Achat avy @Tsena, Non livré, Arrivage, Mvola, Vola autre
-- Assistant IA
+- Rubriques, dans cet ordre :
+  1. Vente Tsena
+  2. Dépenses
+  3. Vente gros payé
+  4. Vola autre
+  5. Mvola
+  6. Vente gros livré
+  7. Transfer
+  8. Achat avy @Tsena
+  9. Non livré
+  10. Arrivage
 
 Sur mobile, le menu glisse par-dessus l'écran et se ferme après un choix.
+
+## Assistant IA (en bas à droite)
+
+Un bouton rond flottant, visible sur toutes les pages, ouvre une petite fenêtre de discussion sans quitter la page en cours.
+
+- Fenêtre d'environ 360 × 500 px : historique, champ de saisie, bouton Envoyer.
+- Boutons Réduire et Fermer ; la conversation est conservée quand on réduit.
+- Sur mobile, la fenêtre s'ouvre en plein écran.
 
 ## Tableau de bord
 
@@ -56,15 +80,36 @@ Comme dans Odoo, le bouton principal est **en haut à gauche** de la page, à c�
 | Calendrier | Clic sur une date sans journée | Proposer de créer la journée |
 
 - `Entrée` enregistre la ligne et en ouvre une nouvelle, pour saisir vite.
-- Sur mobile, le bouton devient un bouton rond `+` en bas à droite.
+- Sur mobile, le bouton devient un bouton rond `+` en bas à gauche (la droite est réservée à l'assistant).
 - Sur une journée validée, les boutons de création sont masqués.
 
-## Composants Quasar
+## Entrées et sorties
 
-| Élément | Composant |
+Chaque ligne porte une étiquette, proposée automatiquement selon la rubrique et modifiable tant que la journée est en brouillon.
+
+| Étiquette | Couleur | Signe | Effet sur le solde |
+|---|---|---|---|
+| Entrée | Vert | `+` | Ajoutée |
+| Sortie | Rouge | `−` | Soustraite |
+| Neutre | Gris | aucun | Affichée, non comptée |
+
+`Solde de la journée = total des entrées − total des sorties`
+
+Le signe accompagne toujours la couleur, pour rester lisible à l'impression et pour les daltoniens.
+
+Valeurs par défaut, **à confirmer avec l'utilisateur du cahier** :
+
+| Rubrique | Par défaut |
 |---|---|
-| Menu latéral | `QLayout`, `QDrawer` |
-| Cartes | `QCard` |
-| Listes et tableaux | `QTable` |
-| Calendrier | `QDate` |
-| Courbe | Chart.js avec `vue-chartjs` |
+| Vente Tsena, Vente gros payé | Entrée |
+| Dépenses, Achat avy @Tsena | Sortie |
+| Vente gros livré, Non livré, Arrivage | Neutre |
+| Mvola, Transfer, Vola autre | À choisir à la saisie |
+
+## Connexion, validation et backoffice
+
+- **Connexion :** identifiant, mot de passe, bouton « Se connecter ».
+- **Validation :** bouton « Valider la journée », puis fenêtre de confirmation avec la date, les totaux, l'avertissement et les boutons « Annuler » et « Valider définitivement ».
+- **Journée non modifiable :** mention « Validée » ou « Verrouillée, non validée ».
+- **Filtre par date :** sur le tableau de bord, les rubriques et l'historique.
+- **Backoffice :** menu « Utilisateurs », visible par l'admin et le développeur.

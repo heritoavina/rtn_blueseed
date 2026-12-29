@@ -6,8 +6,8 @@ C'est un **système de suivi financier journalier**, pas un logiciel de gestion 
 
 > **État du projet : initialisation.** Site web d'abord, application mobile ensuite. Les règles de calcul restent à confirmer (voir [Questions ouvertes](#questions-ouvertes)).
 
-- [Techno et architecture](docs/ARCHITECTURE.md) (Quasar, NestJS, PostgreSQL)
-- [Planning](docs/PLANNING.md)
+Les technos et la planification sont prises en charge par une autre personne (piste évoquée par le manager : Quasar, basé sur Vue.js).
+
 - [Design](docs/DESIGN.md) (menu latéral et tableau de bord)
 - [Assistant IA](docs/ASSISTANT_IA.md) (discussion avec Claude sur les comptes, en lecture seule)
 
@@ -64,22 +64,42 @@ Vente Tsena
 
 La saisie se fait **comme dans Odoo** : un CRUD simple, avec pour chaque rubrique une liste de lignes que l'on ajoute, modifie ou supprime directement.
 
-| État | Opérations autorisées |
-|---|---|
-| Brouillon | Créer, lire, modifier, supprimer |
-| Validée | Lecture seule |
+| État | Quand | Droits |
+|---|---|---|
+| Ouverte | Le jour même | Créer, lire, modifier, supprimer |
+| Validée | Après le bouton « Valider » | Lecture seule |
+| Verrouillée | Dès le lendemain, sans validation | Lecture seule, signalée « non validée » |
 
-```
-Brouillon ──[ Valider ]──> Validée
-```
+- Tout fonctionne **en temps réel** : les totaux et les écrans se mettent à jour dès la saisie.
+- Le passage au lendemain se fait à minuit, heure de Madagascar, selon l'horloge du serveur.
+- Le bouton **Valider** clôture la journée à la main. Une fenêtre de confirmation affiche la date et les totaux, et avertit : « Après validation, plus aucune opération ne pourra être ajoutée, modifiée ou supprimée. Cette action est irréversible. »
+- Validation et verrouillage sont **définitifs** et appliqués côté serveur.
+- Les listes et le tableau de bord se **filtrent par date**.
 
-La validation est **définitive** : une journée validée ne peut plus être modifiée, ni rouverte. Ses opérations et sa récapitulation restent consultables. Cette règle doit être appliquée aussi côté serveur, pas seulement dans l'interface.
+## Comptes et rôles
+
+Connexion par identifiant et mot de passe. Il n'y a pas d'inscription libre : les comptes sont créés dans le **backoffice**, et les accès sont remis à la personne.
+
+| Droit (proposition) | Développeur | Admin | Agent |
+|---|---|---|---|
+| Saisir et valider la journée | Non | Oui | Oui |
+| Consulter l'historique et le tableau de bord | Oui | Oui | Oui |
+| Créer et désactiver les comptes agents | Oui | Oui | Non |
+| Créer les comptes admin | Oui | Non | Non |
+| Maintenance technique | Oui | Non | Non |
+
+Sécurité, sans compliquer l'usage :
+- Mot de passe stocké haché, jamais en clair.
+- Mot de passe provisoire, à changer à la première connexion.
+- Blocage temporaire après plusieurs échecs.
+- HTTPS et expiration de la session.
+- Un compte est désactivé, pas supprimé, pour garder la trace de ses saisies.
 
 ## Fonctionnalités
 
 **Gestion journalière**
 - [ ] Créer une journée
-- [ ] Ajouter, modifier et supprimer une opération (journée en brouillon)
+- [ ] Ajouter, modifier et supprimer une opération (journée ouverte)
 - [ ] Consulter les opérations d'une journée
 - [ ] Valider une journée, avec demande de confirmation
 - [ ] Afficher une journée validée en lecture seule
@@ -135,6 +155,8 @@ Priorités : simplicité, rapidité de saisie, fiabilité des calculs, traçabil
 
 | Question | Enjeu |
 |---|---|
+| Une opération oubliée après minuit : comment la corriger ? | Verrouillage définitif |
+| Le développeur doit-il voir les montants réels ? | Confidentialité |
 | « Vente gros payé » et « Vente gros livré » sont-ils indépendants ? | Règles de calcul |
 | « Non livré » est-il une dette, une vente en attente ou autre chose ? | Traitement |
 | Mvola est-il une entrée, une sortie ou un compte de paiement ? | Exactitude du solde |
@@ -146,6 +168,5 @@ Priorités : simplicité, rapidité de saisie, fiabilité des calculs, traçabil
 
 1. Répondre aux questions ouvertes avec l'utilisateur du cahier, à partir de pages réelles.
 2. Rédiger les règles de calcul et les vérifier sur quelques journées du cahier.
-3. Valider la [pile technique proposée](docs/ARCHITECTURE.md).
+3. Transmettre cette définition à la personne chargée des technos et de la planification.
 4. Maquetter les écrans de saisie et de récapitulation.
-5. Développer la saisie, puis la récapitulation, l'historique et les exports.
