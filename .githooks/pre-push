@@ -1,0 +1,3 @@
+#!/bin/sh
+# PostgreSQL doit tourner : kiri compose up -d postgres
+exec npm test

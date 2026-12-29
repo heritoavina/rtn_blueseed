@@ -170,3 +170,7 @@ Priorités : simplicité, rapidité de saisie, fiabilité des calculs, traçabil
 2. Rédiger les règles de calcul et les vérifier sur quelques journées du cahier.
 3. Transmettre cette définition à la personne chargée des technos et de la planification.
 4. Maquetter les écrans de saisie et de récapitulation.
+
+## Carte du projet
+
+[Carte des fonctionnalités](docs/carte-fonctionnalites.md) — vérification : `npm run carte:check`.

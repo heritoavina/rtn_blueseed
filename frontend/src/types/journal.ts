@@ -1,0 +1,27 @@
+export type Direction = 'in' | 'out' | 'neutral';
+export type JournalStatus = 'open' | 'validated' | 'locked';
+
+export interface Category {
+  id: string;
+  name: string;
+  defaultDirection: Direction | null;
+}
+
+export interface OperationInput {
+  categoryId: string;
+  label: string;
+  amount: number;
+  direction: Direction;
+  note: string;
+}
+
+export interface Operation extends OperationInput {
+  id: number;
+}
+
+export interface Journal {
+  date: string;
+  status: JournalStatus;
+  operations: Operation[];
+  totals: { income: number; expense: number; balance: number };
+}

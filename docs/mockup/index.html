@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rtn, maquette interactive</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--brun:#1E3A8A;--dos:#132457;--ambre:#E8B84B;--page:#E8EEFB;--papier:#F6F8FB;--filet:#C9D6EE;--pierre:#5B6579;--encre:#111827;--in:#166534;--out:#B91C1C;--neu:#4B5563;--focus:#A16207;--rayon:4px;--titre:'Barlow Condensed',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--encre);font:16px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--titre);font-weight:800;line-height:1.15;margin:0}h1{font-size:28px}h2{font-size:19px;margin:28px 0 12px}h3{font-size:17px;margin-bottom:8px}
+a{color:var(--brun)}
+button,input,select{font:inherit;color:inherit}
+input,select{min-height:44px;border:1px solid var(--pierre);border-radius:10px;background:#fff;padding:8px 12px;max-width:100%}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border-radius:var(--rayon);border:2px solid var(--brun);background:var(--brun);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.sec{background:transparent;color:var(--brun)}.btn.risk{background:#fff;color:var(--out);border-color:var(--out)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.demo{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--encre);color:#fff;padding:6px 12px;font-size:14px}
+.demo select,.demo button{min-height:32px;padding:2px 10px;border-radius:8px;border:1px solid #fff6;background:var(--encre);color:#fff;cursor:pointer}
+.demo b{color:var(--ambre)}
+.shell{display:flex;min-height:calc(100vh - 46px)}
+nav{width:240px;flex:none;background:var(--dos);color:#FFFBEB;padding:12px 8px}
+nav .logo{display:flex;align-items:center;gap:10px;font:800 24px var(--titre);padding:4px 10px 16px}
+nav a{display:flex;justify-content:space-between;color:inherit;text-decoration:none;padding:9px 10px;border-radius:8px}
+nav a:hover{background:#ffffff14}nav a[aria-current]{background:var(--brun);box-shadow:inset 0 -3px var(--ambre)}
+nav p{margin:18px 10px 6px;font-size:13px;color:var(--ambre)}
+.collapsed nav{display:none}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{display:flex;gap:12px;align-items:center;background:var(--brun);color:#fff;border-bottom:5px solid var(--ambre);padding:8px 16px}
+header .who{margin-left:auto;text-align:right;font-size:14px}
+header button{background:none;border:1px solid #fff8;color:#fff;border-radius:10px;min-height:40px;padding:4px 12px;cursor:pointer}
+.content{padding:20px clamp(16px,3vw,36px) 100px;max-width:1200px;width:100%}
+.titre{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.etat{display:inline-block;padding:2px 10px;border-radius:8px;font-weight:700;border:2px solid currentColor;background:#fff;font-size:14px}
+.in{color:var(--in)}.out{color:var(--out)}.neu{color:var(--neu)}.brouillon{color:var(--brun)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:9px 10px;border-bottom:1px solid var(--filet);text-align:left}th{font-size:14px;color:var(--pierre)}
+.num{text-align:right;white-space:nowrap;font-weight:700}
+tr.total td{border-bottom:5px double var(--encre);font-weight:700;font-size:18px}
+tr.click{cursor:pointer}tr.click:hover{background:var(--page)}
+.cartes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2px;background:var(--filet);border:2px solid var(--filet)}
+.carte{background:#fff;padding:16px}.carte strong{display:block;font:800 clamp(22px,2.4vw,30px) var(--titre);white-space:nowrap}
+.flash{animation:flash 1.6s ease-out}@keyframes flash{from{background:var(--ambre)}to{background:#fff}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px}
+.saisie{display:grid;grid-template-columns:2fr 1fr 1fr 2fr auto;gap:8px;background:var(--page);padding:12px;align-items:end}
+.saisie label{display:flex;flex-direction:column;font-size:13px;gap:2px}
+.rubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:2px;background:var(--filet);border:2px solid var(--filet)}
+.rubs a{background:#fff;padding:14px;text-decoration:none;color:inherit}.rubs a:hover{background:var(--page)}.rubs b{display:block}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;background:var(--filet);border:2px solid var(--filet)}
+.cal>*{background:#fff;border:0;min-height:72px;padding:6px;text-align:left;font-size:13px}.cal button{cursor:pointer}.cal .h{min-height:0;font-weight:700}.cal .today{box-shadow:inset 0 0 0 3px var(--brun)}
+.login{min-height:calc(100vh - 46px);display:grid;place-items:center;background:var(--brun);padding:16px}
+.login form{background:var(--papier);padding:32px;border-radius:6px 20px 20px 6px;border-left:30px solid var(--dos);width:min(420px,100%);display:flex;flex-direction:column;gap:10px}
+.login label{display:flex;flex-direction:column;gap:4px}
+dialog{border:0;border-radius:16px;padding:24px;max-width:440px;width:calc(100% - 32px)}dialog::backdrop{background:#1c1917b0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--encre);color:#fff;padding:12px 18px;border-radius:12px;z-index:30;max-width:calc(100% - 32px)}#toast:empty{display:none}
+#tour{position:fixed;left:16px;bottom:84px;background:var(--ambre);padding:14px 18px;border-radius:14px;max-width:340px;font-weight:700;z-index:25;box-shadow:0 8px 24px #0004}#tour[hidden]{display:none}
+.chat-btn{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;border:0;background:var(--brun);color:#fff;font:800 15px var(--titre);cursor:pointer;z-index:20}
+.chat{position:fixed;right:18px;bottom:84px;width:360px;height:500px;max-height:calc(100vh - 110px);background:#fff;border:2px solid var(--brun);border-radius:16px;display:flex;flex-direction:column;z-index:20;overflow:hidden}
+.chat[hidden]{display:none}.chat header{padding:6px 12px;border-bottom-width:3px}.chat .msgs{flex:1;overflow:auto;padding:12px}.chat form{display:flex;gap:6px;padding:8px}.chat input{flex:1;min-width:0}
+.msg{padding:10px 12px;border-radius:12px;margin-bottom:8px;background:var(--page)}.msg.moi{background:var(--brun);color:#fff;margin-left:40px}
+.fab{display:none}
+h1{font-size:38px;text-transform:uppercase}h2{font-size:24px}.carte strong{font-size:clamp(30px,3.2vw,40px)}
+.etat{border:4px double currentColor;border-radius:4px;transform:rotate(-4deg);font-family:var(--titre);font-size:17px;text-transform:uppercase;letter-spacing:.04em}
+.login form{border-radius:4px;border-left-width:0;border-top:10px solid var(--ambre);align-items:stretch;text-align:center}.login label{text-align:left}
+@media(max-width:760px){
+ nav{position:fixed;inset:0 auto 0 0;z-index:15;overflow:auto;display:none}.open nav{display:block}
+ .saisie{grid-template-columns:1fr 1fr}.saisie .large{grid-column:1/-1}
+ .titre>[data-act=quick],.titre>[data-act=focus]{display:none}
+ .fab{display:grid;place-items:center;position:fixed;left:18px;bottom:18px;width:56px;height:56px;border-radius:50%;background:var(--brun);color:#fff;font-size:30px;border:0;z-index:12}
+ .chat{inset:0;width:auto;height:auto;max-height:none;border-radius:0}
+ .cal>*{min-height:56px;padding:3px;font-size:11px}
+ header .who small{display:none}
+}
+@media print{.demo,nav,header,.chat-btn,.chat,.fab,.btn,.saisie,#toast,#tour{display:none!important}.content{padding:0}}
+</style>
+</head>
+<body>
+<div class="demo">
+  <b>Maquette</b><span>données fictives, rien n’est enregistré</span>
+  <label>Rôle <select id="role"><option value="agent">Agent</option><option value="admin">Admin</option><option value="developer">Développeur</option></select></label>
+  <button id="colleague">Simuler la saisie d’un collègue</button>
+  <button id="play">Lancer la visite</button>
+  <button id="reset">Réinitialiser</button>
+</div>
+<div id="app"></div>
+<dialog id="dlg" aria-modal="true"></dialog>
+<div id="toast" role="status"></div>
+<div id="tour" hidden></div>
+<div id="chatbox"></div>
+<script>
+const TODAY='2026-12-29';
+const CATS=[['vente-tsena','Vente Tsena','in'],['depenses','Dépenses','out'],['vente-gros-paye','Vente gros payé','in'],['vola-autre','Vola autre',null],['mvola','Mvola',null],['vente-gros-livre','Vente gros livré','neutral'],['transfer','Transfer',null],['achat-avy-tsena','Achat avy @Tsena','out'],['non-livre','Non livré','neutral'],['arrivage','Arrivage','neutral']];
+const cat=id=>CATS.find(c=>c[0]===id);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n.toLocaleString('fr-FR').replace(/\u202f/g,' ')+' Ar';
+const signed=o=>`<span class="${o.dir==='in'?'in':o.dir==='out'?'out':'neu'}">${o.dir==='in'?'+ ':o.dir==='out'?'− ':''}${money(o.amount)}</span>`;
+const dmy=d=>d.split('-').reverse().join('/');
+const shift=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+let db,role='agent',user=null,period=7,month='2026-12',compare=[];
+
+function seed(){
+  let r=7;const rnd=n=>(r=(r*48271)%2147483647)%n;
+  const days={};let id=1;
+  const names={in:['Vente comptoir','Vente client de passage','Vente en gros'],out:['Transport','Repas','Électricité','Achat marchandise'],neutral:['Colis en attente','Livraison client','Arrivage fournisseur']};
+  for(let i=89;i>=0;i--){
+    const date=shift(TODAY,-i);
+    if(i&&new Date(date+'T00:00:00Z').getUTCDay()===0)continue;
+    const ops=[];
+    for(let k=0;k<(i?5+rnd(5):4);k++){
+      const c=CATS[[0,0,0,1,2,7,4,5,8,9][rnd(10)]],dir=c[2]||'in';
+      ops.push({id:id++,cat:c[0],label:names[dir][rnd(names[dir].length)],amount:(5+rnd(dir==='out'?60:190))*1000,dir,note:'',by:rnd(3)?'agent':'admin'});
+    }
+    days[date]={validated:i>0&&i%9!==4,ops};
+  }
+  return {days,next:id,users:[{name:'admin',role:'admin',active:true},{name:'agent',role:'agent',active:true},{name:'dev',role:'developer',active:true}]};
+}
+db=seed();
+
+const status=d=>db.days[d].validated?'validated':d===TODAY?'open':'locked';
+const badge=d=>{const s=status(d);return s==='open'?'<span class="etat brouillon">Brouillon</span>':s==='validated'?'<span class="etat in">✓ Validée</span>':'<span class="etat neu">Verrouillée, non validée</span>'};
+const canWrite=()=>role!=='developer';
+const editable=d=>canWrite()&&db.days[d]&&status(d)==='open';
+const totals=ops=>{const s=k=>ops.filter(o=>o.dir===k).reduce((t,o)=>t+o.amount,0);return{income:s('in'),expense:s('out'),balance:s('in')-s('out')}};
+const opsBetween=(from,to)=>Object.entries(db.days).filter(([d])=>d>=from&&d<=to).flatMap(([date,j])=>j.ops.map(o=>({...o,date})));
+const toast=m=>{$('#toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').textContent='',3500)};
+const route=()=>location.hash.slice(2).split('/').filter(Boolean);
+const go=p=>{location.hash='#/'+p};
+
+/* ---------- identité ---------- */
+const stampLogo=(size,ink='currentColor')=>`<svg width="${size}" height="${size}" viewBox="0 0 300 300" role="img" aria-label="Logo rtn"><g fill="none" stroke="${ink}"><circle cx="150" cy="150" r="140" stroke-width="10"/><circle cx="150" cy="150" r="124" stroke-width="2"/><circle cx="150" cy="150" r="82" stroke-width="2"/></g><path id="haut" d="M47 150a103 103 0 0 1 206 0" fill="none"/><path id="bas" d="M33 150a117 117 0 0 0 234 0" fill="none"/><g fill="${ink}" font-family="Barlow Condensed" font-weight="600" font-size="30" letter-spacing="4"><text><textPath href="#haut" startOffset="50%" text-anchor="middle">COMPTES DU JOUR</textPath></text><text><textPath href="#bas" startOffset="50%" text-anchor="middle">ANTANANARIVO</textPath></text></g><text x="150" y="168" text-anchor="middle" font-family="Barlow Condensed" font-weight="800" font-size="86" fill="${ink}">RTN</text><path fill="#A16207" d="M104 182h92v7h-92zM104 194h92v3h-92z"/></svg>`;
+const smallStamp=`<svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#fff"><circle cx="50" cy="50" r="45" stroke-width="7"/><circle cx="50" cy="50" r="35" stroke-width="2"/></g><path fill="#E8B84B" d="M30 45h40v8H30zM30 59h40v4H30z"/></svg>`;
+const loginTitle=()=>`<div style="color:var(--brun);margin:auto">${stampLogo(190)}</div>`;
+
+/* ---------- pages ---------- */
+function loginPage(){return `<div class="login"><form data-form="login">${loginTitle()}<p>Le cahier, avec les comptes justes.</p>
+<label>Identifiant<input name="u" value="agent" required autocomplete="username"></label>
+<label>Mot de passe<input name="p" type="password" value="demo-demo" required autocomplete="current-password"></label>
+<button class="btn">Se connecter</button><small>Démo : « agent », « admin » ou « dev », avec n’importe quel mot de passe.</small><a href="#/password">Voir l’écran « mot de passe provisoire »</a></form></div>`}
+function passwordPage(){return `<div class="login"><form data-form="password"><h1>Nouveau mot de passe</h1><p>Votre mot de passe est provisoire. Choisissez le vôtre.</p>
+<label>Mot de passe provisoire<input name="a" type="password" required></label>
+<label>Nouveau mot de passe (8 caractères au moins)<input name="b" type="password" minlength="8" required></label>
+<button class="btn">Enregistrer</button><a href="#/login">Retour à la connexion</a></form></div>`}
+
+function periodSelect(){return `<label>Période <select data-change="period">${[[1,'Aujourd’hui'],[7,'7 jours'],[30,'30 jours'],[90,'90 jours']].map(([v,t])=>`<option value="${v}"${v===period?' selected':''}>${t}</option>`).join('')}</select></label>`}
+function chart(from){
+  const pts=Object.keys(db.days).filter(d=>d>=shift(TODAY,-Math.max(period,7)+1)&&d<=TODAY).sort().map(d=>({d,...totals(db.days[d].ops)}));
+  const max=Math.max(1,...pts.flatMap(p=>[p.income,p.expense]));
+  const x=i=>40+i*(900/Math.max(1,pts.length-1)),y=v=>190-v/max*170;
+  const line=(k,c,dash)=>`<polyline fill="none" stroke="${c}" stroke-width="3" ${dash?'stroke-dasharray="8 6"':''} points="${pts.map((p,i)=>x(i)+','+y(p[k])).join(' ')}"/>${pts.length<35?pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p[k])}" r="4" fill="${c}"><title>${dmy(p.d)} : ${money(p[k])}</title></circle>`).join(''):''}`;
+  return `<svg viewBox="0 0 960 220" width="100%" role="img" aria-label="Entrées et dépenses par jour" style="background:#fff;border:2px solid var(--filet)">${[0,.5,1].map(f=>`<line x1="40" x2="940" y1="${y(max*f)}" y2="${y(max*f)}" style="stroke:var(--filet)"/>`).join('')}${line('income','#166534')}${line('expense','#B91C1C',true)}<text x="40" y="212" font-size="13" fill="#78716C">${dmy(pts[0].d)}</text><text x="940" y="212" font-size="13" fill="#78716C" text-anchor="end">${dmy(pts.at(-1).d)}</text></svg>
+  <p><span class="in">▬ Entrées (trait plein)</span> &nbsp; <span class="out">┅ Dépenses (pointillé)</span></p>`;
+}
+let previous={};
+function dashboardPage(){
+  const from=shift(TODAY,-period+1),ops=opsBetween(from,TODAY),before=opsBetween(shift(from,-period),shift(from,-1));
+  const t=totals(ops),b=totals(before),vt=l=>l.filter(o=>o.cat==='vente-tsena').reduce((s,o)=>s+o.amount,0);
+  const card=(name,val,old,bad)=>{const d=old?Math.round((val-old)/Math.abs(old)*100):null;
+    const f=previous[name]!==undefined&&previous[name]!==val+':'+period&&previous.period===period;previous[name]=val+':'+period;
+    return `<div class="carte${f?' flash':''}">${name}<strong>${money(val)}</strong>${d===null?'<small>pas de comparaison</small>':`<small class="${(d>0)!==!!bad?'in':'out'}">${d>0?'▲ +':d<0?'▼ -':''}${Math.abs(d)} % sur la période précédente</small>`}</div>`};
+  const cards=card('Entrées',t.income,b.income)+card('Dépenses',t.expense,b.expense,true)+card('Solde',t.balance,b.balance)+card('Vente Tsena',vt(ops),vt(before));
+  previous.period=period;
+  const last=k=>`<div class="scroll"><table><tr><th>Date</th><th>Libellé</th><th class="num">Montant</th></tr>${ops.filter(o=>o.dir===k).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,6).map(o=>`<tr class="click" data-go="journal/${o.date}" tabindex="0"><td>${dmy(o.date)}</td><td>${esc(o.label)}</td><td class="num">${signed(o)}</td></tr>`).join('')||'<tr><td colspan="3">Rien sur cette période.</td></tr>'}</table></div>`;
+  return `<div class="titre"><h1>Tableau de bord</h1>${canWrite()?'<button class="btn principal" data-act="quick">+ Nouvelle opération</button>':''}<span style="margin-left:auto">${periodSelect()}</span></div>
+  <p><span class="etat in">● En direct</span> se met à jour dès qu’une opération est saisie.</p>
+  <div class="cartes">${cards}</div><h2>Évolution par jour</h2>${chart(from)}
+  <div class="deux"><div><h2>Dernières entrées</h2>${last('in')}</div><div><h2>Dernières dépenses</h2>${last('out')}</div></div>`;
+}
+
+function form(date,fixed,op){
+  const c=op?op.cat:fixed||'vente-tsena',dir=op?op.dir:cat(c)[2]||'';
+  return `<form class="saisie" data-form="op" data-date="${date}" data-id="${op?op.id:''}">
+  <label class="large">Libellé<input name="label" required maxlength="200" value="${op?esc(op.label):''}"></label>
+  <label>Montant (Ar)<input name="amount" required inputmode="numeric" value="${op?op.amount:''}"></label>
+  <label>Étiquette<select name="dir" required><option value="">Choisir</option>${[['in','Entrée +'],['out','Sortie −'],['neutral','Neutre']].map(([v,t])=>`<option value="${v}"${v===dir?' selected':''}>${t}</option>`).join('')}</select></label>
+  <label class="large">${fixed?'Observation':'Rubrique'}${fixed?`<input name="note" value="${op?esc(op.note):''}"><input type="hidden" name="cat" value="${c}">`:`<select name="cat" data-change="cat">${CATS.map(x=>`<option value="${x[0]}"${x[0]===c?' selected':''}>${x[1]}</option>`).join('')}</select>`}</label>
+  <button class="btn">${op?'Modifier':'Ajouter'}</button></form>`;
+}
+function opsTable(date,ops,showCat){
+  const ed=editable(date),t=totals(ops);
+  return `<div class="scroll"><table><tr><th>Libellé</th>${showCat?'<th>Rubrique</th>':''}<th>Observation</th><th class="num">Montant</th>${ed?'<th></th>':''}</tr>
+  ${ops.map(o=>`<tr><td>${esc(o.label)}</td>${showCat?`<td>${cat(o.cat)[1]}</td>`:''}<td>${esc(o.note)}</td><td class="num">${signed(o)}</td>${ed?`<td class="num"><button class="btn sec" data-act="edit" data-date="${date}" data-id="${o.id}">Modifier</button> <button class="btn risk" data-act="del" data-date="${date}" data-id="${o.id}">Supprimer</button></td>`:''}</tr>`).join('')||`<tr><td colspan="5">Aucune opération.${ed?' Ajoutez la première ligne ci-dessous.':''}</td></tr>`}
+  <tr class="total"><td colspan="${showCat?3:2}">Solde (entrées − sorties)</td><td class="num">${money(t.balance)}</td>${ed?'<td></td>':''}</tr></table></div>`;
+}
+const exports=date=>`<div class="actions"><button class="btn sec" data-act="print">Imprimer / PDF</button><button class="btn sec" data-act="csv" data-date="${date}">Exporter pour Excel</button></div>`;
+function journalPage(date){
+  const j=db.days[date];
+  if(!j)return `<div class="titre"><h1>Journée du ${dmy(date)}</h1>${date===TODAY&&canWrite()?'<button class="btn principal" data-act="create">+ Nouvelle journée</button>':''}</div><p>${date===TODAY?'La journée n’est pas encore créée.':'Aucune journée à cette date.'}</p>`;
+  const t=totals(j.ops);
+  return `<div class="titre"><h1>Journée du ${dmy(date)}</h1>${badge(date)}${editable(date)?'<button class="btn principal" data-act="validate">Valider la journée</button>':''}</div>
+  <div class="cartes"><div class="carte">Entrées<strong class="in">+ ${money(t.income)}</strong></div><div class="carte">Sorties<strong class="out">− ${money(t.expense)}</strong></div><div class="carte">Solde<strong>${money(t.balance)}</strong></div></div>
+  <h2>Rubriques</h2><div class="rubs">${CATS.map(([id,n])=>{const l=j.ops.filter(o=>o.cat===id);return `<a href="#/categories/${id}/${date}"><b>${n}</b>${l.length} ligne${l.length>1?'s':''} · ${money(l.reduce((s,o)=>s+o.amount,0))}</a>`}).join('')}</div>
+  <h2>Toutes les opérations</h2>${opsTable(date,j.ops,true)}${editable(date)?form(date):''}${exports(date)}`;
+}
+function categoryPage(id,date=TODAY){
+  const c=cat(id),j=db.days[date];
+  if(!c)return notFound();
+  return `<div class="titre"><h1>${c[1]}</h1>${j?badge(date):''}${editable(date)?'<button class="btn principal" data-act="focus">+ Nouveau</button>':''}<label style="margin-left:auto">Date <input type="date" value="${date}" max="${TODAY}" data-change="catdate" data-cat="${id}"></label></div>
+  ${j?opsTable(date,j.ops.filter(o=>o.cat===id))+(editable(date)?form(date,id):''):`<p>Aucune journée à cette date.</p>${date===TODAY&&canWrite()?'<button class="btn" data-act="create">+ Nouvelle journée</button>':''}`}`;
+}
+function calendarPage(){
+  const first=month+'-01',offset=(new Date(first+'T00:00:00Z').getUTCDay()+6)%7;
+  let cells=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d=>`<div class="h">${d}</div>`).join('')+'<div></div>'.repeat(offset);
+  for(let d=first;d.startsWith(month);d=shift(d,1)){
+    const j=db.days[d],s=j&&status(d);
+    cells+=`<button class="${d===TODAY?'today':''}" data-go="journal/${d}"${d>TODAY?' disabled':''}><b>${+d.slice(8)}</b><br>${!j?'':s==='validated'?'<span class="in">✓ validée</span>':s==='open'?'<span class="brouillon">brouillon</span>':'<span class="neu">non validée</span>'}${j?`<br><small>${money(totals(j.ops).balance)}</small>`:''}</button>`;
+  }
+  return `<div class="titre"><h1>Calendrier</h1><button class="btn sec" data-act="month" data-n="-1" aria-label="Mois précédent">‹</button><b>${new Date(first+'T00:00:00Z').toLocaleDateString('fr-FR',{month:'long',year:'numeric',timeZone:'UTC'})}</b><button class="btn sec" data-act="month" data-n="1" aria-label="Mois suivant">›</button></div><div class="cal">${cells}</div>`;
+}
+function historyPage(){
+  const from=shift(TODAY,-period+1),dates=Object.keys(db.days).filter(d=>d>=from).sort().reverse();
+  const cmp=compare.filter(d=>db.days[d]).sort();
+  return `<div class="titre"><h1>Historique</h1><span style="margin-left:auto">${periodSelect()}</span></div><p>Cochez au moins deux journées pour les comparer.</p>
+  ${cmp.length>1?`<h2>Comparaison</h2><div class="scroll"><table><tr><th></th>${cmp.map(d=>`<th class="num">${dmy(d)}</th>`).join('')}</tr>${[['Entrées','income'],['Sorties','expense'],['Solde','balance']].map(([n,k])=>`<tr><td>${n}</td>${cmp.map(d=>`<td class="num">${money(totals(db.days[d].ops)[k])}</td>`).join('')}</tr>`).join('')}</table></div>`:''}
+  <h2>Journées</h2><div class="scroll"><table><tr><th>Comparer</th><th>Date</th><th>État</th><th class="num">Entrées</th><th class="num">Sorties</th><th class="num">Solde</th></tr>${dates.map(d=>{const t=totals(db.days[d].ops);return `<tr><td><input type="checkbox" data-change="compare" value="${d}" aria-label="Comparer le ${dmy(d)}"${compare.includes(d)?' checked':''}></td><td><a href="#/journal/${d}">${dmy(d)}</a></td><td>${badge(d)}</td><td class="num">${money(t.income)}</td><td class="num">${money(t.expense)}</td><td class="num">${money(t.balance)}</td></tr>`}).join('')}</table></div>`;
+}
+const manageable=r=>role==='developer'?r!=='developer':role==='admin'&&r==='agent';
+function usersPage(){
+  if(role==='agent')return `<h1>Accès refusé</h1><p>La gestion des comptes est réservée à l’admin et au développeur.</p>`;
+  const names={admin:'Admin',agent:'Agent',developer:'Développeur'};
+  return `<div class="titre"><h1>Utilisateurs</h1><button class="btn principal" data-act="newuser">+ Nouveau compte</button></div><div class="scroll"><table><tr><th>Identifiant</th><th>Rôle</th><th>État</th><th></th></tr>
+  ${db.users.map((u,i)=>`<tr><td>${esc(u.name)}</td><td>${names[u.role]}</td><td>${u.active?'<span class="etat in">Actif</span>':'<span class="etat neu">Désactivé</span>'}</td><td class="num">${manageable(u.role)?`<button class="btn ${u.active?'risk':'sec'}" data-act="toggle" data-i="${i}">${u.active?'Désactiver':'Réactiver'}</button>`:''}</td></tr>`).join('')}</table></div><p>Un compte se désactive, il n’est jamais supprimé : ses saisies restent tracées.</p>`;
+}
+const notFound=()=>'<h1>Page introuvable</h1><p><a href="#/dashboard">Revenir au tableau de bord</a></p>';
+
+/* ---------- cadre ---------- */
+function render(){
+  const [page='login',a,b]=route();
+  if(page==='login'||page==='password'){$('#app').innerHTML=page==='login'?loginPage():passwordPage();$('#chatbox').innerHTML='';return}
+  user=user||role;
+  const link=(href,t,cur)=>`<a href="#/${href}"${cur?' aria-current="page"':''}>${t}</a>`;
+  const nav=link('dashboard','Tableau de bord',page==='dashboard')+link('journal','Journée du jour',page==='journal')+link('calendar','Calendrier',page==='calendar')+link('history','Historique',page==='history')+'<p>Rubriques</p>'+CATS.map(c=>link('categories/'+c[0],c[1],page==='categories'&&a===c[0])).join('')+(role==='agent'?'':'<p>Backoffice</p>'+link('users','Utilisateurs',page==='users'));
+  const body=page==='dashboard'?dashboardPage():page==='journal'?journalPage(a||TODAY):page==='categories'?categoryPage(a,b):page==='calendar'?calendarPage():page==='history'?historyPage():page==='users'?usersPage():notFound();
+  const fab=canWrite()&&['dashboard','journal','categories'].includes(page);
+  $('#app').innerHTML=`<div class="shell"><nav aria-label="Menu principal"><div class="logo">${smallStamp}rtn</div>${nav}</nav>
+  <div class="main"><header><button data-act="menu" aria-label="Ouvrir ou fermer le menu">☰ Menu</button><span class="who"><b>${esc(user)}</b><br><small>${{agent:'Agent',admin:'Admin',developer:'Développeur, lecture seule'}[role]}</small></span><button data-go="login">Se déconnecter</button></header>
+  <main class="content">${body}</main></div></div>${fab?'<button class="fab" data-act="quick" aria-label="Nouvelle opération">+</button>':''}`;
+  if(!$('#chatbox').innerHTML)$('#chatbox').innerHTML=`<button class="chat-btn" data-act="chat" aria-label="Assistant">IA</button><section class="chat" hidden aria-label="Assistant"><header><b>Assistant</b><button data-act="chat" style="margin-left:auto">Fermer</button></header><div class="msgs"><div class="msg">Posez une question sur les comptes. Je lis, je ne modifie rien. (Réponses simulées.)</div></div><form data-form="chat"><input name="q" aria-label="Votre question" value="Quel est le solde d’aujourd’hui ?" required><button class="btn">Envoyer</button></form></section>`;
+}
+
+/* ---------- actions ---------- */
+function modal(html){const d=$('#dlg');d.innerHTML=html;d.showModal()}
+const closeModal=()=>$('#dlg').close();
+function ensureToday(){db.days[TODAY]=db.days[TODAY]||{validated:false,ops:[]}}
+function colleague(){
+  ensureToday();
+  if(db.days[TODAY].validated)return toast('La journée est validée : plus aucune saisie possible.');
+  const amount=(20+Math.floor(Math.random()*150))*1000,out=Math.random()<.3;
+  db.days[TODAY].ops.push({id:db.next++,cat:out?'depenses':'vente-tsena',label:out?'Transport (collègue)':'Vente (collègue)',amount,dir:out?'out':'in',note:'',by:'collègue'});
+  if(route()[0]!=='login')render();
+  toast(`Un collègue vient de saisir ${money(amount)}.`);
+}
+const acts={
+  menu:()=>document.body.classList.toggle(innerWidth>760?'collapsed':'open'),
+  create:()=>{ensureToday();render();toast('Journée créée.')},
+  focus:()=>$('[data-form=op] [name=label]').focus(),
+  quick:()=>{ensureToday();if(db.days[TODAY].validated)return toast('La journée est validée.');modal(`<h3>Nouvelle opération</h3>${form(TODAY,route()[0]==='categories'?route()[1]:null)}<div class="actions"><button class="btn sec" data-act="close">Fermer</button></div>`)},
+  close:closeModal,
+  edit:el=>{const op=db.days[el.dataset.date].ops.find(o=>o.id==el.dataset.id);modal(`<h3>Modifier la ligne</h3>${form(el.dataset.date,null,op)}<div class="actions"><button class="btn sec" data-act="close">Annuler</button></div>`)},
+  del:el=>modal(`<h3>Supprimer cette ligne ?</h3><p>${esc(db.days[el.dataset.date].ops.find(o=>o.id==el.dataset.id).label)}</p><div class="actions"><button class="btn sec" data-act="close">Annuler</button><button class="btn risk" data-act="delok" data-date="${el.dataset.date}" data-id="${el.dataset.id}">Supprimer</button></div>`),
+  delok:el=>{const j=db.days[el.dataset.date];j.ops=j.ops.filter(o=>o.id!=el.dataset.id);closeModal();render();toast('Ligne supprimée.')},
+  validate:()=>{const t=totals(db.days[TODAY].ops);modal(`<h3>Valider la journée du ${dmy(TODAY)}</h3><table><tr><td>Entrées</td><td class="num">${money(t.income)}</td></tr><tr><td>Sorties</td><td class="num">${money(t.expense)}</td></tr><tr class="total"><td>Solde</td><td class="num">${money(t.balance)}</td></tr></table><p><b>Après validation, plus aucune opération ne pourra être ajoutée, modifiée ou supprimée. Cette action est irréversible.</b></p><div class="actions"><button class="btn sec" data-act="close">Annuler</button><button class="btn" data-act="validok">Valider définitivement</button></div>`)},
+  validok:()=>{db.days[TODAY].validated=true;closeModal();render();toast('Journée validée.')},
+  month:el=>{const d=new Date(month+'-01T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+ +el.dataset.n);month=d.toISOString().slice(0,7);render()},
+  print:()=>window.print(),
+  csv:el=>{const cell=v=>{const s=String(v);return '"'+(/^[=+\-@]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"'};
+    const rows=[['Rubrique','Libellé','Montant','Étiquette','Observation'],...db.days[el.dataset.date].ops.map(o=>[cat(o.cat)[1],o.label,o.amount,{in:'Entrée',out:'Sortie',neutral:'Neutre'}[o.dir],o.note])];
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\n')],{type:'text/csv'}));a.download='journee-'+el.dataset.date+'.csv';a.click();URL.revokeObjectURL(a.href)},
+  newuser:()=>modal(`<h3>Nouveau compte</h3><form data-form="user" style="display:flex;flex-direction:column;gap:8px"><label>Identifiant<br><input name="name" required pattern="[a-z0-9._\\-]{3,30}" title="3 à 30 lettres minuscules ou chiffres"></label><label>Rôle<br><select name="role"><option value="agent">Agent</option>${role==='developer'?'<option value="admin">Admin</option>':''}</select></label><div class="actions"><button type="button" class="btn sec" data-act="close">Annuler</button><button class="btn">Créer le compte</button></div></form>`),
+  toggle:el=>{const u=db.users[el.dataset.i];u.active=!u.active;render();toast(u.active?'Compte réactivé.':'Compte désactivé.')},
+  chat:()=>{const c=$('.chat');c.hidden=!c.hidden}
+};
+const forms={
+  login:f=>{const u=f.u.value.trim()||'agent';role=u==='admin'?'admin':u==='dev'?'developer':'agent';user=u;$('#role').value=role;go('dashboard')},
+  password:()=>{toast('Mot de passe enregistré.');go('dashboard')},
+  op:(f,el)=>{
+    const date=el.dataset.date,amount=Number(f.amount.value.replace(/\s/g,''));
+    if(!Number.isInteger(amount)||amount<=0)return toast('Le montant doit être un nombre entier d’Ariary supérieur à zéro.');
+    if(!editable(date))return toast('Cette journée ne se modifie plus.');
+    const data={cat:f.cat.value,label:f.label.value.trim(),amount,dir:f.dir.value,note:f.note?f.note.value.trim():''};
+    if(!data.label)return toast('Le libellé est obligatoire.');
+    if(el.dataset.id)Object.assign(db.days[date].ops.find(o=>o.id==el.dataset.id),data);else db.days[date].ops.push({id:db.next++,by:user,...data});
+    if($('#dlg').open)closeModal();render();toast('Ligne enregistrée.');
+    if(!el.dataset.id)$('.content [data-form=op] [name=label]')?.focus();
+  },
+  user:f=>{const name=f.name.value;if(db.users.some(u=>u.name===name))return toast('Cet identifiant existe déjà.');db.users.push({name,role:f.role.value,active:true});closeModal();render();modal(`<h3>Compte créé</h3><p>Mot de passe provisoire à remettre à la personne :</p><p style="font:800 24px monospace">Kx7-mPq2-4TzR</p><p>Il ne sera plus affiché.</p><div class="actions"><button class="btn" data-act="close">J’ai noté</button></div>`)},
+  chat:f=>{const q=f.q.value,t=totals(db.days[TODAY]?.ops||[]),m=$('.msgs');m.insertAdjacentHTML('beforeend',`<div class="msg moi">${esc(q)}</div><div class="msg">Aujourd’hui ${dmy(TODAY)} : entrées ${money(t.income)}, sorties ${money(t.expense)}, solde ${money(t.balance)}.<br><small>Source : ${db.days[TODAY]?.ops.length||0} opérations du jour.</small></div>`);f.q.value='';m.scrollTop=m.scrollHeight}
+};
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]'),a=e.target.closest('[data-act]');
+  if(g)go(g.dataset.go);else if(a)acts[a.dataset.act](a);
+  if(e.target.closest('nav a'))document.body.classList.remove('open');
+});
+document.addEventListener('keydown',e=>{const g=e.target.closest?.('tr[data-go]');if(g&&e.key==='Enter')go(g.dataset.go)});
+document.addEventListener('submit',e=>{e.preventDefault();const el=e.target;forms[el.dataset.form](el.elements,el)});
+document.addEventListener('change',e=>{
+  const el=e.target,k=el.dataset.change;
+  if(k==='period'){period=+el.value;render()}
+  if(k==='cat')el.form.dir.value=cat(el.value)[2]||'';
+  if(k==='catdate'&&el.value)go(`categories/${el.dataset.cat}/${el.value}`);
+  if(k==='compare'){compare=el.checked?[...compare,el.value]:compare.filter(d=>d!==el.value);render()}
+});
+$('#role').onchange=e=>{role=e.target.value;user=role==='developer'?'dev':role;render()};
+$('#colleague').onclick=colleague;
+$('#reset').onclick=()=>{db=seed();compare=[];period=7;month='2026-12';if($('#dlg').open)closeModal();render();toast('Données de démo remises à zéro.')};
+
+/* ---------- visite automatique ---------- */
+let touring=null;
+const STEPS=[
+  ['login','1. Connexion par identifiant et mot de passe.'],
+  ['dashboard','2. Le tableau de bord : les chiffres de la période.'],
+  [null,'3. Un collègue saisit : l’écran se met à jour tout seul.',colleague],
+  ['journal','4. La journée du jour et ses rubriques.'],
+  ['categories/vente-tsena','5. Une rubrique : on ajoute des lignes comme dans le cahier.'],
+  ['calendar','6. Le calendrier montre l’état de chaque journée.'],
+  ['history','7. L’historique permet de comparer des journées.'],
+  ['users','8. L’admin gère les comptes.',()=>{role='admin';user='admin';$('#role').value='admin'}],
+  ['journal','9. On valide la journée : c’est définitif.',()=>acts.validate()]
+];
+function stop(){clearTimeout(touring);touring=null;$('#tour').hidden=true;$('#play').textContent='Lancer la visite'}
+function step(i){
+  if(i>=STEPS.length)return stop();
+  const [to,text,fn]=STEPS[i];
+  if($('#dlg').open)closeModal();
+  if(to==='users'){fn();go(to)}else if(to){go(to)}
+  render();
+  if(fn&&to!=='users'){ensureToday();fn()}
+  $('#tour').textContent=text;$('#tour').hidden=false;
+  touring=setTimeout(()=>step(i+1),4500);
+}
+$('#play').onclick=()=>{if(touring)return stop();db=seed();role='agent';user='agent';$('#role').value='agent';period=7;$('#play').textContent='Arrêter la visite';step(0)};
+addEventListener('hashchange',render);
+render();
+</script>
+</body>
+</html>

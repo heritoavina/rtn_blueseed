@@ -1,4 +1,14 @@
+---
+title: Assistant IA
+when: avant de construire la discussion avec Claude
+tags: [assistant, ia, claude, confidentialité]
+covers: []
+reviewed: 2026-12-30
+---
+
 # Assistant IA (Claude)
+
+État : seulement prévu, rien de construit.
 
 Une discussion intégrée à l'application pour interroger les comptes en français (ou en malgache, à tester).
 
@@ -26,3 +36,7 @@ Une discussion intégrée à l'application pour interroger les comptes en franç
 - **Conservation :** vérifier combien de temps les données envoyées sont conservées.
 - **Coût :** l'utilisation de Claude est facturée. Fixer un budget.
 - **Documents de l'entreprise :** lesquels fournir, et qui les met à jour ?
+
+## Voir aussi
+- [Design](DESIGN.md)
+- [Questions](questions.md)

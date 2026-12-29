@@ -1,6 +1,18 @@
+---
+title: Design
+when: avant de dessiner ou modifier un écran
+tags: [design, écrans, menu, rubriques, maquette, boutons, couleurs]
+covers: [frontend/src/layouts/**, backend/prisma/seed.ts]
+reviewed: 2026-12-30
+---
+
 # Design
 
+État : menu, rubriques, étiquettes et validation en place. Tableau de bord, calendrier, historique, assistant et boutons ronds mobiles seulement prévus. « Brouillon » désigne une journée ouverte.
+
 Référence : la vue « Dashboards » d'Odoo (menu à gauche, filtre en haut, cartes de chiffres, courbe, tableaux).
+
+Maquette cliquable avec données fictives : [ouvrir](mockup/index.html).
 
 ## Disposition
 
@@ -57,6 +69,7 @@ Un bouton rond flottant, visible sur toutes les pages, ouvre une petite fenêtre
 
 ## Tableau de bord
 
+- **Temps réel** : le tableau de bord se met à jour dès qu’une opération est saisie, sans recharger la page (prévu).
 - **Filtre de période** : aujourd'hui, 7 jours, 30 jours, 90 jours, dates choisies.
 - **Cartes** : montant de la période et variation par rapport à la période précédente. Pour les dépenses, une hausse est affichée en rouge.
 - **Courbe** : évolution jour par jour.
@@ -113,3 +126,7 @@ Valeurs par défaut, **à confirmer avec l'utilisateur du cahier** :
 - **Journée non modifiable :** mention « Validée » ou « Verrouillée, non validée ».
 - **Filtre par date :** sur le tableau de bord, les rubriques et l'historique.
 - **Backoffice :** menu « Utilisateurs », visible par l'admin et le développeur.
+
+## Voir aussi
+- [Frontend](frontend.md)
+- [Assistant IA](ASSISTANT_IA.md)

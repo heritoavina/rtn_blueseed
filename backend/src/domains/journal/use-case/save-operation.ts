@@ -1,0 +1,29 @@
+import { Injectable } from '@nestjs/common';
+import { CategoryRepositoryPrisma } from '../../category/category-repository-prisma.js';
+import { BusinessError } from '../../../common/errors/business-error.js';
+import { checkOperation } from '../entities/journal-entity.js';
+import { JournalRepositoryPrisma } from '../journal-repository-prisma.js';
+import { JournalWrite } from './journal-write.js';
+
+@Injectable()
+export class SaveOperationUseCase {
+  constructor(
+    private readonly journals: JournalRepositoryPrisma,
+    private readonly write: JournalWrite,
+    private readonly categories: CategoryRepositoryPrisma,
+  ) {}
+
+  /** Sans `id` : ajoute une ligne. Avec `id` : la modifie. */
+  async exec(date: string, raw: unknown, author: number, id?: number) {
+    this.write.requireToday(date);
+    const input = checkOperation(raw);
+    if (!(await this.categories.exists(input.categoryId))) {
+      throw new BusinessError('invalid', 'Rubrique inconnue.');
+    }
+    const result =
+      id === undefined
+        ? await this.journals.addOperation(date, input, author)
+        : await this.journals.updateOperation(date, id, input);
+    return this.write.done(result, date);
+  }
+}

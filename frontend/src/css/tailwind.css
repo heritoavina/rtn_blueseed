@@ -1,0 +1,5 @@
+/* Tailwind v4, préfixe tw:. Sans preflight (Quasar a ses propres styles de base).
+   Utilitaires hors @layer, sinon les styles de Quasar passent devant. */
+@layer theme;
+@import 'tailwindcss/theme.css' layer(theme) prefix(tw);
+@import 'tailwindcss/utilities.css' prefix(tw);

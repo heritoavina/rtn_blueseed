@@ -1,0 +1,60 @@
+// use prisma-8
+
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  username           String    @unique
+  passwordHash       String
+  role               String
+  isActive           Boolean   @default(true)
+  mustChangePassword Boolean   @default(true)
+  failedAttempts     Int       @default(0)
+  lockedUntil        BigInt?
+  sessions           Session[]
+}
+
+model Session {
+  id        String @id
+  userId    Int
+  expiresAt BigInt
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Journal {
+  date        String      @id
+  validatedAt BigInt?
+  validatedBy Int?
+  version     Int         @default(0)
+  operations  Operation[]
+}
+
+/// Rubrique du cahier, préconfigurée (voir prisma/seed.ts).
+model Category {
+  id               String      @id
+  name             String
+  defaultDirection String?
+  position         Int
+  operations       Operation[]
+}
+
+model Operation {
+  id          Int     @id @default(autoincrement())
+  journalDate String
+  categoryId  String
+  label       String
+  amount      BigInt
+  direction   String
+  note        String
+  createdBy   Int
+  journal     Journal  @relation(fields: [journalDate], references: [date])
+  category    Category @relation(fields: [categoryId], references: [id])
+
+  @@index([journalDate])
+  @@index([categoryId])
+}

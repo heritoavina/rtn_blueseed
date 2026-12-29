@@ -1,0 +1,8 @@
+{
+  "name": "rtn-blueseed",
+  "private": true,
+  "scripts": {
+    "carte:check": "node tools/carte-check.mjs",
+    "test": "npm test --prefix backend && npm run test:e2e --prefix backend && npm run build --prefix backend && npm run test:e2e --prefix frontend"
+  }
+}
