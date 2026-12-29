@@ -2,8 +2,11 @@
 // et y ajoute les comptes de test.
 import 'dotenv/config';
 import { pathToFileURL } from 'node:url';
+import { ClockService } from '../src/services/clock-service.js';
 import { HashService } from '../src/services/hash-service.js';
 import { db } from '../src/services/prisma-service.js';
+import { isTestDatabase } from '../src/services/test-database.js';
+import { demoHistory } from './demo-history.js';
 
 // Mot de passe des seuls comptes de test, jamais valable hors d'une base « _test ».
 export const TEST_PASSWORD = 'test-rtn-2026';
@@ -35,14 +38,6 @@ export async function seedCategories() {
   }
 }
 
-const isTestDatabase = () => {
-  const url = new URL(process.env['DATABASE_URL']!);
-  return (
-    ['127.0.0.1', 'localhost'].includes(url.hostname) &&
-    url.pathname.endsWith('_test')
-  );
-};
-
 export async function seedTestDatabase() {
   if (!isTestDatabase()) {
     throw new Error(
@@ -70,8 +65,37 @@ export async function seedTestDatabase() {
   }
 }
 
+/** Remet la base de test à zéro puis y ajoute 90 jours d'opérations fictives. */
+export async function seedDemoHistory(today: string) {
+  await seedTestDatabase();
+  const agent = (await db.orm.public.User.where({
+    username: 'agent',
+  }).first())!;
+  const { journals, operations } = demoHistory(today);
+  for (const { date, validated } of journals) {
+    await db.orm.public.Journal.create({
+      date,
+      ...(validated && {
+        validatedAt: BigInt(Date.parse(`${date}T15:00:00Z`)),
+        validatedBy: agent.id,
+      }),
+    });
+  }
+  for (const { date, amount, ...operation } of operations) {
+    await db.orm.public.Operation.create({
+      ...operation,
+      amount: BigInt(amount),
+      journalDate: date,
+      createdBy: agent.id,
+    });
+  }
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  if (process.argv.includes('--test')) {
+  if (process.argv.includes('--demo')) {
+    await seedDemoHistory(new ClockService().today());
+    console.log('Base de test remplie avec 90 jours de démo.');
+  } else if (process.argv.includes('--test')) {
     await seedTestDatabase();
     console.log(
       'Base de test réinitialisée : rubriques et comptes admin, agent, dev.',

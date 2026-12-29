@@ -30,6 +30,7 @@ npm run test:e2e -- -t "nom du test"
 npm run contract:emit          # après toute modification de prisma/schema.prisma
 npm run db:migration:plan
 npm run db:test:reset          # vide et remplit rtn_test
+npm run db:test:demo           # même chose, plus 90 jours d'opérations fictives
 npm run db:seed                # rubriques seulement, sur la base de DATABASE_URL
 node dist/scripts/create-developer.js <identifiant>   # premier compte
 
@@ -46,7 +47,8 @@ npx playwright test -g P10     # un seul parcours
 - Base de test : `rtn_test`, locale (127.0.0.1). Création : `CREATE DATABASE rtn_test`, puis `npm run db:test:init --prefix backend`. La réinitialisation refuse toute base non locale ou sans suffixe `_test`.
 - Comptes de test : `admin`, `agent`, `dev` ; mot de passe dans `backend/prisma/seed.ts`.
 - Les parcours lancent eux-mêmes le backend **compilé** (`npm run build` d'abord) et le front : les ports 3000 et 9000 doivent être libres.
-- Ne pas lancer les tests API et les parcours en parallèle : ils partagent la même base.
+- Sur une même base, ne pas lancer les tests API et les parcours en parallèle. En parallèle : donner à l'un `TEST_DB=rtn_b_test` (nom finissant par `_test`), et `TEST_PORT_API` / `TEST_PORT_WEB` si deux séries de parcours tournent.
+- `CLOCK_TODAY=AAAA-MM-JJ` fige la date du serveur, uniquement sur une base locale `_test`.
 
 ## Hooks git (`git config core.hooksPath .githooks`)
 - Au commit : `carte:check`, puis le contrôle des docs.

@@ -1,4 +1,5 @@
 import { BusinessError } from '../../../common/errors/business-error.js';
+import { sumTotals } from '../../report/entities/report-entity.js';
 
 export const DIRECTIONS = ['in', 'out', 'neutral'] as const;
 
@@ -32,13 +33,8 @@ export function journalStatus(
 }
 
 export function computeTotals(operations: Operation[]) {
-  const sum = (direction: Direction) =>
-    operations
-      .filter((o) => o.direction === direction)
-      .reduce((t, o) => t + o.amount, 0);
-  const income = sum('in');
-  const expense = sum('out');
-  return { income, expense, balance: income - expense };
+  const { income, expense, balance } = sumTotals(operations);
+  return { income, expense, balance };
 }
 
 export function buildJournal(record: JournalRecord, today: string) {

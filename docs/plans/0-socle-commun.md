@@ -11,7 +11,7 @@ reviewed: 2026-12-30
 > Pour l'exécutant : superpowers:executing-plans ou subagent-driven-development, tâche par tâche.
 
 **But :** tout ce que les deux plans partagent, pour qu'ils avancent ensuite sans se toucher.
-État : rien de commencé.
+État : tâches 0.1 à 0.3 faites.
 
 ## Règles valables pour les trois plans
 - Code en anglais, interface en français, organisation par domaine ([architecture](../architecture.md)).
@@ -21,8 +21,8 @@ reviewed: 2026-12-30
 - Aucune dépendance, aucun changement de schéma et aucun commit sans accord.
 
 ## Préalable (décision de l'utilisateur)
-- [ ] **Commit initial** sur `stabilisation/2026-12-29`. Sans lui, pas de branches parallèles.
-- [ ] Ensuite : deux branches `feat/app` et `feat/assistant`, chacune dans son worktree.
+- [x] **Commit initial** sur `stabilisation/2026-12-29`. Sans lui, pas de branches parallèles.
+- [ ] Après la tâche 0.3 : deux branches `feat/app` et `feat/assistant`, chacune dans son worktree.
 
 ## Tâche 0.1 : calculs de rapport (source unique)
 **Fichiers :** `backend/src/domains/report/{report-module.ts, report-repository-prisma.ts, entities/report-entity.ts, entities/report-entity.spec.ts}`
@@ -42,20 +42,20 @@ groupTotals(rows: OperationRow[], by: GroupBy): ({ key: string } & Totals)[]
 ReportRepositoryPrisma.operations(filter: OperationFilter): Promise<OperationRow[]>
 ReportRepositoryPrisma.days(period: Period, today: string): Promise<DayRow[]>
 ```
-- [ ] Tests : `neutral` hors du solde ; période vide donne des zéros ; `from > to` refusé ; semaine du lundi au dimanche ; `q` sans accents ni casse.
-- [ ] `computeTotals` du domaine `journal` s'appuie sur `sumTotals` (une seule règle).
+- [x] Tests : `neutral` hors du solde ; période vide donne des zéros ; `from > to` refusé ; semaine du lundi au dimanche ; `q` sans accents ni casse.
+- [x] `computeTotals` du domaine `journal` s'appuie sur `sumTotals` (une seule règle).
 
 ## Tâche 0.2 : données de démo, date figée et bases séparées
 **Fichiers :** `backend/prisma/seed.ts`, `backend/src/services/clock-service.ts`, `tools/avec-base-test.mjs`, `frontend/{playwright.config.ts, quasar.config.ts}`, `.env.example`
-- [ ] `seedDemoHistory(today: string)` : 90 jours reproductibles, journées validées et non validées, un doublon et un montant inhabituel connus. Base `_test` seulement.
-- [ ] `CLOCK_TODAY` (AAAA-MM-JJ) fige la date du jour, **seulement** si la base finit par `_test`. Sans cela, les réponses attendues de l'évaluation changent chaque jour.
-- [ ] `TEST_DB` (défaut `rtn_test`, suffixe `_test` obligatoire) et `TEST_PORT_API` / `TEST_PORT_WEB` (3000 / 9000), y compris la cible du proxy du front.
-- [ ] Vérification : les deux suites lancées en parallèle passent.
+- [x] `seedDemoHistory(today: string)` : 90 jours reproductibles, journées validées et non validées, un doublon et un montant inhabituel connus. Base `_test` seulement.
+- [x] `CLOCK_TODAY` (AAAA-MM-JJ) fige la date du jour, **seulement** si la base finit par `_test`. Sans cela, les réponses attendues de l'évaluation changent chaque jour.
+- [x] `TEST_DB` (défaut `rtn_test`, suffixe `_test` obligatoire) et `TEST_PORT_API` / `TEST_PORT_WEB` (3000 / 9000), y compris la cible du proxy du front.
+- [x] Vérification : les deux suites lancées en parallèle passent.
 
 ## Tâche 0.3 : points d'accroche
 **Fichiers :** `backend/src/app/app-module.ts`, `backend/src/domains/assistant/assistant-module.ts` (vide), `frontend/src/layouts/AppLayout.vue`, `frontend/src/components/assistant/AssistantWidget.vue` (ne rend rien)
-- [ ] `ReportModule` et `AssistantModule` enregistrés ; le widget inséré une fois dans le cadre.
-- [ ] Tous les tests passent. Commit (avec accord).
+- [x] `ReportModule` et `AssistantModule` enregistrés ; le widget inséré une fois dans le cadre.
+- [x] Tous les tests passent. Commit.
 
 ## Qui touche quoi ensuite
 | Zone | Propriétaire |

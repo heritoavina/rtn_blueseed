@@ -33,6 +33,7 @@
         {{ error || categoryStore.error }}
       </p>
       <router-view />
+      <AssistantWidget />
     </q-page-container>
   </q-layout>
 </template>
@@ -40,6 +41,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import AssistantWidget from '@/components/assistant/AssistantWidget.vue';
 import { useCategoryStore } from '@/stores/category';
 import { useSessionStore } from '@/stores/session';
 

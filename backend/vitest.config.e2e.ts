@@ -8,5 +8,7 @@ export default defineConfig({
     hookTimeout: 60_000,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    // Les fichiers partagent la base de test : un seul à la fois.
+    fileParallelism: false,
   },
 });

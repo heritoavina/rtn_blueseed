@@ -25,6 +25,7 @@
     "db:test:init": "node ../tools/avec-base-test.mjs prisma db init",
     "db:test:update": "node ../tools/avec-base-test.mjs prisma db update",
     "db:test:reset": "node ../tools/avec-base-test.mjs tsx prisma/seed.ts --test",
+    "db:test:demo": "node ../tools/avec-base-test.mjs tsx prisma/seed.ts --demo",
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
