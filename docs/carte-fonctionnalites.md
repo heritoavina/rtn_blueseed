@@ -20,7 +20,7 @@ graph LR
   auth --> comptes["🟡 Comptes<br/>API seule"]
   journal --> historique["⬜ Historique<br/>/calendar, /history"]
   journal --> tableau["⬜ Tableau de bord<br/>/"]
-  journal --> assistant["🟡 Assistant IA : outils de lecture"]
+  journal --> assistant["🟡 Assistant IA : outils et fenêtre, réponses simulées"]
 ```
 
 ## Authentification
@@ -69,12 +69,13 @@ graph LR
 
 ```mermaid
 graph LR
-  outils["✅ 8 outils en lecture seule, jeton 5 min"] --> discussion["⬜ Point de discussion"]
+  outils["✅ 8 outils en lecture seule, jeton 5 min"] --> discussion["✅ Point de discussion, 20 par minute"]
   discussion --> n8n["⬜ n8n et Claude"]
-  discussion --> fenetre["⬜ Fenêtre de discussion"]
+  discussion --> fenetre["✅ Fenêtre de discussion"]
   n8n --> mesure["⬜ Mesure des 98 %"]
 ```
 
+- `frontend/src/components/assistant/AssistantWidget.vue`, `backend/src/domains/assistant/chat-controller.ts`
 - `backend/src/domains/assistant/tools-controller.ts`, `backend/src/domains/assistant/tool-token-guard.ts`
 
 ## Pages pas encore construites

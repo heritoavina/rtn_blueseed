@@ -262,3 +262,19 @@ test('P13 une réponse en retard n’efface pas une saisie récente', async ({ p
   await expect(lignes(page)).toHaveCount(3);
   await autre.context().close();
 });
+
+test('P14 ouvrir l’assistant, demander, réduire, rouvrir', async ({ page }) => {
+  await connecter(page, 'agent');
+  await page.getByLabel('Ouvrir l’assistant').click();
+  await page.getByLabel('Votre question').fill('<b>Bonjour</b>');
+  await page.getByLabel('Votre question').press('Enter');
+  const fenetre = page.getByRole('dialog', { name: 'Assistant' });
+  await expect(fenetre).toContainText('Réponse simulée');
+  await expect(fenetre).toContainText('<b>Bonjour</b>');
+  await page.getByLabel('Réduire l’assistant').click();
+  await page.getByRole('link', { name: 'Calendrier' }).click();
+  await page.getByLabel('Ouvrir l’assistant').click();
+  await expect(fenetre).toContainText('Réponse simulée');
+  await page.setViewportSize({ width: 375, height: 700 });
+  expect((await fenetre.boundingBox())!.width).toBe(375);
+});

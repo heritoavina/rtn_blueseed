@@ -8,7 +8,7 @@ reviewed: 2026-12-30
 
 # Backend
 
-État : connexion, comptes (API), rubriques et journée en place. Calculs de rapport prêts (`domains/report`, sans route) ; écrans d'historique, tableau de bord et exports non construits ; `domains/assistant` expose les outils de lecture, sans point de discussion.
+État : connexion, comptes (API), rubriques et journée en place. Calculs de rapport prêts (`domains/report`, sans route) ; écrans d'historique, tableau de bord et exports non construits ; `domains/assistant` expose les outils de lecture et le point de discussion ; n8n n'est pas branché.
 
 ## Journée
 - États : `open`, `validated` (bouton), `locked` (le lendemain sans validation).
@@ -23,6 +23,7 @@ reviewed: 2026-12-30
 - `GET /api/assistant/tools/*` : lecture seule, pour n8n. Pas de session : jeton `Bearer` de 5 minutes lié à un utilisateur actif (`tool-token-store.ts`, en mémoire).
 - `@Public()` n'y va jamais sans `ToolTokenGuard`. Aucune route d'écriture dans ce contrôleur.
 - Documents de l'entreprise : `backend/assistant-docs/*.md`.
+- `POST /api/assistant/chat` (session) : 20 questions par minute, 60 s d'attente. Sans `ASSISTANT_WEBHOOK_URL`, réponse simulée. Avec : appel de n8n avec l'en-tête `X-Rtn-Secret` (`ASSISTANT_WEBHOOK_SECRET`), jeton d'outil à part du message.
 
 ## Droits et connexion
 - Rôles `developer`, `admin`, `agent` : droits du tableau du [README](../README.md), vérifiés ici. Le masquage côté front ne protège rien.

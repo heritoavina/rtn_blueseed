@@ -44,11 +44,11 @@ Tous en `GET` sous `/api/assistant/tools`, sur les calculs du domaine `report`.
 - Anomalies (seuils à confirmer) : doublon = même date, rubrique, montant et libellé ; montant inhabituel = plus de 3 fois la médiane de la rubrique sur 90 jours (10 valeurs au moins) ; journée non validée ; jour sans journée, avec son jour de la semaine (les jours de fermeture ne sont pas connus).
 - Tests : aucune route n'écrit ; **chaque** route répond 401 sans jeton et avec le seul cookie de session ; le jeton n'ouvre aucune autre route ; `totals` indépendant de la pagination ; les anomalies semées sont trouvées.
 
-## B2 : point de discussion
-**Fichiers :** `domains/assistant/{chat-controller.ts, use-case/{ask-assistant,issue-tool-token}.ts}`
+## B2 : point de discussion (fait)
+**Fichiers :** `domains/assistant/{chat-controller.ts, use-case/ask-assistant.ts}`
 - `POST /api/assistant/chat` `{ message ≤ 1000, history ≤ 20 }` → `{ answer, sources: { tool, period, count }[] }`.
 - Jeton opaque, 5 min, lié à l'utilisateur, lecture seule, gardé en mémoire (un seul serveur).
-- Le serveur signe l'appel à n8n avec `ASSISTANT_WEBHOOK_SECRET`. Le jeton voyage à part du message : n8n le met dans l'en-tête des outils, **jamais dans le texte donné à Claude**.
+- L'appel à n8n porte l'en-tête `X-Rtn-Secret` (`ASSISTANT_WEBHOOK_SECRET`), vérifié par le nœud webhook. Le jeton voyage à part du message : n8n le met dans l'en-tête des outils, **jamais dans le texte donné à Claude**.
 - 20 questions par minute et par utilisateur ; délai de 60 s ; message clair si n8n ne répond pas.
 - Sans `ASSISTANT_WEBHOOK_URL` : réponse simulée, pour développer et tester sans n8n.
 - Tests : jeton expiré refusé ; un utilisateur désactivé perd l'accès ; le jeton n'ouvre aucune autre route.
@@ -66,7 +66,7 @@ Le serveur n'écoute que sur `127.0.0.1` : n8n, dans son conteneur, ne peut pas 
 - Exécutions n8n : conservation limitée et jeton masqué.
 - Vérifier que l'erreur du module d'exécution de code vue au démarrage a disparu.
 
-## B4 : fenêtre de discussion
+## B4 : fenêtre de discussion (fait)
 **Fichiers :** `components/assistant/AssistantWidget.vue`, `composables/useAssistant.ts`, `services/assistant.ts`
 - Bouton rond en bas à droite, 360 × 500, plein écran sur téléphone ; réduire conserve la conversation ; sources affichées ; texte affiché sans HTML.
 - Parcours : ouvrir, demander, recevoir (réponse simulée), réduire, rouvrir.

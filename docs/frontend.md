@@ -8,7 +8,7 @@ reviewed: 2026-12-30
 
 # Frontend
 
-État : connexion, mot de passe, journée et rubriques en place. Tableau de bord, calendrier, historique et utilisateurs sont des pages vides.
+État : connexion, mot de passe, journée, rubriques et fenêtre de l’assistant en place. Tableau de bord, calendrier, historique et utilisateurs sont des pages vides.
 
 ## Règles
 - Page, puis composable de page, puis service (ou store). Une page ne fait qu'assembler.
