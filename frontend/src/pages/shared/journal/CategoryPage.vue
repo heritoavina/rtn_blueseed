@@ -14,7 +14,7 @@
           :category-id="category.id"
           :default-direction="category.defaultDirection"
           :operations="operations"
-          :total="total"
+          :totals="totals"
           :read-only="journal ? readOnly : !canCreate"
           :save="saveLine"
           :remove="remove"
@@ -40,7 +40,7 @@ const {
   category,
   categoriesLoading,
   operations,
-  total,
+  totals,
   create,
   save,
   remove,

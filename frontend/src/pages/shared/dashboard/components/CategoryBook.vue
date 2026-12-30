@@ -10,7 +10,7 @@
             <tr>
               <th>N°</th>
               <th>Libellé</th>
-              <th>Chiffre</th>
+              <th>Montant (Ar)</th>
             </tr>
           </thead>
           <tbody>
@@ -27,8 +27,8 @@
           </tbody>
           <tfoot v-if="c.rows.length">
             <tr>
-              <td colspan="2">Total</td>
-              <td>{{ formatNumber(c.total) }}</td>
+              <td colspan="2">{{ onlyNeutral(c.totals) ? 'Total neutre' : 'Total' }}</td>
+              <td>{{ categoryTotal(c.totals) }}</td>
             </tr>
           </tfoot>
         </table>
@@ -42,6 +42,7 @@ import { computed } from 'vue';
 import type { Category, Journal } from '@/types/journal';
 import { LEAVES } from '@/utils/categories';
 import { formatNumber, SIGNS } from '@/utils/format';
+import { categoryTotal, onlyNeutral } from '@/utils/totals';
 
 const props = defineProps<{
   journal: Journal | null;
@@ -52,12 +53,10 @@ const props = defineProps<{
 const COLORS = { in: 'text-positive', out: 'text-negative', neutral: '' };
 
 function sheet(c: Category) {
-  const t = props.journal?.categoryTotals[c.id];
   return {
     ...c,
     rows: props.journal?.operations.filter((o) => o.categoryId === c.id) ?? [],
-    // Total calculé par le serveur : somme des lignes, quelle que soit leur étiquette.
-    total: t ? t.income + t.expense + t.neutral : 0,
+    totals: props.journal?.categoryTotals[c.id],
   };
 }
 

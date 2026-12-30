@@ -3,6 +3,8 @@
     <PageTitle>Tableau de bord</PageTitle>
     <p v-if="error" class="text-negative" role="alert">{{ error }}</p>
 
+    <DayCard :shown-date="shownDate" :journal="journal" :loading="loading" />
+
     <section class="panel trend">
       <div class="head">
         <h2 class="section-title">Tendance</h2>
@@ -42,10 +44,12 @@
 <script setup lang="ts">
 import PageTitle from '@/components/PageTitle.vue';
 import CategoryBook from './components/CategoryBook.vue';
+import DayCard from './components/DayCard.vue';
 import TrendChart from './components/TrendChart.vue';
 import { SPANS, useDashboardPage } from './composables/pages/useDashboardPage';
 
-const { categoryStore, journal, requested, from, span, trend, error } = useDashboardPage();
+const { categoryStore, journal, loading, shownDate, requested, from, span, trend, error } =
+  useDashboardPage();
 </script>
 
 <style scoped>

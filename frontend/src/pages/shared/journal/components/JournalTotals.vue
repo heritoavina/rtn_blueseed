@@ -1,6 +1,6 @@
 <!-- Arrêté de caisse : une addition de cahier, solde souligné d'un double trait. -->
 <template>
-  <dl class="closing">
+  <dl class="closing" :class="{ wide }">
     <div>
       <dt>Entrées</dt>
       <dd class="text-positive">+{{ formatNumber(totals.income) }}</dd>
@@ -20,7 +20,8 @@
 import type { Journal } from '@/types/journal';
 import { formatAr, formatNumber } from '@/utils/format';
 
-defineProps<{ totals: Journal['totals'] }>();
+// « wide » : les trois montants côte à côte, pour le tableau de bord.
+defineProps<{ totals: Journal['totals']; wide?: boolean }>();
 </script>
 
 <style scoped>
@@ -64,6 +65,28 @@ dd {
 @media (max-width: 600px) {
   .balance dd {
     font-size: 24px;
+  }
+}
+@media (min-width: 601px) {
+  .wide {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 24px;
+  }
+  .closing.wide > div {
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .wide dd {
+    display: table;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+  .wide .balance dd {
+    font-size: 30px;
   }
 }
 </style>

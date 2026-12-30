@@ -94,7 +94,7 @@ Le menu donne le tableau de bord, la journée et les rubriques, avec leur nombre
 | État d'une journée | serveur (`backend/src/domains/journal/entities/journal-entity.ts`) | le front ne fait que masquer les boutons |
 | Date du jour | horloge du serveur | |
 | Totaux de la journée | serveur | |
-| Total d'une rubrique | serveur (`categoryTotals`) | le nombre de lignes est compté par le front |
+| Total d'une rubrique | serveur (`categoryTotals`) | entrées − sorties, mis en forme par `frontend/src/utils/totals.ts` ; le nombre de lignes est compté par le front |
 | Rubriques | table `Category`, remplie par `backend/prisma/seed.ts` | lue par le front via `backend/src/domains/category/category-controller.ts` |
 | Droits | serveur | |
 

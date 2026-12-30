@@ -57,8 +57,9 @@ Un bouton rond flottant, visible sur toutes les pages, ouvre une petite fenêtre
 ## Tableau de bord
 
 - **Temps réel** : il se met à jour dès qu’une opération est saisie.
+- **Journée** : première carte, entrées, sorties et solde de la date choisie.
 - **Tendance** : entrées et sorties par jour, sur 7, 30 ou 90 jours jusqu'à la date choisie ; seuls les jours saisis sont tracés.
-- **Cahier** : un tableau par rubrique pour la date choisie (N°, libellé, chiffre, total), sur deux rangées qui défilent horizontalement.
+- **Cahier** : un tableau par rubrique pour la date choisie (N°, libellé, montant, total), sur deux rangées qui défilent horizontalement.
 
 Le choix des rubriques comptées en entrées, en sorties et dans le solde reste à confirmer.
 
@@ -68,8 +69,10 @@ Elle sert à arrêter la caisse. À gauche, le solde : entrées, sorties, puis s
 
 ## Page d'une rubrique
 
-Tableau saisi case par case : N° (automatique), libellé, sens, chiffre, observation, suppression. Recherche par libellé, total en bas.
+Tableau saisi case par case : N° (automatique), libellé, sens, montant en Ariary, suppression. Recherche par libellé, total en bas.
 
+- Total d'une rubrique = entrées − sorties (décision du 2026-12-30). Une rubrique qui n'a que des lignes Neutre affiche leur somme, « Total neutre ».
+- L'observation ne se saisit plus ; celles déjà enregistrées restent en base, à l'impression et dans l'export.
 - Une ligne s'enregistre quand on la quitte, une fois complète.
 - `Entrée` enregistre la ligne et passe à la suivante ; les flèches haut et bas changent de ligne.
 - Un clic sur l'étiquette change le sens : Entrée, Sortie, Neutre.
@@ -112,7 +115,7 @@ Valeurs par défaut, **à confirmer avec l'utilisateur du cahier** :
 - **Connexion :** identifiant, mot de passe, bouton « Se connecter ».
 - **Validation :** bouton « Valider la journée », puis fenêtre de confirmation avec la date, les totaux, l'avertissement et les boutons « Annuler » et « Valider définitivement ».
 - **Journée non modifiable :** mention « Validée » ou « Verrouillée, non validée ». L'état de la journée est toujours à côté du titre, dans la barre du haut.
-- **Date :** flèches et champ en haut à droite, sur le tableau de bord, la journée et les rubriques.
+- **Date :** flèches et bouton calendrier en haut à droite, sur le tableau de bord, la journée et les rubriques.
 - **Backoffice :** menu « Utilisateurs », visible par l'admin et le développeur.
 
 ## Voir aussi

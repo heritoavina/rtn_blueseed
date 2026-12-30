@@ -27,8 +27,7 @@
             <th class="rank">N°</th>
             <th>Libellé</th>
             <th class="sense">Sens</th>
-            <th class="num">Chiffre</th>
-            <th class="observation">Observation</th>
+            <th class="num">Montant (Ar)</th>
             <th v-if="!readOnly" class="del"><span class="tw:sr-only">Supprimer</span></th>
           </tr>
         </thead>
@@ -49,7 +48,6 @@
                 }}</span>
               </td>
               <td class="num">{{ line.values.amount }}</td>
-              <td>{{ line.values.note }}</td>
             </template>
             <template v-else>
               <td>
@@ -81,21 +79,11 @@
                 <input
                   data-field="amount"
                   class="num"
-                  aria-label="Chiffre"
+                  aria-label="Montant"
                   inputmode="numeric"
                   :value="line.values.amount"
                   :aria-invalid="wrongAmount(line)"
                   @input="set(line, 'amount', text($event))"
-                  @keydown="move($event, line.key)"
-                />
-              </td>
-              <td>
-                <input
-                  data-field="note"
-                  aria-label="Observation"
-                  maxlength="500"
-                  :value="line.values.note"
-                  @input="set(line, 'note', text($event))"
                   @keydown="move($event, line.key)"
                 />
               </td>
@@ -126,7 +114,9 @@
         Une ligne s’enregistre quand on la quitte. Touche Entrée : ligne suivante.
       </span>
       <q-space />
-      <strong class="total">Total : {{ formatAr(total) }}</strong>
+      <strong class="total">
+        {{ onlyNeutral(totals) ? 'Total neutre' : 'Total' }} : {{ categoryTotal(totals) }} Ar
+      </strong>
     </div>
 
     <q-dialog :model-value="!!toDelete" @update:model-value="toDelete = null">
@@ -143,8 +133,8 @@
 
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
-import type { Direction, Operation, OperationInput } from '@/types/journal';
-import { formatAr } from '@/utils/format';
+import type { Direction, Operation, OperationInput, Totals } from '@/types/journal';
+import { categoryTotal, onlyNeutral } from '@/utils/totals';
 import { type Line, useLineSheet, validAmount } from '../composables/components/useLineSheet';
 
 const props = defineProps<{
@@ -152,7 +142,7 @@ const props = defineProps<{
   categoryId: string;
   defaultDirection: Direction | null;
   operations: Operation[];
-  total: number;
+  totals: Totals | undefined;
   readOnly: boolean;
   save: (input: OperationInput, id?: number) => Promise<boolean>;
   remove: (id: number) => Promise<boolean>;
@@ -184,12 +174,12 @@ const wrongAmount = (l: Line) =>
 
 const problem = computed(() => {
   if (lines.value.some((l) => l.values.amount && !validAmount(l.values.amount))) {
-    return 'Le chiffre doit être un nombre entier supérieur à zéro.';
+    return 'Le montant doit être un nombre entier supérieur à zéro.';
   }
   const missing = lines.value.some(
     (l) => l.tried && (!l.values.label.trim() || !l.values.amount || !l.values.direction),
   );
-  return missing ? 'Ligne non enregistrée : libellé, sens et chiffre sont obligatoires.' : '';
+  return missing ? 'Ligne non enregistrée : libellé, sens et montant sont obligatoires.' : '';
 });
 
 const text = (event: Event) => (event.target as HTMLInputElement).value;
@@ -268,7 +258,6 @@ async function confirmDelete() {
 }
 .lines {
   width: 100%;
-  min-width: 720px;
   border-collapse: collapse;
   table-layout: fixed;
 }
@@ -302,12 +291,9 @@ tr > :last-child {
 .sense {
   width: 122px;
 }
-th.observation {
-  width: 22%;
-}
 th.num,
 td.num {
-  width: 22%;
+  width: 30%;
   text-align: right;
 }
 .del {
@@ -393,9 +379,6 @@ button.tag:hover {
   .bar .q-btn {
     flex: 1 1 100%;
   }
-  .lines {
-    min-width: 520px;
-  }
   th,
   td:not(:has(input, button)),
   td input {
@@ -410,9 +393,6 @@ button.tag:hover {
   th.num,
   td.num {
     width: 110px;
-  }
-  th.observation {
-    width: 130px;
   }
   .del {
     width: 44px;

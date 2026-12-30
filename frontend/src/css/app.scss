@@ -60,7 +60,7 @@ a:hover {
 input:focus {
   outline: none !important;
 }
-input:is([type='date'], [type='search']):focus {
+input[type='search']:focus {
   background: var(--veil);
   box-shadow: inset 0 -2px 0 var(--ink);
 }

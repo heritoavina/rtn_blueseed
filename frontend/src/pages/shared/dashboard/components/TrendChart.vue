@@ -56,7 +56,9 @@ const width = ref(800);
 let observer: ResizeObserver | undefined;
 onMounted(() => {
   observer = new ResizeObserver(([entry]) => {
-    if (entry?.contentRect.width) width.value = entry.contentRect.width;
+    // Au prochain affichage : changer la largeur ici relancerait l'observation en boucle.
+    const next = entry?.contentRect.width;
+    if (next) requestAnimationFrame(() => (width.value = next));
   });
   observer.observe(box.value!);
 });

@@ -11,12 +11,8 @@ export function useCategoryPage() {
   const operations = computed(
     () => base.journal.value?.operations.filter((o) => o.categoryId === category.value?.id) ?? [],
   );
-  // Total calculé par le serveur : somme des lignes, quelle que soit leur étiquette.
-  const total = computed(() => {
-    const t = base.journal.value?.categoryTotals[category.value?.id ?? ''];
-    return t ? t.income + t.expense + t.neutral : 0;
-  });
+  const totals = computed(() => base.journal.value?.categoryTotals[category.value?.id ?? '']);
   const categoriesLoading = computed(() => base.categoryStore.loading);
 
-  return { ...base, category, categoriesLoading, operations, total };
+  return { ...base, category, categoriesLoading, operations, totals };
 }

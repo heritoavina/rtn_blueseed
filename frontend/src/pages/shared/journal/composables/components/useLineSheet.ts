@@ -84,7 +84,7 @@ export function useLineSheet(options: {
     return (edits.value[line.id] ??= { ...line.values });
   }
 
-  function set(line: Line, field: 'label' | 'amount' | 'note', value: string) {
+  function set(line: Line, field: 'label' | 'amount', value: string) {
     const values = draft(line);
     if (values) values[field] = value;
   }

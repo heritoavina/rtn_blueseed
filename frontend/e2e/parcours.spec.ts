@@ -53,8 +53,8 @@ async function saisir(page: Page, libelle: string, montant: string) {
   await expect(ajouter(page)).toBeVisible();
   if (!(await nouvelle(page).count())) await ajouter(page).click();
   await nouvelle(page).getByLabel('Libellé').fill(libelle);
-  await nouvelle(page).getByLabel('Chiffre').fill(montant);
-  await nouvelle(page).getByLabel('Chiffre').press('Enter');
+  await nouvelle(page).getByLabel('Montant').fill(montant);
+  await nouvelle(page).getByLabel('Montant').press('Enter');
 }
 
 /** Lignes enregistrées : celles que le serveur connaît. */
@@ -87,8 +87,8 @@ test('P2 saisir, modifier, supprimer, conserver après rechargement', async ({ p
   await expect(lignes(page)).toHaveCount(2);
   const riz = lignes(page).first();
   await riz.getByLabel('Libellé').fill('Riz blanc');
-  await riz.getByLabel('Chiffre').fill('500000');
-  await riz.getByLabel('Chiffre').press('Enter');
+  await riz.getByLabel('Montant').fill('500000');
+  await riz.getByLabel('Montant').press('Enter');
   await expect(page.getByText(/^Total :/)).toContainText(/750\s000/);
   await page.reload();
   await libelles(page).toEqual(['Riz blanc', 'Huile']);
@@ -155,11 +155,11 @@ test('P7 un double clic n’enregistre qu’une ligne', async ({ page }) => {
   });
   await ajouter(page).click();
   await nouvelle(page).getByLabel('Libellé').fill('Riz');
-  const chiffre = nouvelle(page).getByLabel('Chiffre');
-  await chiffre.fill('1000');
-  await chiffre.press('Enter');
+  const montant = nouvelle(page).getByLabel('Montant');
+  await montant.fill('1000');
+  await montant.press('Enter');
   // La ligne est encore en cours d'envoi : on la valide de nouveau, puis on la quitte.
-  await page.locator('tbody tr:not([data-id])').first().getByLabel('Chiffre').press('Enter');
+  await page.locator('tbody tr:not([data-id])').first().getByLabel('Montant').press('Enter');
   await page.getByPlaceholder('Rechercher un libellé').click();
   await libelles(page).toEqual(['Riz']);
   await page.waitForTimeout(3000);
@@ -243,7 +243,7 @@ test('P11 les rubriques d’une date passée montrent les lignes de cette date',
   await page.goto('/#/journal/2020-01-01');
   await page.getByRole('link', { name: /Vente Tsena\s*1/ }).click();
   await expect(page.getByText('Ancienne vente')).toBeVisible();
-  await expect(page.getByLabel('Date', { exact: true })).toHaveValue('2020-01-01');
+  await expect(page.getByRole('button', { name: 'Choisir la date, 01/01/2020' })).toBeVisible();
   await expect(page.getByLabel('Libellé', { exact: true })).toHaveCount(0);
 });
 
@@ -308,4 +308,24 @@ test('P15 un développeur voit le tableau sans pouvoir saisir', async ({ page })
   await page.goto('/#/categories/vente-tsena');
   await expect(page.locator('table.lines')).toBeVisible();
   await expect(ajouter(page)).toHaveCount(0);
+});
+
+test('P16 une sortie se soustrait du total, jamais l’inverse', async ({ page }) => {
+  await ouvrirVentes(page);
+  await saisir(page, 'Riz', '1000');
+  await nouvelle(page).getByLabel('Libellé').fill('Remboursement');
+  await nouvelle(page).getByLabel('Montant').fill('300');
+  await nouvelle(page).getByRole('button', { name: /^Sens/ }).click();
+  await nouvelle(page).getByLabel('Montant').press('Enter');
+  await libelles(page).toEqual(['Riz', 'Remboursement']);
+  await expect(page.getByText(/^Total/)).toHaveText(/700 Ar/);
+
+  await page.goto('/#/');
+  await expect(page.getByRole('region', { name: 'Vente Tsena' }).locator('tfoot')).toHaveText(
+    /\+700/,
+  );
+  // La carte de la journée est la première du tableau de bord.
+  await expect(page.locator('.column-page section').first()).toHaveText(
+    /Entrées\s*\+1\s000.*Sorties\s*−300.*Solde\s*700 Ar/,
+  );
 });

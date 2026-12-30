@@ -7,13 +7,27 @@
       aria-label="Jour précédent"
       @click="choose(addDays(date, -1))"
     />
-    <input
-      type="date"
-      aria-label="Date"
-      :value="date"
-      :max="today"
-      @change="choose(($event.target as HTMLInputElement).value)"
-    />
+    <!-- Tout le bouton ouvre le calendrier, pas seulement l'icône. -->
+    <q-btn
+      outline
+      no-caps
+      class="date"
+      icon-right="event"
+      :label="formatDate(date)"
+      :aria-label="`Choisir la date, ${formatDate(date)}`"
+    >
+      <q-popup-proxy ref="popup" anchor="bottom right" self="top right" :offset="[0, 8]">
+        <q-date
+          :model-value="date"
+          mask="YYYY-MM-DD"
+          minimal
+          no-unset
+          :options="(day: string) => day <= today.replaceAll('-', '/')"
+          :navigation-max-year-month="today.slice(0, 7).replace('-', '/')"
+          @update:model-value="pick"
+        />
+      </q-popup-proxy>
+    </q-btn>
     <q-btn
       outline
       icon="chevron_right"
@@ -25,12 +39,15 @@
 </template>
 
 <script setup lang="ts">
+import { useTemplateRef } from 'vue';
+import type { QPopupProxy } from 'quasar';
 import { useRoute, useRouter } from 'vue-router';
-import { addDays } from '@/utils/format';
+import { addDays, formatDate } from '@/utils/format';
 
 const props = defineProps<{ date: string; today: string }>();
 const route = useRoute();
 const router = useRouter();
+const popup = useTemplateRef<QPopupProxy>('popup');
 
 // La journée choisie vit dans l'adresse ; sans date, c'est la journée du jour.
 function choose(value: string) {
@@ -42,30 +59,26 @@ function choose(value: string) {
     void router.replace({ query: chosen ? { date: chosen } : {} });
   }
 }
+
+function pick(value: unknown) {
+  popup.value?.hide();
+  if (typeof value === 'string') choose(value);
+}
 </script>
 
 <style scoped>
-@media (max-width: 600px) {
-  input {
-    flex: 1;
-  }
-}
 .day {
   display: flex;
   gap: 8px;
   align-items: stretch;
 }
-input {
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--text);
-  font:
-    600 15px/1.5 Manrope,
-    system-ui,
-    sans-serif;
+/* Pas de voile gris au clic ni au survol. */
+.day :deep(.q-focus-helper) {
+  display: none;
+}
+@media (max-width: 600px) {
+  .date {
+    flex: 1;
+  }
 }
 </style>

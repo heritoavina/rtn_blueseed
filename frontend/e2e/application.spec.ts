@@ -41,8 +41,8 @@ test('A3 le tableau de bord suit une saisie faite ailleurs', async ({ page, brow
   await autre.getByRole('button', { name: 'Ajouter une ligne' }).click();
   const ligne = autre.locator('table.lines tbody tr:not([data-id])');
   await ligne.getByLabel('Libellé').fill('Essence');
-  await ligne.getByLabel('Chiffre').fill('12 345');
-  await ligne.getByLabel('Chiffre').press('Enter');
+  await ligne.getByLabel('Montant').fill('12 345');
+  await ligne.getByLabel('Montant').press('Enter');
   await expect(depenses.getByRole('cell', { name: 'Essence' })).toBeVisible();
   await expect(depenses.locator('tfoot')).not.toHaveText(avant, { useInnerText: true });
   await autre.context().close();
@@ -67,7 +67,7 @@ test('A4 calendrier, historique et comparaison en lecture seule', async ({ page 
 test('A5 une rubrique liste ses lignes : numéro, libellé, montant', async ({ page }) => {
   await connecter(page, 'agent');
   await page.goto('/#/categories/depenses');
-  for (const name of ['N°', 'Libellé', 'Sens', 'Chiffre']) {
+  for (const name of ['N°', 'Libellé', 'Sens', 'Montant (Ar)']) {
     await expect(page.locator('table.lines').getByRole('columnheader', { name })).toBeVisible();
   }
   await expect(page.locator('table.lines tbody tr').first().locator('td').first()).toHaveText('1');
@@ -77,9 +77,17 @@ test('A5 la date se choisit sur une rubrique', async ({ page }) => {
   await connecter(page, 'agent');
   await page.goto('/#/categories/vente-tsena');
   await expect(page.getByRole('button', { name: 'Ajouter une ligne' })).toBeVisible();
-  const hier = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
-  await page.getByLabel('Date', { exact: true }).fill(hier);
-  await expect(page).toHaveURL(new RegExp(`date=${hier}`));
+  // Un clic sur le texte, loin de l'icône, ouvre le calendrier.
+  await page
+    .getByRole('button', { name: /^Choisir la date/ })
+    .click({ position: { x: 20, y: 20 } });
+  await page.locator('.q-date__arrow button').first().click();
+  const quinze = page.locator('.q-date__calendar-item--in button').filter({ hasText: /^15$/ });
+  // Les deux mois coexistent le temps de l'animation.
+  await expect(quinze).toHaveCount(1);
+  await quinze.click();
+  await expect(page.locator('.q-date')).toHaveCount(0);
+  await expect(page).toHaveURL(/date=\d{4}-\d{2}-15$/);
   await expect(page.getByLabel('Libellé', { exact: true })).toHaveCount(0);
 });
 
