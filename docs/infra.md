@@ -2,19 +2,30 @@
 title: Infrastructure locale
 when: pour démarrer PostgreSQL ou n8n, ou toucher aux conteneurs
 tags: [kiri, docker, postgres, n8n, conteneurs, environnement]
-covers: [docker-compose.yml, docker/**, .env.example]
+covers: [docker-compose.yml, docker/**, .env.example, n8n/**]
 reviewed: 2026-12-30
 ---
 
 # Infrastructure locale
 
-État : PostgreSQL et n8n démarrés en local. Aucun déploiement. Aucun échange entre n8n et l'application.
+État : application, PostgreSQL et n8n dans le compose `rtn_blueseed`, en local, sur une base de démo (données fictives). Claude n'est pas encore configuré.
 
 - Kiri remplace Docker. À la racine, `.env` d'après `.env.example`, puis `kiri compose up -d` (ou `kiri compose up -d postgres`).
 - PostgreSQL 17 sur `127.0.0.1:5432`, base `rtn`.
 - n8n sur http://127.0.0.1:5678, avec sa propre base `n8n` : son compte ne peut pas se connecter à `rtn`. Cet isolement est posé par `docker/postgres/init-n8n.sh`, joué seulement à la création du volume.
 - Le premier démarrage de n8n prend plusieurs minutes (création des tables).
 - Ne pas toucher aux conteneurs des autres projets.
+
+## Application (démo)
+- Adresse : http://localhost:8095, comptes `admin`, `agent`, `dev` (mot de passe de test, `backend/prisma/seed.ts`).
+- Base `rtn_demo_test`, à créer une fois (`CREATE DATABASE rtn_demo_test`), puis `TEST_DB=rtn_demo_test npm run db:test:init --prefix backend` et `TEST_DB=rtn_demo_test npm run db:test:demo --prefix backend`. Les tests ne la touchent pas.
+- Après une modification : `kiri compose up -d --build`.
+- Dans `.env` : `ASSISTANT_WEBHOOK_URL=http://n8n:5678/webhook/rtn-assistant` et `ASSISTANT_WEBHOOK_SECRET`.
+
+## Scénario n8n
+- `n8n/assistant.json`, produit par `python3 n8n/generer.py` ; aucun secret dedans.
+- Import : `n8n import:workflow`, puis `n8n publish:workflow --id=rtnAssistant0001` et redémarrage de n8n. Un nouvel import écrase les réglages faits à l'écran.
+- Trois identifiants dans n8n : « secret du serveur » (déjà rempli), « clé Claude » et « autre IA (compatible OpenAI) » à remplir.
 
 ## Voir aussi
 - [Commandes](commandes.md)

@@ -36,9 +36,8 @@
           </div>
           <div style="white-space: pre-wrap">{{ turn.text }}</div>
           <div v-for="(s, j) in turn.sources" :key="j" class="text-caption text-grey-7">
-            Source : {{ s.tool }}<template v-if="s.period">, {{ s.period }}</template> ({{
-              s.count
-            }})
+            Source : {{ s.tool }}<template v-if="s.period">, {{ s.period }}</template
+            ><template v-if="s.count"> ({{ s.count }})</template>
           </div>
         </div>
         <q-spinner-dots v-if="waiting" size="2em" />

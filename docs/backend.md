@@ -8,7 +8,7 @@ reviewed: 2026-12-30
 
 # Backend
 
-État : connexion, comptes (API), rubriques et journée en place. Calculs de rapport prêts (`domains/report`, sans route) ; écrans d'historique, tableau de bord et exports non construits ; `domains/assistant` expose les outils de lecture et le point de discussion ; n8n n'est pas branché.
+État : connexion, comptes (API), rubriques et journée en place. Calculs de rapport prêts (`domains/report`, sans route) ; écrans d'historique, tableau de bord et exports non construits ; `domains/assistant` expose les outils de lecture et le point de discussion ; n8n est branché dans le compose ([infra](infra.md)).
 
 ## Journée
 - États : `open`, `validated` (bouton), `locked` (le lendemain sans validation).

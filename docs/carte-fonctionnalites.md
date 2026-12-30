@@ -70,7 +70,7 @@ graph LR
 ```mermaid
 graph LR
   outils["✅ 8 outils en lecture seule, jeton 5 min"] --> discussion["✅ Point de discussion, 20 par minute"]
-  discussion --> n8n["⬜ n8n et Claude"]
+  discussion --> n8n["🟡 n8n branché, clé du modèle à saisir"]
   discussion --> fenetre["✅ Fenêtre de discussion"]
   n8n --> mesure["⬜ Mesure des 98 %"]
 ```

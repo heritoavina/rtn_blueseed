@@ -53,7 +53,9 @@ Tous en `GET` sous `/api/assistant/tools`, sur les calculs du domaine `report`.
 - Sans `ASSISTANT_WEBHOOK_URL` : réponse simulée, pour développer et tester sans n8n.
 - Tests : jeton expiré refusé ; un utilisateur désactivé perd l'accès ; le jeton n'ouvre aucune autre route.
 
-## B3 : accès de n8n au serveur, puis scénario
+## B3 : accès de n8n au serveur, puis scénario (branché ; clé du modèle à saisir)
+
+*Dans le compose, n8n appelle `http://api:3000` sur le réseau interne : le second point d'écoute prévu ci-dessous n'est utile que si le serveur tourne hors du compose.*
 **Fichiers :** `backend/src/{main.ts, app/tools-listener.ts}`, `n8n/assistant.json` (exporté sans identifiants), `docker-compose.yml`, `.env.example`
 
 Le serveur n'écoute que sur `127.0.0.1` : n8n, dans son conteneur, ne peut pas le joindre. On n'ouvre pas toute l'application.
