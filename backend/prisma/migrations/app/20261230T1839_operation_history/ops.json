@@ -1,0 +1,100 @@
+[
+  {
+    "id": "table.OperationHistory",
+    "label": "Create table \"OperationHistory\"",
+    "summary": "Creates table \"OperationHistory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "OperationHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"OperationHistory\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"OperationHistory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"OperationHistory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"OperationHistory\"",
+        "sql": "CREATE TABLE \"public\".\"OperationHistory\" (\n  \"action\" text NOT NULL,\n  \"after\" json,\n  \"before\" json NOT NULL,\n  \"changedAt\" int8 NOT NULL,\n  \"changedBy\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"journalDate\" text NOT NULL,\n  \"operationId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"OperationHistory\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"OperationHistory\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"OperationHistory\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.OperationHistory.OperationHistory_journalDate_idx_c1d26825",
+    "label": "Create index \"OperationHistory_journalDate_idx_c1d26825\" on \"OperationHistory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "OperationHistory_journalDate_idx_c1d26825",
+        "table": "OperationHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"OperationHistory_journalDate_idx_c1d26825\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"OperationHistory_journalDate_idx_c1d26825\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"OperationHistory_journalDate_idx_c1d26825\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"OperationHistory_journalDate_idx_c1d26825\"",
+        "sql": "CREATE INDEX \"OperationHistory_journalDate_idx_c1d26825\" ON \"public\".\"OperationHistory\" (\"journalDate\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"OperationHistory_journalDate_idx_c1d26825\" exists on \"OperationHistory\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"OperationHistory_journalDate_idx_c1d26825\"",
+          "i",
+          "I",
+          "\"public\".\"OperationHistory\"",
+          "btree",
+          "[\"journalDate\"]",
+          "[0]"
+        ]
+      }
+    ]
+  }
+]

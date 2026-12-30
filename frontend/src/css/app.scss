@@ -1,1 +1,310 @@
-// app global css
+// Style de la maquette « Dashboard des ventes » (docs/brand.md). Police servie par l'application.
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+
+:root {
+  --bg: #f1f0f5;
+  --ink: #5e3a66;
+  --veil: #f3edf5;
+  --paper: #f7f6fa;
+  --card: #fefefe;
+  --rule: #e3e1ea;
+  --stone: #646572;
+  --text: #1c2024;
+  --coral: #ef815b;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+h1,
+h2 {
+  letter-spacing: 0;
+  margin: 0;
+}
+h1.page-title {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+@media (max-width: 600px) {
+  h1.page-title {
+    font-size: 22px;
+  }
+}
+h2.section-title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+// Champ actif : fond teinté et trait en bas, sans cadre autour.
+// « !important » : Quasar impose à Firefox un contour en pointillés.
+input:focus {
+  outline: none !important;
+}
+input[type='search']:focus {
+  background: var(--veil);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+button:focus-visible {
+  outline: 2px solid var(--ink) !important;
+}
+
+// Même largeur et mêmes marges que la barre du haut (layouts/AppLayout.vue).
+.column-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px 24px 24px;
+}
+@media (max-width: 600px) {
+  .column-page {
+    padding: 16px;
+  }
+}
+
+// Carte blanche de la maquette.
+.panel {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+}
+.panel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+
+  p {
+    margin: 0;
+    color: var(--stone);
+  }
+}
+.q-btn--rectangle {
+  border-radius: 10px;
+}
+// Boutons blancs sans contour. Le « !important » passe devant le fond transparent de Quasar.
+.q-btn--outline {
+  min-height: 44px;
+  background: var(--card) !important;
+  font-weight: 600;
+}
+.q-btn--outline::before {
+  border: 0;
+}
+// Toutes les fenêtres (suppression, validation, comptes…) : même taille confortable.
+.q-dialog__inner--minimized > .q-card {
+  width: 100%;
+  max-width: 520px;
+  border-radius: 14px;
+
+  .q-card__section {
+    padding: 28px 28px 12px;
+  }
+  .section-title {
+    margin-bottom: 12px;
+    font-size: 21px;
+  }
+  p {
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+  .q-card__actions {
+    gap: 8px;
+    padding: 12px 28px 28px;
+  }
+  .q-card__actions .q-btn {
+    min-height: 44px;
+    margin: 0;
+    padding: 4px 20px;
+  }
+  .q-btn--outline {
+    background: var(--bg) !important;
+  }
+}
+@media (max-width: 600px) {
+  .q-dialog__inner--minimized > .q-card .q-card__actions .q-btn {
+    flex: 1 1 100%;
+  }
+}
+// Sur une carte blanche, un bouton blanc serait invisible.
+.panel .q-btn--outline {
+  background: var(--bg) !important;
+}
+
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 4px 6px;
+    text-align: left;
+    font-size: 13px;
+  }
+  th {
+    font-weight: 700;
+    border-bottom: 1px solid var(--rule);
+    padding-block: 8px;
+  }
+  tbody tr:nth-child(odd) {
+    background: var(--paper);
+  }
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  tfoot td {
+    font-weight: 700;
+    border-top: 1px solid var(--text);
+  }
+}
+// Tableau de totaux : journée du jour, historique, récapitulation, comparaison.
+.sums {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 10px 12px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  th {
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    color: var(--stone);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  th:first-child,
+  td:first-child {
+    padding-left: 24px;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 24px;
+  }
+  th:first-child,
+  td:first-child,
+  tr:has(.tick) > :nth-child(2),
+  .left,
+  .none {
+    text-align: left;
+  }
+  .none {
+    padding: 32px 24px;
+    color: var(--stone);
+  }
+  small {
+    display: block;
+    color: var(--stone);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  tbody tr {
+    position: relative;
+    border-top: 1px solid var(--rule);
+  }
+  tbody tr:has(.row-link):hover {
+    background: var(--veil);
+  }
+  // Le lien couvre toute la ligne.
+  .row-link {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .row-link::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+  .go {
+    width: 48px;
+    padding-inline: 4px 16px;
+    color: var(--stone);
+  }
+  tfoot tr:first-child td {
+    border-top: 1px solid var(--text);
+  }
+  tfoot td {
+    font-weight: 700;
+  }
+}
+@media (max-width: 600px) {
+  .sums {
+    th,
+    td {
+      padding: 10px 4px;
+      font-size: 13px;
+    }
+    th:first-child,
+    td:first-child {
+      padding-left: 12px;
+    }
+    th:last-child,
+    td:last-child {
+      padding-right: 12px;
+    }
+    td:first-child {
+      white-space: normal;
+    }
+    th:nth-last-child(2):not(:last-child),
+    td:nth-last-child(2):not(:last-child) {
+      padding-right: 12px;
+    }
+    .go {
+      display: none;
+    }
+  }
+}
+.scroll-x {
+  overflow-x: auto;
+}
+
+.print-only {
+  display: none;
+}
+@media print {
+  .no-print,
+  .q-header,
+  .q-drawer-container,
+  .q-page-sticky,
+  .q-btn {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  .print-only .section-title {
+    margin: 16px 0 6px;
+  }
+  .q-page-container {
+    padding: 0 !important;
+  }
+  body {
+    background: #fff;
+  }
+  .panel {
+    border: 0;
+  }
+}

@@ -92,6 +92,7 @@ export function useJournalPage() {
 
   return {
     categoryStore,
+    today,
     date,
     requested,
     shownDate,

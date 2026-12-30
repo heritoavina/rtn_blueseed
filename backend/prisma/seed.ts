@@ -11,24 +11,33 @@ import { demoHistory } from './demo-history.js';
 // Mot de passe des seuls comptes de test, jamais valable hors d'une base « _test ».
 export const TEST_PASSWORD = 'test-rtn-2026';
 
-// Ordre du menu (docs/DESIGN.md). Sans étiquette par défaut : à choisir à la saisie.
+// Ordre du menu (docs/DESIGN.md). Étiquette donnée : toujours celle-là. Sans étiquette : à choisir à la saisie.
 const CATEGORIES = [
   ['vente-tsena', 'Vente Tsena', 'in'],
   ['depenses', 'Dépenses', 'out'],
   ['vente-gros-paye', 'Vente gros payé', 'in'],
   ['vola-autre', 'Vola autre', null],
   ['mvola', 'Mvola', null],
-  ['vente-gros-livre', 'Vente gros livré', 'neutral'],
+  ['vente-gros-livre', 'Vente gros livré', 'in'],
   ['transfer', 'Transfer', null],
-  ['achat-tsena', 'Achat avy @Tsena', 'out'],
-  ['non-livre', 'Non livré', 'neutral'],
-  ['arrivage', 'Arrivage', 'neutral'],
+  ['achat-tsena', 'Achat avy @Tsena', null],
+  ['non-livre', 'Non livré', null],
+  ['arrivage', 'Arrivage', null],
+  ['paye-taloha', 'Payé taloha', 'in'],
 ] as const;
 
-/** Sans danger sur une base réelle : n'ajoute que les rubriques manquantes. */
+/** Sans danger sur une base réelle : ajoute les rubriques manquantes et met à jour leur étiquette, sans toucher aux lignes. */
 export async function seedCategories() {
   for (const [position, [id, name, defaultDirection]] of CATEGORIES.entries()) {
-    if (await db.orm.public.Category.where({ id }).first()) continue;
+    const known = await db.orm.public.Category.where({ id }).first();
+    if (known) {
+      if (known.defaultDirection !== defaultDirection) {
+        await db.orm.public.Category.where({ id }).updateAll({
+          defaultDirection,
+        });
+      }
+      continue;
+    }
     await db.orm.public.Category.create({
       id,
       name,
@@ -45,6 +54,7 @@ export async function seedTestDatabase() {
     );
   }
   await db.orm.public.Session.where((s) => s.userId.gt(0)).deleteAll();
+  await db.orm.public.OperationHistory.where((h) => h.id.gt(0)).deleteAll();
   await db.orm.public.Operation.where((o) => o.id.gt(0)).deleteAll();
   await db.orm.public.Journal.where((j) => j.version.gte(0)).deleteAll();
   await db.orm.public.User.where((u) => u.id.gt(0)).deleteAll();

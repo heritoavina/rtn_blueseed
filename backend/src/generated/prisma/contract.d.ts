@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cba62f2f5d1c3491806a5f53319d4edb9c7bf66ce0c754696579bba0a097ec31'>;
+  StorageHashBase<'367382267becdb005b369a9d87604ee10320f17c1b1d095c2b818838b354034a'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -651,9 +651,22 @@ export namespace Models {
     journalDate: FieldOutputTypes['public']['Operation']['journalDate'];
     label: FieldOutputTypes['public']['Operation']['label'];
     note: FieldOutputTypes['public']['Operation']['note'];
+    quantity: FieldOutputTypes['public']['Operation']['quantity'];
+    unit: FieldOutputTypes['public']['Operation']['unit'];
     category: public_Category;
     journal: public_Journal;
     readonly [RelationKeys]?: 'category' | 'journal';
+  };
+  export type public_OperationHistory = {
+    action: FieldOutputTypes['public']['OperationHistory']['action'];
+    after: FieldOutputTypes['public']['OperationHistory']['after'];
+    before: FieldOutputTypes['public']['OperationHistory']['before'];
+    changedAt: FieldOutputTypes['public']['OperationHistory']['changedAt'];
+    changedBy: FieldOutputTypes['public']['OperationHistory']['changedBy'];
+    id: FieldOutputTypes['public']['OperationHistory']['id'];
+    journalDate: FieldOutputTypes['public']['OperationHistory']['journalDate'];
+    operationId: FieldOutputTypes['public']['OperationHistory']['operationId'];
+    readonly [RelationKeys]?: never;
   };
   export type public_Session = {
     expiresAt: FieldOutputTypes['public']['Session']['expiresAt'];
@@ -681,6 +694,7 @@ export declare const models: {
     Category: Models.public_Category;
     Journal: Models.public_Journal;
     Operation: Models.public_Operation;
+    OperationHistory: Models.public_OperationHistory;
     Session: Models.public_Session;
     User: Models.public_User;
   };
@@ -826,6 +840,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly quantity: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly unit: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
@@ -869,6 +895,73 @@ type ContractBase = Omit<
                   };
                 },
               ];
+            };
+            readonly OperationHistory: {
+              columns: {
+                readonly action: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly after: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly before: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly changedAt: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly changedBy: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly journalDate: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly operationId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'OperationHistory_journalDate_idx_c1d26825';
+                  readonly prefix: 'OperationHistory_journalDate_idx';
+                  readonly columns: readonly ['journalDate'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
             };
             readonly Session: {
               columns: {
@@ -1010,6 +1103,10 @@ type ContractBase = Omit<
     readonly Operation: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Operation';
+    };
+    readonly OperationHistory: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'OperationHistory';
     };
     readonly Session: {
       readonly namespace: 'public' & NamespaceId;
@@ -1194,6 +1291,20 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                 };
               };
+              readonly quantity: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/float8@1';
+                };
+              };
+              readonly unit: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/text@1';
+                };
+              };
             };
             readonly relations: {
               readonly category: {
@@ -1233,6 +1344,83 @@ type ContractBase = Omit<
                 readonly journalDate: { readonly column: 'journalDate' };
                 readonly label: { readonly column: 'label' };
                 readonly note: { readonly column: 'note' };
+                readonly quantity: { readonly column: 'quantity' };
+                readonly unit: { readonly column: 'unit' };
+              };
+            };
+          };
+          readonly OperationHistory: {
+            readonly fields: {
+              readonly action: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/text@1';
+                };
+              };
+              readonly after: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/json@1';
+                };
+              };
+              readonly before: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/json@1';
+                };
+              };
+              readonly changedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/int8@1';
+                };
+              };
+              readonly changedBy: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/int4@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/int4@1';
+                };
+              };
+              readonly journalDate: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/text@1';
+                };
+              };
+              readonly operationId: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/int4@1';
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'OperationHistory';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly action: { readonly column: 'action' };
+                readonly after: { readonly column: 'after' };
+                readonly before: { readonly column: 'before' };
+                readonly changedAt: { readonly column: 'changedAt' };
+                readonly changedBy: { readonly column: 'changedBy' };
+                readonly id: { readonly column: 'id' };
+                readonly journalDate: { readonly column: 'journalDate' };
+                readonly operationId: { readonly column: 'operationId' };
               };
             };
           };

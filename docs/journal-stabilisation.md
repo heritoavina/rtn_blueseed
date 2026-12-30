@@ -42,8 +42,15 @@ Voir `frontend/e2e/parcours.spec.ts` (P1 à P13).
 | R2 | gênant | Changer de mot de passe laissait les autres sessions ouvertes | corrigé |
 | R3 | gênant | Créations simultanées de la journée : erreur 500 | corrigé |
 | R4 | gênant | Écran resté sur la veille après minuit | corrigé, non testé |
+| R5 | mineur | Session perdue : plusieurs rechargements d'affilée quand plusieurs requêtes sont refusées ; rendait P9 instable | corrigé (2026-12-30), P9 : 13/13 |
 | B5 | mineur | Erreur 401 dans la console à l'ouverture sans session | non corrigé |
 
 ## Voir aussi
 - [Commandes](commandes.md)
 - [Questions](questions.md)
+
+## Parcours instables (plan A, 2026-12-30)
+Trois passages complets : 21/21, puis 20/21 (P9), puis 20/21 (P4). P4 et P9 rejoués 5 fois chacun : 10/10. Non corrigé.
+- P9 : la redirection vers la connexion arrive avant la saisie du test.
+- P4 : la page de connexion ne s'affiche pas ; cause inconnue.
+- A3 (2026-12-30) : un échec, puis 8/8. Le second navigateur affiche « mot de passe incorrect » avec des champs vides, machine chargée ; cause inconnue, non corrigé.

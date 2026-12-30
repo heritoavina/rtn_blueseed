@@ -1,21 +1,69 @@
+<!-- Arrêté de caisse : une addition de cahier, solde souligné d'un double trait. -->
 <template>
-  <dl class="tw:grid tw:grid-cols-1 tw:gap-2 tw:sm:grid-cols-3">
-    <q-card v-for="card in cards" :key="card.label" flat bordered class="q-pa-md">
-      <dt>{{ card.label }}</dt>
-      <dd class="text-h6 tw:m-0">{{ card.value.toLocaleString('fr-FR') }} Ar</dd>
-    </q-card>
+  <dl class="closing">
+    <div>
+      <dt>Entrées</dt>
+      <dd class="text-positive">+{{ formatNumber(totals.income) }}</dd>
+    </div>
+    <div>
+      <dt>Sorties</dt>
+      <dd class="text-negative">−{{ formatNumber(totals.expense) }}</dd>
+    </div>
+    <div class="balance">
+      <dt>Solde</dt>
+      <dd>{{ formatAr(totals.balance) }}</dd>
+    </div>
   </dl>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import type { Journal } from '@/types/journal';
+import { formatAr, formatNumber } from '@/utils/format';
 
-const props = defineProps<{ totals: Journal['totals'] }>();
-
-const cards = computed(() => [
-  { label: 'Entrées', value: props.totals.income },
-  { label: 'Sorties', value: props.totals.expense },
-  { label: 'Solde', value: props.totals.balance },
-]);
+defineProps<{ totals: Journal['totals'] }>();
 </script>
+
+<style scoped>
+.closing {
+  margin: 0;
+}
+.closing > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 10px 0;
+}
+dt {
+  color: var(--stone);
+}
+dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.closing > .balance {
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--text);
+}
+.balance dt {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+}
+.balance dd {
+  padding-bottom: 4px;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  border-bottom: 4px double var(--text);
+}
+@media (max-width: 600px) {
+  .balance dd {
+    font-size: 24px;
+  }
+}
+</style>

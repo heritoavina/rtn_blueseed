@@ -16,6 +16,10 @@
       "model": "Operation",
       "namespace": "public"
     },
+    "OperationHistory": {
+      "model": "OperationHistory",
+      "namespace": "public"
+    },
     "Session": {
       "model": "Session",
       "namespace": "public"
@@ -64,12 +68,8 @@
               "operations": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "categoryId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["categoryId"]
                 },
                 "to": {
                   "model": "Operation",
@@ -131,12 +131,8 @@
               "operations": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "date"
-                  ],
-                  "targetFields": [
-                    "journalDate"
-                  ]
+                  "localFields": ["date"],
+                  "targetFields": ["journalDate"]
                 },
                 "to": {
                   "model": "Operation",
@@ -220,6 +216,20 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "quantity": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "unit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -227,12 +237,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "categoryId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["categoryId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Category",
@@ -243,12 +249,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "journalDate"
-                  ],
-                  "targetFields": [
-                    "date"
-                  ]
+                  "localFields": ["journalDate"],
+                  "targetFields": ["date"]
                 },
                 "to": {
                   "model": "Journal",
@@ -281,10 +283,107 @@
                 },
                 "note": {
                   "column": "note"
+                },
+                "quantity": {
+                  "column": "quantity"
+                },
+                "unit": {
+                  "column": "unit"
                 }
               },
               "namespaceId": "public",
               "table": "Operation"
+            }
+          },
+          "OperationHistory": {
+            "fields": {
+              "action": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "after": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "before": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "changedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
+              "changedBy": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "journalDate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "operationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "action": {
+                  "column": "action"
+                },
+                "after": {
+                  "column": "after"
+                },
+                "before": {
+                  "column": "before"
+                },
+                "changedAt": {
+                  "column": "changedAt"
+                },
+                "changedBy": {
+                  "column": "changedBy"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "journalDate": {
+                  "column": "journalDate"
+                },
+                "operationId": {
+                  "column": "operationId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "OperationHistory"
             }
           },
           "Session": {
@@ -316,12 +415,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["userId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -408,12 +503,8 @@
               "sessions": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["userId"]
                 },
                 "to": {
                   "model": "Session",
@@ -487,9 +578,7 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -523,9 +612,7 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": [
-                  "date"
-                ]
+                "columns": ["date"]
               },
               "uniques": []
             },
@@ -574,6 +661,16 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "quantity": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "unit": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -582,16 +679,12 @@
                     "name": "Operation_categoryId_idx_15c304f2"
                   },
                   "source": {
-                    "columns": [
-                      "categoryId"
-                    ],
+                    "columns": ["categoryId"],
                     "namespaceId": "public",
                     "tableName": "Operation"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "Category"
                   }
@@ -601,16 +694,12 @@
                     "name": "Operation_journalDate_idx_c1d26825"
                   },
                   "source": {
-                    "columns": [
-                      "journalDate"
-                    ],
+                    "columns": ["journalDate"],
                     "namespaceId": "public",
                     "tableName": "Operation"
                   },
                   "target": {
-                    "columns": [
-                      "date"
-                    ],
+                    "columns": ["date"],
                     "namespaceId": "public",
                     "tableName": "Journal"
                   }
@@ -618,26 +707,81 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "categoryId"
-                  ],
+                  "columns": ["categoryId"],
                   "name": "Operation_categoryId_idx_15c304f2",
                   "prefix": "Operation_categoryId_idx",
                   "unique": false
                 },
                 {
-                  "columns": [
-                    "journalDate"
-                  ],
+                  "columns": ["journalDate"],
                   "name": "Operation_journalDate_idx_c1d26825",
                   "prefix": "Operation_journalDate_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
+              },
+              "uniques": []
+            },
+            "OperationHistory": {
+              "columns": {
+                "action": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "after": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
+                "before": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": false
+                },
+                "changedAt": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": false
+                },
+                "changedBy": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "journalDate": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "operationId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": ["journalDate"],
+                  "name": "OperationHistory_journalDate_idx_c1d26825",
+                  "prefix": "OperationHistory_journalDate_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -666,16 +810,12 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": [
-                      "userId"
-                    ],
+                    "columns": ["userId"],
                     "namespaceId": "public",
                     "tableName": "Session"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -683,18 +823,14 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "userId"
-                  ],
+                  "columns": ["userId"],
                   "name": "Session_userId_idx_a489d58a",
                   "prefix": "Session_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -760,15 +896,11 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": [
                 {
-                  "columns": [
-                    "username"
-                  ]
+                  "columns": ["username"]
                 }
               ]
             }
@@ -778,7 +910,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cba62f2f5d1c3491806a5f53319d4edb9c7bf66ce0c754696579bba0a097ec31"
+    "storageHash": "367382267becdb005b369a9d87604ee10320f17c1b1d095c2b818838b354034a"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

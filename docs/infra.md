@@ -8,7 +8,7 @@ reviewed: 2026-12-30
 
 # Infrastructure locale
 
-État : application, PostgreSQL et n8n dans le compose `rtn_blueseed`, en local, sur une base de démo (données fictives). Le scénario du dépôt est branché sur Claude.
+État : application, PostgreSQL et n8n dans le compose `rtn_blueseed`, en local, sur une base de démo (données fictives). Le scénario du dépôt est branché sur Claude. Mise en ligne : voir [mise en ligne](deploiement.md).
 
 - Kiri remplace Docker. À la racine, `.env` d'après `.env.example`, puis `kiri compose up -d` (ou `kiri compose up -d postgres`).
 - PostgreSQL 17 sur `127.0.0.1:5432`, base `rtn`.

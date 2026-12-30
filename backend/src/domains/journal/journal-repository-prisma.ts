@@ -9,7 +9,33 @@ import type {
 /** « closed » : journée absente ou validée. « missing » : ligne introuvable. */
 export type WriteResult = 'ok' | 'closed' | 'missing';
 
+/** Qui écrit, et quand. */
+export interface Author {
+  id: number;
+  at: number;
+}
+
 type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+export type Snapshot = Required<OperationInput>;
+
+const snapshot = (row: {
+  categoryId: string;
+  label: string;
+  amount: bigint | number;
+  direction: string;
+  note: string;
+  quantity?: number | null;
+  unit?: string | null;
+}): Snapshot => ({
+  categoryId: row.categoryId,
+  label: row.label,
+  amount: Number(row.amount),
+  direction: row.direction as Snapshot['direction'],
+  note: row.note,
+  quantity: row.quantity ?? null,
+  unit: row.unit ?? null,
+});
 
 @Injectable()
 export class JournalRepositoryPrisma {
@@ -24,7 +50,7 @@ export class JournalRepositoryPrisma {
       validatedAt:
         journal.validatedAt === null ? null : Number(journal.validatedAt),
       operations: rows.map(
-        ({ id, categoryId, label, amount, direction, note }) =>
+        ({ id, categoryId, label, amount, direction, note, quantity, unit }) =>
           ({
             id,
             categoryId,
@@ -32,6 +58,8 @@ export class JournalRepositoryPrisma {
             amount: Number(amount),
             direction,
             note,
+            quantity,
+            unit,
           }) as Operation,
       ),
     };
@@ -53,26 +81,34 @@ export class JournalRepositoryPrisma {
     });
   }
 
-  updateOperation(date: string, id: number, input: OperationInput) {
+  updateOperation(
+    date: string,
+    id: number,
+    input: OperationInput,
+    author: Author,
+  ) {
     return this.ifOpen(date, async (tx) => {
-      const rows = await tx.orm.public.Operation.where({
-        id,
-        journalDate: date,
-      }).updateAll({
-        ...input,
-        amount: BigInt(input.amount),
-      });
-      return rows.length ? 'ok' : 'missing';
+      const line = tx.orm.public.Operation.where({ id, journalDate: date });
+      const row = await line.first();
+      if (!row) return 'missing';
+      const before = snapshot(row);
+      const after = snapshot(input);
+      // Rien n'a changé : pas de trace.
+      if (JSON.stringify(before) === JSON.stringify(after)) return 'ok';
+      await line.updateAll({ ...input, amount: BigInt(input.amount) });
+      await this.trace(tx, date, id, author, before, after);
+      return 'ok';
     });
   }
 
-  deleteOperation(date: string, id: number) {
+  deleteOperation(date: string, id: number, author: Author) {
     return this.ifOpen(date, async (tx) => {
-      const rows = await tx.orm.public.Operation.where({
-        id,
-        journalDate: date,
-      }).deleteAll();
-      return rows.length ? 'ok' : 'missing';
+      const line = tx.orm.public.Operation.where({ id, journalDate: date });
+      const row = await line.first();
+      if (!row) return 'missing';
+      await line.deleteAll();
+      await this.trace(tx, date, id, author, snapshot(row), null);
+      return 'ok';
     });
   }
 
@@ -85,6 +121,26 @@ export class JournalRepositoryPrisma {
       validatedBy: author,
     });
     return rows.length > 0;
+  }
+
+  /** Même transaction que le changement : l'un n'existe pas sans l'autre. */
+  private async trace(
+    tx: Transaction,
+    journalDate: string,
+    operationId: number,
+    author: Author,
+    before: Snapshot,
+    after: Snapshot | null,
+  ) {
+    await tx.orm.public.OperationHistory.create({
+      operationId,
+      journalDate,
+      action: after ? 'update' : 'delete',
+      before: { ...before },
+      after: after && { ...after },
+      changedBy: author.id,
+      changedAt: BigInt(author.at),
+    });
   }
 
   // La mise à jour verrouille la ligne du journal : une validation simultanée attend,

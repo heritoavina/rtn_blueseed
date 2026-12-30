@@ -132,7 +132,7 @@ describe('outils de l’assistant', () => {
     expect(day).toEqual({ date: facts.missingDay, day: null, operations: [] });
     const reference = (await get('reference')).body;
     expect(reference).toMatchObject({ today, role: 'agent' });
-    expect(reference.categories).toHaveLength(10);
+    expect(reference.categories).toHaveLength(11);
   });
 
   it('estime une journée et refuse une date invalide', async () => {

@@ -14,7 +14,7 @@ const LINES: [string, Direction, number, string[]][] = [
   ['achat-tsena', 'out', 70_000, ['Achat au marché', 'Fer à béton']],
   [
     'vente-gros-livre',
-    'neutral',
+    'in',
     200_000,
     ['Livraison Ambohibao', 'Livraison Itaosy'],
   ],

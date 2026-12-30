@@ -51,10 +51,27 @@ model Operation {
   amount      BigInt
   direction   String
   note        String
+  /// Quantité vendue ou reçue, facultative. Le montant reste saisi à la main.
+  quantity    Float?
+  unit        String?
   createdBy   Int
   journal     Journal  @relation(fields: [journalDate], references: [date])
   category    Category @relation(fields: [categoryId], references: [id])
 
   @@index([journalDate])
   @@index([categoryId])
+}
+
+/// Trace des lignes modifiées ou supprimées : ajoutée avec le changement, jamais modifiée ensuite.
+model OperationHistory {
+  id          Int    @id @default(autoincrement())
+  operationId Int
+  journalDate String
+  action      String
+  before      Json
+  after       Json?
+  changedBy   Int
+  changedAt   BigInt
+
+  @@index([journalDate])
 }

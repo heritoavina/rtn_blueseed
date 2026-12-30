@@ -31,10 +31,7 @@ export class QueryRecordsUseCase {
 
   private async filtered(query: Query) {
     const filter = operationFilter(query);
-    if (
-      filter.categoryId &&
-      !(await this.categories.exists(filter.categoryId))
-    ) {
+    if (filter.categoryId && !(await this.categories.find(filter.categoryId))) {
       throw new BusinessError(
         'invalid',
         'Rubrique inconnue : voir /reference.',

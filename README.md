@@ -33,6 +33,7 @@ Chaque journée a sa propre fiche, indépendante des autres.
 | Arrivage | Montants ou références liés aux arrivages |
 | Mvola | Mouvements par Mobile Money |
 | Vola autre | Autres mouvements |
+| Payé taloha | Argent reçu pour d'anciennes ventes |
 
 Le sens exact de chaque rubrique et son effet sur les calculs doivent être validés avec la personne qui utilise le cahier.
 
@@ -44,9 +45,10 @@ Le sens exact de chaque rubrique et son effet sur les calculs doivent être vali
 | Montant | Oui | En Ariary (Ar) |
 | Rubrique | Oui | |
 | Date | Automatique | Celle de la journée |
+| Quantité, unité | Non | Dans toutes les rubriques (décision du 2026-12-30) |
 | Observation | Non | |
 
-Ni quantités, ni produits, ni prix unitaires, ni mouvements de stock.
+Ni produits, ni prix unitaires, ni mouvements de stock.
 
 Exemple :
 
@@ -123,7 +125,7 @@ Sécurité, sans compliquer l'usage :
 
 ## Hors périmètre
 
-Pas de gestion de stock, de produits, de fournisseurs, de clients, de commandes, de factures ni de quantités. Pas de calcul de bénéfice commercial. Pas de comptabilité générale avec plan comptable.
+Pas de gestion de stock, de produits, de fournisseurs, de clients, de commandes ni de factures. La quantité d'une ligne est une simple indication. Pas de calcul de bénéfice commercial. Pas de comptabilité générale avec plan comptable.
 
 ## Modèle de données
 
@@ -162,7 +164,6 @@ Priorités : simplicité, rapidité de saisie, fiabilité des calculs, traçabil
 | Mvola est-il une entrée, une sortie ou un compte de paiement ? | Exactitude du solde |
 | « Transfer » est-il entrant ou sortant ? | Incidence financière |
 | « Vola autre » est-il un solde ou une liste d'opérations ? | Structure |
-| Comment calcule-t-on exactement « Vola dispo » ? | Fidélité au cahier |
 
 ## Prochaines étapes
 

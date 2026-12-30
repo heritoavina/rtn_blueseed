@@ -4,6 +4,7 @@ export type JournalStatus = 'open' | 'validated' | 'locked';
 export interface Category {
   id: string;
   name: string;
+  /** Étiquette imposée ; null : à choisir à la saisie. */
   defaultDirection: Direction | null;
 }
 
@@ -13,6 +14,8 @@ export interface OperationInput {
   amount: number;
   direction: Direction;
   note: string;
+  quantity?: number | null;
+  unit?: string | null;
 }
 
 export interface Operation extends OperationInput {
@@ -24,4 +27,13 @@ export interface Journal {
   status: JournalStatus;
   operations: Operation[];
   totals: { income: number; expense: number; balance: number };
+  categoryTotals: Record<string, Totals>;
+}
+
+export interface Totals {
+  income: number;
+  expense: number;
+  neutral: number;
+  balance: number;
+  count: number;
 }

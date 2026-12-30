@@ -15,7 +15,7 @@ export class CategoryRepositoryPrisma {
     }));
   }
 
-  async exists(id: string) {
-    return !!(await db.orm.public.Category.where({ id }).first());
+  async find(id: string): Promise<Category | null> {
+    return (await this.list()).find((c) => c.id === id) ?? null;
   }
 }

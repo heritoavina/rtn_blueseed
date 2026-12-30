@@ -3,12 +3,12 @@ title: Frontend
 when: avant de toucher aux écrans, aux routes ou aux appels
 tags: [frontend, quasar, vue, pages, composables, services, router, temps réel]
 covers: [frontend/src/**]
-reviewed: 2026-12-30
+reviewed: 2026-12-31
 ---
 
 # Frontend
 
-État : connexion, mot de passe, journée, rubriques et fenêtre de l’assistant en place. Tableau de bord, calendrier, historique et utilisateurs sont des pages vides.
+État : tous les écrans sont en place, avec le style de la maquette « Dashboard des ventes » (`css/app.scss`), et la fenêtre de l’assistant. Le titre de page passe par `components/PageTitle.vue`.
 
 ## Règles
 - Page, puis composable de page, puis service (ou store). Une page ne fait qu'assembler.
@@ -19,7 +19,14 @@ reviewed: 2026-12-30
 - Tailwind avec le préfixe `tw:`.
 - Seule la réponse de l'assistant est rendue en HTML (`markdown-it`, HTML, liens et images désactivés) : ne pas les réactiver, les libellés saisis peuvent se retrouver dans la réponse.
 
+## Date choisie
+Elle vit dans l'adresse (`?date=`, ou `/journal/<date>`). `components/DayNav.vue`, dans la barre du haut, la change.
+
+## Saisie en ligne
+`pages/shared/journal/composables/components/useLineSheet.ts` : une copie locale seulement pour les lignes en cours de saisie ; une ligne n'est envoyée que complète.
+
 ## Temps réel
+Tableau de bord, calendrier, historique et récapitulation passent par `composables/useLive.ts`.
 Un événement peut être manqué : `watchJournals` (`services/journal.ts`) recharge à chaque ouverture du flux et le rouvre après une réponse d'erreur.
 
 ## Voir aussi

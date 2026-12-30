@@ -1,27 +1,21 @@
 <template>
   <q-page class="flex flex-center q-pa-md">
-    <q-form class="q-gutter-md tw:w-full tw:max-w-xs" @submit="change">
-      <h1 class="text-h5">Changer le mot de passe</h1>
-      <q-input
+    <q-form class="sheet q-gutter-y-md" @submit="change" @keydown.enter="nextField">
+      <h1 class="page-title">Changer le mot de passe</h1>
+      <PasswordInput
         v-model="oldPassword"
         label="Ancien mot de passe"
-        type="password"
         autocomplete="current-password"
-        outlined
       />
-      <q-input
+      <PasswordInput
         v-model="newPassword"
         label="Nouveau (8 caractères au moins)"
-        type="password"
         autocomplete="new-password"
-        outlined
       />
-      <q-input
+      <PasswordInput
         v-model="confirmation"
         label="Confirmer le nouveau"
-        type="password"
         autocomplete="new-password"
-        outlined
       />
       <p v-if="error" class="text-negative" role="alert">{{ error }}</p>
       <q-btn type="submit" color="primary" label="Enregistrer" class="full-width" no-caps />
@@ -30,6 +24,8 @@
 </template>
 
 <script setup lang="ts">
+import PasswordInput from '@/components/PasswordInput.vue';
+import { nextField } from '@/utils/next-field';
 import { usePasswordPage } from './composables/pages/usePasswordPage';
 
 const { oldPassword, newPassword, confirmation, error, change } = usePasswordPage();
