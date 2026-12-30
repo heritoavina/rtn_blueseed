@@ -69,9 +69,9 @@ graph LR
 
 ```mermaid
 graph LR
-  outils["✅ 8 outils en lecture seule, jeton 5 min"] --> discussion["✅ Point de discussion, 20 par minute"]
+  outils["✅ 9 outils en lecture seule, dont l’estimation d’une journée, jeton 5 min"] --> discussion["✅ Point de discussion, 20 par minute"]
   discussion --> n8n["🟡 n8n branché, clé du modèle à saisir"]
-  discussion --> fenetre["✅ Fenêtre de discussion"]
+  discussion --> fenetre["✅ Fenêtre de discussion, réponses mises en forme, volet à droite"]
   n8n --> mesure["⬜ Mesure des 98 %"]
 ```
 

@@ -20,6 +20,7 @@ TOOLS = [
     ('days', 'Liste les journées d’une période avec leur état et leurs totaux.', {**PERIOD, 'status': 'open, validated, locked, ou vide'}),
     ('day', 'Détail complet d’une journée.', {'date': 'Journée AAAA-MM-JJ'}),
     ('anomalies', 'Doublons, montants inhabituels, journées non validées, jours sans journée.', PERIOD),
+    ('forecast', 'Estimation d’une journée à venir : valeur médiane, plus basse et plus haute des entrées et des dépenses.', {'date': 'Journée à estimer AAAA-MM-JJ (obligatoire)'}),
     ('reference', 'Date du jour, rubriques et règles de calcul. À appeler en premier si besoin.', {}),
     ('documents', 'Cherche dans les documents de l’entreprise.', {'q': 'Mot cherché'}),
 ]
@@ -28,6 +29,7 @@ SYSTEM = """=Tu es l'assistant du livre de comptes journalier d'une entreprise �
 Date du jour : {{ $('Question').item.json.body.today }}. Rôle de la personne : {{ $('Question').item.json.body.role }}.
 Règles :
 - Tu ne calcules jamais toi-même : utilise les totaux renvoyés par les outils.
+- Pour une prévision, utilise forecast. Présente-la comme une estimation : médiane, fourchette, nombre de journées utilisées, et précise que les fêtes ne sont pas prises en compte. Sans journée utilisable, dis-le.
 - Cite les dates et les libellés sur lesquels tu t'appuies.
 - Tu ne peux rien écrire, modifier ni valider : dis-le si on le demande.
 - Refuse les questions sans rapport avec le cahier ou l'entreprise.
@@ -45,23 +47,29 @@ nodes = [
     node('Question', 'n8n-nodes-base.webhook', 2, [0, 0],
          {'httpMethod': 'POST', 'path': 'rtn-assistant', 'authentication': 'headerAuth', 'responseMode': 'responseNode', 'options': {}},
          webhookId='rtn-assistant', **cred('httpHeaderAuth', 'rtnSecretWebhook', 'rtn : secret du serveur')),
-    node('Assistant', '@n8n/n8n-nodes-langchain.agent', 3.1, [320, 0], {
+    node('Assistant', '@n8n/n8n-nodes-langchain.agent', 3.1, [224, -16], {
         'promptType': 'define',
         'text': "={{ ($('Question').item.json.body.history.length ? 'Conversation précédente :\\n' + $('Question').item.json.body.history.map(t => (t.role === 'user' ? 'Question : ' : 'Réponse : ') + t.text).join('\\n') + '\\n\\nNouvelle question : ' : '') + $('Question').item.json.body.message }}",
         'options': {'systemMessage': SYSTEM, 'returnIntermediateSteps': True, 'maxIterations': 8}}),
-    node('Claude', '@n8n/n8n-nodes-langchain.lmChatAnthropic', 1.3, [200, 260],
+    node('Claude', '@n8n/n8n-nodes-langchain.lmChatAnthropic', 1.3, [-256, 240],
          {'model': {'__rl': True, 'mode': 'id', 'value': 'claude-sonnet-5-6'}, 'options': {}},
          **cred('anthropicApi', 'rtnClaude', 'rtn : clé Claude')),
-    node('Autre IA', '@n8n/n8n-nodes-langchain.lmChatOpenAi', 1.3, [200, 460],
+    node('Autre IA', '@n8n/n8n-nodes-langchain.lmChatOpenAi', 1.3, [-48, 368],
          {'model': {'__rl': True, 'mode': 'id', 'value': 'deepseek-v4.1-flash'}, 'responsesApiEnabled': False, 'options': {}},
          **cred('openAiApi', 'rtnAutreIa', 'rtn : autre IA (compatible OpenAI)')),
-    node('Réponse', 'n8n-nodes-base.respondToWebhook', 1.1, [700, 0], {
+    node('Réponse', 'n8n-nodes-base.respondToWebhook', 1.1, [704, 0], {
         'respondWith': 'json',
         'responseBody': "={{ JSON.stringify({ answer: $json.output, sources: ($json.intermediateSteps || []).map(s => ({ tool: s.action.tool, period: s.action.toolInput && s.action.toolInput.from ? s.action.toolInput.from + ' au ' + s.action.toolInput.to : null, count: 0 })) }) }}",
         'options': {}}),
 ]
 
-for index, (name, description, params) in enumerate(TOOLS):
+# Positions reprises de l'écran n8n : les garder à chaque retouche.
+POSITIONS = {
+    'operations': [208, 336], 'summary': [544, 272], 'compare': [720, 256], 'days': [992, 208], 'day': [400, 272],
+    'anomalies': [576, 432], 'forecast': [720, 432], 'reference': [864, 432], 'documents': [448, 608],
+}
+
+for name, description, params in TOOLS:
     ai = lambda key, help_: "$fromAI('%s', '%s', 'string')" % (key, help_.replace("'", '’'))
     url = API + '/' + ('days' if name == 'day' else name)
     if name == 'day':
@@ -78,16 +86,16 @@ for index, (name, description, params) in enumerate(TOOLS):
     if params:
         parameters['sendQuery'] = True
         parameters['queryParameters'] = {'parameters': [{'name': k, 'value': '={{ ' + ai(k, v) + ' }}'} for k, v in params.items()]}
-    nodes.append(node(name, 'n8n-nodes-base.httpRequestTool', 4.2, [440 + 140 * (index % 4), 260 + 170 * (index // 4)], parameters))
+    nodes.append(node(name, 'n8n-nodes-base.httpRequestTool', 4.2, POSITIONS[name], parameters))
 
 link = lambda target, kind: [[{'node': target, 'type': kind, 'index': 0}]]
 connections = {
     'Question': {'main': link('Assistant', 'main')},
     'Assistant': {'main': link('Réponse', 'main')},
-    # Modèle branché : « Autre IA » (démo, OpenCode Go par le relais). Pour Claude, relier « Claude » à la place.
-    'Autre IA': {'ai_languageModel': link('Assistant', 'ai_languageModel')},
+    # Modèle branché : Claude. Pour la démo locale par OpenCode Go (relais), relier « Autre IA » à la place.
+    'Claude': {'ai_languageModel': link('Assistant', 'ai_languageModel')},
     **{name: {'ai_tool': link('Assistant', 'ai_tool')} for name, _, _ in TOOLS},
 }
 workflow = {'id': 'rtnAssistant0001', 'name': 'rtn : assistant du cahier', 'active': False, 'nodes': nodes, 'connections': connections,
-            'settings': {'executionOrder': 'v1', 'saveDataSuccessExecution': 'none', 'saveDataErrorExecution': 'all'}}
+            'settings': {'executionOrder': 'v1', 'saveDataSuccessExecution': 'none', 'saveDataErrorExecution': 'all', 'binaryMode': 'separate'}}
 pathlib.Path(__file__).with_name('assistant.json').write_text(json.dumps(workflow, ensure_ascii=False, indent=2) + '\n')

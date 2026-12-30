@@ -20,6 +20,7 @@ reviewed: 2026-12-30
 - `domains/report` : totaux (`sumTotals`, seule règle : le neutre ne compte pas dans le solde), regroupements, périodes de 400 jours au plus, lecture des opérations et des journées. Sert au plan A et au plan B.
 
 ## Outils de l'assistant
+- `GET /api/assistant/tools/forecast?date=` : entrées et dépenses médianes, plus basses et plus hautes des 8 derniers mêmes jours (400 jours en arrière, ni la journée en cours ni les journées vides).
 - `GET /api/assistant/tools/*` : lecture seule, pour n8n. Pas de session : jeton `Bearer` de 5 minutes lié à un utilisateur actif (`tool-token-store.ts`, en mémoire).
 - `@Public()` n'y va jamais sans `ToolTokenGuard`. Aucune route d'écriture dans ce contrôleur.
 - Documents de l'entreprise : `backend/assistant-docs/*.md`.

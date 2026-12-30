@@ -20,6 +20,7 @@ Une discussion intégrée à l'application pour interroger les comptes en franç
 | Comparer des périodes | « Pourquoi les dépenses ont augmenté cette semaine ? » | Historique |
 | Vérifier les calculs | « Le solde d'hier est-il juste ? » | Recalcul fait par l'application |
 | Repérer des anomalies | Doublons, montants inhabituels, jours manquants | Contrôles faits par l'application |
+| Estimer une journée | « Une estimation pour demain ? » | Calcul fait par l'application : médiane, plus basse et plus haute des 8 derniers mêmes jours de la semaine, journées en cours ou vides écartées ; les fêtes ne sont pas prises en compte |
 | Questions sur l'entreprise | Signification des rubriques, procédures | Documents fournis par l'entreprise |
 
 ## Règles

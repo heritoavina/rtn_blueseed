@@ -6,6 +6,7 @@ import {
 import { Public } from '../auth/decorators/public-decorator.js';
 import type { Query as Params } from './entities/tool-query.js';
 import { ToolTokenGuard } from './tool-token-guard.js';
+import { EstimateDayUseCase } from './use-case/estimate-day.js';
 import { FindAnomaliesUseCase } from './use-case/find-anomalies.js';
 import { QueryRecordsUseCase } from './use-case/query-records.js';
 import { ReadReferenceUseCase } from './use-case/read-reference.js';
@@ -19,6 +20,7 @@ export class ToolsController {
     private readonly records: QueryRecordsUseCase,
     private readonly anomalies: FindAnomaliesUseCase,
     private readonly reference: ReadReferenceUseCase,
+    private readonly estimates: EstimateDayUseCase,
   ) {}
 
   @Get('operations')
@@ -49,6 +51,11 @@ export class ToolsController {
   @Get('anomalies')
   findAnomalies(@Query() query: Params) {
     return this.anomalies.exec(query);
+  }
+
+  @Get('forecast')
+  forecast(@Query() query: Params) {
+    return this.estimates.exec(query);
   }
 
   @Get('reference')

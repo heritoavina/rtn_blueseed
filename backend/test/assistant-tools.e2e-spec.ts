@@ -20,6 +20,7 @@ const ROUTES = [
   `days/${today}`,
   `anomalies?${period}`,
   'reference',
+  'forecast?date=2026-12-31',
   'documents?q=livraison',
 ].map((route) => `/api/assistant/tools/${route}`);
 
@@ -132,6 +133,15 @@ describe('outils de l’assistant', () => {
     const reference = (await get('reference')).body;
     expect(reference).toMatchObject({ today, role: 'agent' });
     expect(reference.categories).toHaveLength(10);
+  });
+
+  it('estime une journée et refuse une date invalide', async () => {
+    const estimate = (await get('forecast?date=2026-12-31').expect(200)).body;
+    expect(estimate.basedOn).toHaveLength(8);
+    expect(estimate.basedOn).not.toContain(today);
+    expect(estimate.income.median).toBeGreaterThan(0);
+    await get('forecast').expect(400);
+    await get('forecast?date=demain').expect(400);
   });
 
   it('coupe l’accès d’un compte désactivé', async () => {

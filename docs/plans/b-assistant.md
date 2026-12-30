@@ -38,6 +38,7 @@ Tous en `GET` sous `/api/assistant/tools`, sur les calculs du domaine `report`.
 | `/days` | période, `status` | `DayRow[]` |
 | `/days/:date` | | journée complète |
 | `/anomalies` | période | `{ type, date, operationIds, detail }[]` |
+| `/forecast` | `date` | `{ date, weekday, basedOn, income, expense }` (médiane, min, max) |
 | `/reference` | | rubriques, règles de calcul, date du jour, rôle du demandeur |
 | `/documents` | `q` | `{ file, excerpt }[]` tirés de `backend/assistant-docs/*.md` (vide tant qu'aucun document n'est fourni) |
 
