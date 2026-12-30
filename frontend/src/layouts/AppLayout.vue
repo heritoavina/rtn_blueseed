@@ -2,24 +2,40 @@
   <q-layout view="lhh Lpr lFf">
     <q-header class="header">
       <div class="bar">
-        <q-btn outline no-caps icon="menu" label="Menu" @click="drawerOpen = !drawerOpen" />
+        <q-btn
+          outline
+          no-caps
+          icon="menu"
+          label="Menu"
+          :aria-expanded="small ? drawerOpen : !mini"
+          @click="toggleMenu"
+        />
         <div class="heading">
           <div id="top-title" />
           <StatusStamp v-if="dated && journal" :status="journal.status" />
         </div>
         <DayNav v-if="dated" :date="date" :today="today" class="dates" />
+        <AccountMenu v-if="store.session" :session="store.session" @quit="quit" />
       </div>
     </q-header>
 
-    <q-drawer v-model="drawerOpen" show-if-above :width="280" :breakpoint="899" bordered>
-      <div class="drawer column no-wrap">
-        <div class="row items-center justify-between q-mb-sm">
-          <h2 class="section-title q-pl-sm">Menu</h2>
+    <q-drawer
+      v-model="drawerOpen"
+      show-if-above
+      :width="280"
+      :mini="folded"
+      :mini-width="72"
+      :breakpoint="899"
+      bordered
+    >
+      <div class="drawer" :class="{ folded }">
+        <div class="top">
+          <h2 v-if="!folded" class="section-title">Menu</h2>
           <q-btn
-            outline
-            icon="chevron_left"
-            aria-label="Fermer le menu"
-            @click="drawerOpen = false"
+            flat
+            :icon="folded ? 'chevron_right' : 'chevron_left'"
+            :aria-label="folded ? 'Déplier le menu' : 'Replier le menu'"
+            @click="toggleMenu"
           />
         </div>
         <nav aria-label="Catégories">
@@ -32,16 +48,15 @@
               :aria-current="link.current ? 'page' : undefined"
             >
               <LineIcon :path="link.icon" />
-              <span class="col">{{ link.label }}</span>
-              <small v-if="link.count">{{ link.count }}</small>
+              <!-- Replié : le nom reste lu par les lecteurs d'écran, et s'affiche au survol. -->
+              <span class="name">{{ link.label }}</span>
+              <small v-if="link.count && !folded">{{ link.count }}</small>
+              <q-tooltip v-if="folded" anchor="center right" self="center left">
+                {{ link.label }}
+              </q-tooltip>
             </router-link>
           </template>
         </nav>
-        <q-space />
-        <div class="row items-center justify-between q-pl-sm q-pt-md">
-          <span>{{ store.session?.username }}, {{ roleName }}</span>
-          <q-btn flat dense round icon="logout" aria-label="Se déconnecter" @click="quit" />
-        </div>
       </div>
     </q-drawer>
 
@@ -57,7 +72,9 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import { useQuasar } from 'quasar';
 import { useRoute, useRouter } from 'vue-router';
+import AccountMenu from '@/components/AccountMenu.vue';
 import AssistantWidget from '@/components/assistant/AssistantWidget.vue';
 import DayNav from '@/components/DayNav.vue';
 import LineIcon from '@/components/LineIcon.vue';
@@ -75,8 +92,16 @@ const error = ref('');
 const { categoryStore, journal, date, today, requested, lineCounts } = useJournalPage();
 void categoryStore.load();
 
-const ROLE_NAMES = { developer: 'développeur', admin: 'admin', agent: 'agent' };
-const roleName = computed(() => (store.session ? ROLE_NAMES[store.session.role] : ''));
+// Petit écran : le menu glisse par-dessus la page. Sinon il se replie en une colonne d'icônes.
+const $q = useQuasar();
+const small = computed(() => $q.screen.width <= 899);
+const mini = ref(false);
+const folded = computed(() => mini.value && !small.value);
+function toggleMenu() {
+  if (small.value) drawerOpen.value = !drawerOpen.value;
+  else mini.value = !mini.value;
+}
+
 const dated = computed(() => route.path === '/' || /^\/(journal|categories)/.test(route.path));
 
 const links = computed(() => {
@@ -140,17 +165,16 @@ async function quit() {
     align-items: center;
     gap: 4px 12px;
   }
-  .dates {
-    margin-left: auto;
+  .heading {
+    flex: 1;
   }
   @media (max-width: 600px) {
     .bar {
       padding: 16px 16px 0;
     }
-    .heading {
-      flex: 1;
-    }
+    // Date sur la deuxième ligne, avatar en haut à droite.
     .dates {
+      order: 1;
       width: 100%;
     }
   }
@@ -160,7 +184,40 @@ async function quit() {
   padding: 18px 14px;
   background: var(--card);
 
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding-left: 10px;
+  }
+  .top .q-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .name {
+    flex: 1;
+  }
+  &.folded .top {
+    padding: 0;
+  }
+  &.folded .entry {
+    justify-content: center;
+    padding: 0;
+  }
+  &.folded hr {
+    margin: 10px 4px;
+  }
+  &.folded .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
   .entry {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 12px;

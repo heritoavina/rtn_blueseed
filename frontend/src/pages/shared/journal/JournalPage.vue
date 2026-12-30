@@ -41,33 +41,24 @@
         </section>
       </div>
       <DayBook :journal="journal" :categories="categoryStore.categories" />
-      <q-dialog v-model="confirmation">
-        <q-card>
-          <q-card-section>
-            <h2 class="section-title q-mb-sm">Valider la journée du {{ shownDate }}</h2>
-            <JournalTotals :totals="journal.totals" />
-            <p class="q-mt-md q-mb-none">
-              Après validation, plus aucune opération ne pourra être ajoutée, modifiée ou supprimée.
-              Cette action est irréversible.
-            </p>
-          </q-card-section>
-          <q-card-actions align="right">
-            <q-btn v-close-popup flat label="Annuler" no-caps />
-            <q-btn
-              v-close-popup
-              color="primary"
-              label="Valider définitivement"
-              no-caps
-              @click="validate"
-            />
-          </q-card-actions>
-        </q-card>
-      </q-dialog>
+      <ConfirmDialog
+        v-model="confirmation"
+        :title="`Valider la journée du ${shownDate}`"
+        action="Valider définitivement"
+        @confirm="validate"
+      >
+        <JournalTotals :totals="journal.totals" />
+        <p class="q-mt-md">
+          Après validation, plus aucune opération ne pourra être ajoutée, modifiée ou supprimée.
+          Cette action est irréversible.
+        </p>
+      </ConfirmDialog>
     </template>
   </q-page>
 </template>
 
 <script setup lang="ts">
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import PageTitle from '@/components/PageTitle.vue';
 import { computed, ref, watch } from 'vue';
 import DayBook from './components/DayBook.vue';

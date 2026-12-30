@@ -13,7 +13,7 @@ async function connecter(page: Page, identifiant: string) {
   await page.getByLabel('Identifiant').fill(identifiant);
   await page.getByLabel('Mot de passe').fill('test-rtn-2026');
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
 }
 
 test('A1 aucune requête vers un autre domaine', async ({ page, baseURL }) => {
@@ -138,4 +138,14 @@ test('A12 l’œil montre puis masque le mot de passe', async ({ page }) => {
   await expect(champ).toHaveAttribute('type', 'text');
   await page.getByRole('button', { name: 'Masquer la saisie' }).click();
   await expect(champ).toHaveAttribute('type', 'password');
+});
+
+test('A13 le menu replié garde ses icônes et ses liens', async ({ page }) => {
+  await connecter(page, 'agent');
+  const lien = page.getByRole('link', { name: 'Dépenses' }).first();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Déplier le menu' })).toBeVisible();
+  await expect.poll(async () => (await page.locator('.q-drawer').boundingBox())?.width).toBe(72);
+  await lien.click();
+  await expect(page).toHaveURL(/categories\/depenses/);
 });

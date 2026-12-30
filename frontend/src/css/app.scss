@@ -107,6 +107,41 @@ button:focus-visible {
 .q-btn--outline::before {
   border: 0;
 }
+// Toutes les fenêtres (suppression, validation, comptes…) : même taille confortable.
+.q-dialog__inner--minimized > .q-card {
+  width: 100%;
+  max-width: 520px;
+  border-radius: 14px;
+
+  .q-card__section {
+    padding: 28px 28px 12px;
+  }
+  .section-title {
+    margin-bottom: 12px;
+    font-size: 21px;
+  }
+  p {
+    margin: 0 0 8px;
+    font-size: 16px;
+  }
+  .q-card__actions {
+    gap: 8px;
+    padding: 12px 28px 28px;
+  }
+  .q-card__actions .q-btn {
+    min-height: 44px;
+    margin: 0;
+    padding: 4px 20px;
+  }
+  .q-btn--outline {
+    background: var(--bg) !important;
+  }
+}
+@media (max-width: 600px) {
+  .q-dialog__inner--minimized > .q-card .q-card__actions .q-btn {
+    flex: 1 1 100%;
+  }
+}
 // Sur une carte blanche, un bouton blanc serait invisible.
 .panel .q-btn--outline {
   background: var(--bg) !important;

@@ -16,14 +16,14 @@ Référence : la maquette [Dashboard des ventes](https://claude.ai/artifact/DUSM
 
 ```
 ┌───────────────────┬──────────────────────────────────────────────┐
-│ Menu           ‹  │ ≡ Menu  Tableau de bord      ‹  date  ›      │
+│ Menu           ‹  │ ≡ Menu  Tableau de bord      ‹  date  ›  (A) │
 │                   │                                              │
 │ Tableau de bord   │ Tendance        Entrées Sorties  7 30 90     │
 │ Journée du jour   │ (courbe lissée)                              │
 │ Vente Tsena     1 │                                              │
 │ …                 │ [Vente Tsena] [Dépenses] [Vente gros payé] → │
 │ Arrivage          │ [Mvola]       [Vola autre] [Non livré]     → │
-│ identifiant    ⎋  │                                (💬 Assistant)│
+│                   │                                (💬 Assistant)│
 └───────────────────┴──────────────────────────────────────────────┘
 ```
 
@@ -44,7 +44,9 @@ La barre du haut et le contenu ont la même largeur (`.column-page`, 1240 px, ma
   9. Non livré
   10. Arrivage
 
-Sur mobile, le menu glisse par-dessus l'écran.
+Replié, il devient une colonne d'icônes (nom au survol). Sur mobile, il glisse par-dessus l'écran.
+
+En haut à droite, un avatar avec l'initiale de l'identifiant ouvre le compte et « Déconnexion », avec confirmation.
 
 ## Assistant IA (en bas à droite)
 

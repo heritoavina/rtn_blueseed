@@ -37,9 +37,21 @@ async function connecter(page: Page, identifiant: string, motDePasse = MOT_DE_PA
   await page.getByRole('button', { name: 'Se connecter' }).click();
 }
 
+async function deconnecter(page: Page) {
+  await page.getByRole('button', { name: /^Mon compte/ }).click();
+  await page.getByText('Déconnexion').click();
+  // Annuler garde la session ; confirmer la ferme.
+  await page.getByRole('dialog').getByRole('button', { name: 'Annuler' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page).not.toHaveURL(/login/);
+  await page.getByRole('button', { name: /^Mon compte/ }).click();
+  await page.getByText('Déconnexion').click();
+  await page.getByRole('button', { name: 'Se déconnecter' }).click();
+}
+
 async function ouvrirVentes(page: Page) {
   await connecter(page, 'agent');
-  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await page.goto('/#/journal');
   await page.getByRole('button', { name: 'Nouvelle journée' }).click();
   await page.goto('/#/categories/vente-tsena');
@@ -70,10 +82,10 @@ test('P1 connexion, rechargement, déconnexion', async ({ page }) => {
   await connecter(page, 'agent', 'faux-mot-de-passe');
   await expect(page.getByRole('alert')).toContainText('incorrect');
   await connecter(page, 'agent');
-  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
-  await page.getByLabel('Se déconnecter').click();
+  await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
+  await deconnecter(page);
   await expect(page).toHaveURL(/login/);
   await page.goto('/#/journal');
   await expect(page).toHaveURL(/login/);
@@ -117,7 +129,7 @@ test('P4 un autre écran voit la saisie en temps réel', async ({ page, browser 
   await ouvrirVentes(page);
   const autre = await (await browser.newContext()).newPage();
   await connecter(autre, 'admin');
-  await expect(autre.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(autre.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await autre.goto('/#/categories/vente-tsena');
   await expect(ajouter(autre)).toBeVisible();
   await saisir(page, 'Riz', '1000');
@@ -127,13 +139,13 @@ test('P4 un autre écran voit la saisie en temps réel', async ({ page, browser 
 
 test('P5 droits : agent et développeur', async ({ page }) => {
   await connecter(page, 'agent');
-  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await expect(page.getByText('Utilisateurs')).toHaveCount(0);
   await page.goto('/#/admin/users');
   await expect(page).not.toHaveURL(/admin/);
-  await page.getByLabel('Se déconnecter').click();
+  await deconnecter(page);
   await connecter(page, 'dev');
-  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await page.goto('/#/admin/users');
   await expect(page.getByRole('heading', { name: 'Utilisateurs' })).toBeVisible();
   await page.goto('/#/journal');
@@ -190,7 +202,7 @@ test('P10 un changement pendant l’ouverture de la page n’est pas perdu', asy
   browser,
 }) => {
   await connecter(page, 'agent');
-  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await page.route('**/api/events', async (route) => {
     await new Promise((r) => setTimeout(r, 8000));
     await route.continue();
@@ -201,7 +213,7 @@ test('P10 un changement pendant l’ouverture de la page n’est pas perdu', asy
 
   const autre = await (await browser.newContext()).newPage();
   await connecter(autre, 'admin');
-  await expect(autre.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(autre.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await autre.goto('/#/journal');
   await autre.getByRole('button', { name: 'Nouvelle journée' }).click();
   await expect(autre.getByRole('button', { name: 'Valider la journée' })).toBeVisible();
@@ -239,7 +251,7 @@ test('P11 les rubriques d’une date passée montrent les lignes de cette date',
     }),
   );
   await connecter(page, 'agent');
-  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await page.goto('/#/journal/2020-01-01');
   await page.getByRole('link', { name: /Vente Tsena\s*1/ }).click();
   await expect(page.getByText('Ancienne vente')).toBeVisible();
@@ -258,7 +270,7 @@ test('P12 le temps réel reprend après un redémarrage du serveur', async ({ pa
 
   const autre = await (await browser.newContext()).newPage();
   await connecter(autre, 'admin');
-  await expect(autre.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(autre.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await autre.goto('/#/categories/vente-tsena');
   await saisir(autre, 'Après coupure', '1000');
   await libelles(page).toEqual(['Après coupure']);
@@ -281,7 +293,7 @@ test('P13 une réponse en retard n’efface pas une saisie récente', async ({ p
   });
   const autre = await (await browser.newContext()).newPage();
   await connecter(autre, 'admin');
-  await expect(autre.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(autre.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await autre.goto('/#/categories/vente-tsena');
   await saisir(autre, 'Huile', '2000');
   await expect.poll(() => retenue).toBe(true);
@@ -293,7 +305,7 @@ test('P13 une réponse en retard n’efface pas une saisie récente', async ({ p
 
 test('P14 le tableau d’une rubrique est là avant la création de la journée', async ({ page }) => {
   await connecter(page, 'agent');
-  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await page.goto('/#/categories/vente-tsena');
   await expect(page.locator('table.lines')).toBeVisible();
   // La première ligne crée la journée.
@@ -304,7 +316,7 @@ test('P14 le tableau d’une rubrique est là avant la création de la journée'
 
 test('P15 un développeur voit le tableau sans pouvoir saisir', async ({ page }) => {
   await connecter(page, 'dev');
-  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await page.goto('/#/categories/vente-tsena');
   await expect(page.locator('table.lines')).toBeVisible();
   await expect(ajouter(page)).toHaveCount(0);

@@ -39,7 +39,7 @@
     </div>
 
     <q-dialog v-model="dialog" :persistent="!!created">
-      <q-card class="tw:w-full tw:max-w-sm">
+      <q-card>
         <template v-if="created">
           <q-card-section>
             <h2 class="section-title">Compte {{ created.username }} créé</h2>

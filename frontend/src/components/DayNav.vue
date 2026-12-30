@@ -72,9 +72,9 @@ function pick(value: unknown) {
   gap: 8px;
   align-items: stretch;
 }
-/* Pas de voile gris au clic ni au survol. */
-.day :deep(.q-focus-helper) {
-  display: none;
+/* Voile gris au survol, comme le bouton Menu, mais pas après un clic. */
+.day :deep(.q-btn:not(:hover) > .q-focus-helper) {
+  opacity: 0;
 }
 @media (max-width: 600px) {
   .date {

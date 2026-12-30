@@ -119,20 +119,25 @@
       </strong>
     </div>
 
-    <q-dialog :model-value="!!toDelete" @update:model-value="toDelete = null">
-      <q-card>
-        <q-card-section>Supprimer la ligne « {{ toDelete?.values.label }} » ?</q-card-section>
-        <q-card-actions align="right">
-          <q-btn v-close-popup flat label="Annuler" no-caps />
-          <q-btn v-close-popup color="negative" label="Supprimer" no-caps @click="confirmDelete" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+    <ConfirmDialog
+      :model-value="!!toDelete"
+      title="Supprimer cette ligne ?"
+      action="Supprimer"
+      danger
+      @update:model-value="toDelete = null"
+      @confirm="confirmDelete"
+    >
+      <p>
+        <strong>{{ toDelete?.values.label }}</strong>, {{ toDelete?.values.amount }} Ar. Cette
+        suppression est définitive.
+      </p>
+    </ConfirmDialog>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import type { Direction, Operation, OperationInput, Totals } from '@/types/journal';
 import { categoryTotal, onlyNeutral } from '@/utils/totals';
 import { type Line, useLineSheet, validAmount } from '../composables/components/useLineSheet';

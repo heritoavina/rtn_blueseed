@@ -33,19 +33,17 @@
       </template>
     </div>
 
-    <q-dialog v-model="confirming">
-      <q-card>
-        <q-card-section>Créer la journée d’aujourd’hui ?</q-card-section>
-        <q-card-actions align="right">
-          <q-btn v-close-popup flat label="Annuler" no-caps />
-          <q-btn v-close-popup color="primary" label="Créer la journée" no-caps @click="create" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+    <ConfirmDialog
+      v-model="confirming"
+      title="Créer la journée d’aujourd’hui ?"
+      action="Créer la journée"
+      @confirm="create"
+    />
   </q-page>
 </template>
 
 <script setup lang="ts">
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import PageTitle from '@/components/PageTitle.vue';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
