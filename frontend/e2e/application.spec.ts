@@ -31,21 +31,20 @@ test('A1 aucune requête vers un autre domaine', async ({ page, baseURL }) => {
 
 test('A3 le tableau de bord suit une saisie faite ailleurs', async ({ page, browser }) => {
   await connecter(page, 'agent');
-  await page.getByRole('button', { name: 'Aujourd’hui' }).click();
-  const depenses = page.getByTestId('card-expense');
-  await expect(depenses).toContainText('Ar');
-  const avant = await depenses.innerText();
+  const depenses = page.getByRole('region', { name: 'Dépenses' });
+  await expect(depenses).toContainText('Total');
+  const avant = await depenses.locator('tfoot').innerText();
 
   const autre = await (await browser.newContext()).newPage();
   await connecter(autre, 'admin');
-  await autre.getByRole('button', { name: 'Nouvelle opération' }).click();
-  await autre.getByRole('combobox', { name: 'Rubrique' }).click();
-  await autre.getByRole('option', { name: 'Dépenses' }).click();
-  await autre.getByLabel('Libellé').fill('Essence');
-  await autre.getByLabel('Montant (Ar)').fill('12 345');
-  await autre.getByLabel('Montant (Ar)').press('Enter');
-  await expect(page.getByRole('cell', { name: 'Essence' })).toBeVisible();
-  await expect(depenses).not.toHaveText(avant, { useInnerText: true });
+  await autre.goto('/#/categories/depenses');
+  await autre.getByRole('button', { name: 'Ajouter une ligne' }).click();
+  const ligne = autre.locator('table.lines tbody tr:not([data-id])');
+  await ligne.getByLabel('Libellé').fill('Essence');
+  await ligne.getByLabel('Chiffre').fill('12 345');
+  await ligne.getByLabel('Chiffre').press('Enter');
+  await expect(depenses.getByRole('cell', { name: 'Essence' })).toBeVisible();
+  await expect(depenses.locator('tfoot')).not.toHaveText(avant, { useInnerText: true });
   await autre.context().close();
 });
 
@@ -65,14 +64,23 @@ test('A4 calendrier, historique et comparaison en lecture seule', async ({ page 
   await expect(page.getByRole('dialog')).toContainText('Vente Tsena');
 });
 
+test('A5 une rubrique liste ses lignes : numéro, libellé, montant', async ({ page }) => {
+  await connecter(page, 'agent');
+  await page.goto('/#/categories/depenses');
+  for (const name of ['N°', 'Libellé', 'Sens', 'Chiffre']) {
+    await expect(page.locator('table.lines').getByRole('columnheader', { name })).toBeVisible();
+  }
+  await expect(page.locator('table.lines tbody tr').first().locator('td').first()).toHaveText('1');
+});
+
 test('A5 la date se choisit sur une rubrique', async ({ page }) => {
   await connecter(page, 'agent');
   await page.goto('/#/categories/vente-tsena');
-  await expect(page.getByLabel('Libellé')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ajouter une ligne' })).toBeVisible();
   const hier = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
   await page.getByLabel('Date', { exact: true }).fill(hier);
   await expect(page).toHaveURL(new RegExp(`date=${hier}`));
-  await expect(page.getByLabel('Libellé')).toHaveCount(0);
+  await expect(page.getByLabel('Libellé', { exact: true })).toHaveCount(0);
 });
 
 test('A6 export CSV du jour', async ({ page }) => {

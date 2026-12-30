@@ -45,13 +45,26 @@ async function ouvrirVentes(page: Page) {
   await page.goto('/#/categories/vente-tsena');
 }
 
+const ajouter = (page: Page) => page.getByRole('button', { name: 'Ajouter une ligne' });
+const nouvelle = (page: Page) => page.locator('table.lines tbody tr:not([data-id])').last();
+
 async function saisir(page: Page, libelle: string, montant: string) {
-  await page.getByLabel('Libellé').fill(libelle);
-  await page.getByLabel('Montant (Ar)').fill(montant);
-  await page.getByLabel('Montant (Ar)').press('Enter');
+  // Après une saisie, la touche Entrée a déjà ouvert la ligne suivante.
+  await expect(ajouter(page)).toBeVisible();
+  if (!(await nouvelle(page).count())) await ajouter(page).click();
+  await nouvelle(page).getByLabel('Libellé').fill(libelle);
+  await nouvelle(page).getByLabel('Chiffre').fill(montant);
+  await nouvelle(page).getByLabel('Chiffre').press('Enter');
 }
 
-const lignes = (page: Page) => page.locator('.q-list--bordered .q-item');
+/** Lignes enregistrées : celles que le serveur connaît. */
+const lignes = (page: Page) => page.locator('table.lines tbody tr[data-id]');
+const libelles = (page: Page) =>
+  expect.poll(() =>
+    lignes(page)
+      .getByLabel('Libellé')
+      .evaluateAll((cases) => cases.map((c) => (c as HTMLInputElement).value)),
+  );
 
 test('P1 connexion, rechargement, déconnexion', async ({ page }) => {
   await connecter(page, 'agent', 'faux-mot-de-passe');
@@ -69,13 +82,16 @@ test('P1 connexion, rechargement, déconnexion', async ({ page }) => {
 test('P2 saisir, modifier, supprimer, conserver après rechargement', async ({ page }) => {
   await ouvrirVentes(page);
   await saisir(page, 'Riz', '450000');
-  await expect(lignes(page)).toContainText(['Riz']);
+  await libelles(page).toEqual(['Riz']);
   await saisir(page, 'Huile', '250000');
   await expect(lignes(page)).toHaveCount(2);
-  await page.getByLabel('Modifier Riz').click();
-  await saisir(page, 'Riz blanc', '500000');
+  const riz = lignes(page).first();
+  await riz.getByLabel('Libellé').fill('Riz blanc');
+  await riz.getByLabel('Chiffre').fill('500000');
+  await riz.getByLabel('Chiffre').press('Enter');
+  await expect(page.getByText(/^Total :/)).toContainText(/750\s000/);
   await page.reload();
-  await expect(lignes(page)).toContainText(['Riz blanc', 'Huile']);
+  await libelles(page).toEqual(['Riz blanc', 'Huile']);
   await expect(page.getByText(/^Total :/)).toContainText(/750\s000/);
   await page.getByLabel('Supprimer Huile').click();
   await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
@@ -85,15 +101,15 @@ test('P2 saisir, modifier, supprimer, conserver après rechargement', async ({ p
 test('P3 valider rend la journée non modifiable', async ({ page }) => {
   await ouvrirVentes(page);
   await saisir(page, 'Riz', '1000');
-  await expect(lignes(page)).toContainText(['Riz']);
+  await libelles(page).toEqual(['Riz']);
   await page.goto('/#/journal');
   await page.getByRole('button', { name: 'Valider la journée' }).click();
   await expect(page.getByRole('dialog')).toContainText('irréversible');
   await page.getByRole('button', { name: 'Valider définitivement' }).click();
   await expect(page.getByText('Validée', { exact: true })).toBeVisible();
   await page.goto('/#/categories/vente-tsena');
-  await expect(lignes(page)).toContainText(['Riz']);
-  await expect(page.getByLabel('Libellé')).toHaveCount(0);
+  await expect(page.getByRole('cell', { name: 'Riz', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Libellé', { exact: true })).toHaveCount(0);
   await expect(page.getByLabel('Supprimer Riz')).toHaveCount(0);
 });
 
@@ -103,9 +119,9 @@ test('P4 un autre écran voit la saisie en temps réel', async ({ page, browser 
   await connecter(autre, 'admin');
   await expect(autre.getByLabel('Se déconnecter')).toBeVisible();
   await autre.goto('/#/categories/vente-tsena');
-  await expect(autre.getByLabel('Libellé')).toBeVisible();
+  await expect(ajouter(autre)).toBeVisible();
   await saisir(page, 'Riz', '1000');
-  await expect(lignes(autre)).toContainText(['Riz']);
+  await libelles(autre).toEqual(['Riz']);
   await autre.context().close();
 });
 
@@ -117,7 +133,9 @@ test('P5 droits : agent et développeur', async ({ page }) => {
   await expect(page).not.toHaveURL(/admin/);
   await page.getByLabel('Se déconnecter').click();
   await connecter(page, 'dev');
-  await expect(page.getByText('Utilisateurs')).toBeVisible();
+  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
+  await page.goto('/#/admin/users');
+  await expect(page.getByRole('heading', { name: 'Utilisateurs' })).toBeVisible();
   await page.goto('/#/journal');
   await expect(page.getByText('Aucune journée')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Nouvelle journée' })).toHaveCount(0);
@@ -135,10 +153,15 @@ test('P7 un double clic n’enregistre qu’une ligne', async ({ page }) => {
     await new Promise((r) => setTimeout(r, 1000));
     await route.continue();
   });
-  await page.getByLabel('Libellé').fill('Riz');
-  await page.getByLabel('Montant (Ar)').fill('1000');
-  await page.getByRole('button', { name: 'Ajouter' }).dblclick();
-  await expect(lignes(page)).toContainText(['Riz']);
+  await ajouter(page).click();
+  await nouvelle(page).getByLabel('Libellé').fill('Riz');
+  const chiffre = nouvelle(page).getByLabel('Chiffre');
+  await chiffre.fill('1000');
+  await chiffre.press('Enter');
+  // La ligne est encore en cours d'envoi : on la valide de nouveau, puis on la quitte.
+  await page.locator('tbody tr:not([data-id])').first().getByLabel('Chiffre').press('Enter');
+  await page.getByPlaceholder('Rechercher un libellé').click();
+  await libelles(page).toEqual(['Riz']);
   await page.waitForTimeout(3000);
   await expect(lignes(page)).toHaveCount(1);
 });
@@ -146,17 +169,17 @@ test('P7 un double clic n’enregistre qu’une ligne', async ({ page }) => {
 test('P8 supprimer la ligne en cours de modification', async ({ page }) => {
   await ouvrirVentes(page);
   await saisir(page, 'Riz', '1000');
-  await page.getByLabel('Modifier Riz').click();
-  await page.getByLabel('Supprimer Riz').click();
+  await lignes(page).first().getByLabel('Libellé').fill('Riz rouge');
+  await page.getByLabel('Supprimer Riz rouge').click();
   await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
-  await expect(page.getByText('Aucune ligne.')).toBeVisible();
+  await expect(lignes(page)).toHaveCount(0);
   await saisir(page, 'Sucre', '2000');
-  await expect(lignes(page)).toContainText(['Sucre']);
+  await libelles(page).toEqual(['Sucre']);
 });
 
 test('P9 une session perdue renvoie à la connexion', async ({ page }) => {
   await ouvrirVentes(page);
-  await expect(page.getByLabel('Libellé')).toBeVisible();
+  await expect(ajouter(page)).toBeVisible();
   await page.context().clearCookies();
   await saisir(page, 'Riz', '1000');
   await expect(page).toHaveURL(/login/);
@@ -173,7 +196,8 @@ test('P10 un changement pendant l’ouverture de la page n’est pas perdu', asy
     await route.continue();
   });
   await page.goto('/#/categories/vente-tsena');
-  await expect(page.getByText('pas encore créée')).toBeVisible();
+  await expect(page.locator('table.lines')).toBeVisible();
+  await expect(page.getByText('Brouillon')).toHaveCount(0);
 
   const autre = await (await browser.newContext()).newPage();
   await connecter(autre, 'admin');
@@ -182,7 +206,8 @@ test('P10 un changement pendant l’ouverture de la page n’est pas perdu', asy
   await autre.getByRole('button', { name: 'Nouvelle journée' }).click();
   await expect(autre.getByRole('button', { name: 'Valider la journée' })).toBeVisible();
 
-  await expect(page.getByLabel('Libellé')).toBeVisible();
+  await expect(page.getByText('Brouillon')).toBeVisible();
+  await expect(ajouter(page)).toBeVisible();
   await autre.context().close();
 });
 
@@ -216,10 +241,10 @@ test('P11 les rubriques d’une date passée montrent les lignes de cette date',
   await connecter(page, 'agent');
   await expect(page.getByLabel('Se déconnecter')).toBeVisible();
   await page.goto('/#/journal/2020-01-01');
-  await page.getByRole('link', { name: /Vente Tsena 1 ligne/ }).click();
+  await page.getByRole('link', { name: /Vente Tsena\s*1/ }).click();
   await expect(page.getByText('Ancienne vente')).toBeVisible();
-  await expect(page.getByText('01/01/2020')).toBeVisible();
-  await expect(page.getByLabel('Libellé')).toHaveCount(0);
+  await expect(page.getByLabel('Date', { exact: true })).toHaveValue('2020-01-01');
+  await expect(page.getByLabel('Libellé', { exact: true })).toHaveCount(0);
 });
 
 test('P12 le temps réel reprend après un redémarrage du serveur', async ({ page, browser }) => {
@@ -229,21 +254,21 @@ test('P12 le temps réel reprend après un redémarrage du serveur', async ({ pa
     coupures-- > 0 ? route.fulfill({ status: 502 }) : route.continue(),
   );
   await page.reload();
-  await expect(page.getByLabel('Libellé')).toBeVisible();
+  await expect(ajouter(page)).toBeVisible();
 
   const autre = await (await browser.newContext()).newPage();
   await connecter(autre, 'admin');
   await expect(autre.getByLabel('Se déconnecter')).toBeVisible();
   await autre.goto('/#/categories/vente-tsena');
   await saisir(autre, 'Après coupure', '1000');
-  await expect(lignes(page)).toContainText(['Après coupure']);
+  await libelles(page).toEqual(['Après coupure']);
   await autre.context().close();
 });
 
 test('P13 une réponse en retard n’efface pas une saisie récente', async ({ page, browser }) => {
   await ouvrirVentes(page);
   await saisir(page, 'Riz', '1000');
-  await expect(lignes(page)).toContainText(['Riz']);
+  await libelles(page).toEqual(['Riz']);
 
   // La prochaine lecture est prise tout de suite mais livrée 6 s plus tard.
   let retenue = false;
@@ -264,4 +289,23 @@ test('P13 une réponse en retard n’efface pas une saisie récente', async ({ p
   await page.waitForTimeout(9000);
   await expect(lignes(page)).toHaveCount(3);
   await autre.context().close();
+});
+
+test('P14 le tableau d’une rubrique est là avant la création de la journée', async ({ page }) => {
+  await connecter(page, 'agent');
+  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
+  await page.goto('/#/categories/vente-tsena');
+  await expect(page.locator('table.lines')).toBeVisible();
+  // La première ligne crée la journée.
+  await saisir(page, 'Riz', '1000');
+  await libelles(page).toEqual(['Riz']);
+  await expect(page.getByText('Brouillon')).toBeVisible();
+});
+
+test('P15 un développeur voit le tableau sans pouvoir saisir', async ({ page }) => {
+  await connecter(page, 'dev');
+  await expect(page.getByLabel('Se déconnecter')).toBeVisible();
+  await page.goto('/#/categories/vente-tsena');
+  await expect(page.locator('table.lines')).toBeVisible();
+  await expect(ajouter(page)).toHaveCount(0);
 });

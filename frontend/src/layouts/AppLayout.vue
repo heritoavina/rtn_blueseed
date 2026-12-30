@@ -1,35 +1,45 @@
 <template>
-  <q-layout view="lHh Lpr lFf">
-    <q-header class="header bg-primary">
-      <q-toolbar>
-        <q-btn flat dense round icon="menu" aria-label="Menu" @click="drawerOpen = !drawerOpen" />
-        <q-space />
-        <span class="tw:mr-3">{{ store.session?.username }}, {{ roleName }}</span>
-        <q-btn flat dense round icon="logout" aria-label="Se déconnecter" @click="quit" />
-      </q-toolbar>
+  <q-layout view="lhh Lpr lFf">
+    <q-header class="header">
+      <div class="bar">
+        <q-btn outline no-caps icon="menu" label="Menu" @click="drawerOpen = !drawerOpen" />
+        <div id="top-title" class="ellipsis" />
+        <DayNav v-if="dated" :date="date" :today="today" class="dates" />
+      </div>
     </q-header>
 
-    <q-drawer v-model="drawerOpen" show-if-above :width="240" class="drawer">
-      <div class="brand"><BrandLogo />rtn</div>
-      <q-list>
-        <q-item v-for="link in links" :key="link.to" :to="link.to" exact active-class="current">
-          <q-item-section avatar><q-icon :name="link.icon" /></q-item-section>
-          <q-item-section>{{ link.label }}</q-item-section>
-        </q-item>
-
-        <q-expansion-item label="Rubriques" default-opened header-class="group">
-          <q-item
-            v-for="c in categoryStore.categories"
-            :key="c.id"
-            :to="`/categories/${c.id}`"
-            :inset-level="0.5"
-            active-class="current"
-            dense
-          >
-            <q-item-section>{{ c.name }}</q-item-section>
-          </q-item>
-        </q-expansion-item>
-      </q-list>
+    <q-drawer v-model="drawerOpen" show-if-above :width="280" :breakpoint="899" bordered>
+      <div class="drawer column no-wrap">
+        <div class="row items-center justify-between q-mb-sm">
+          <h2 class="section-title q-pl-sm">Menu</h2>
+          <q-btn
+            outline
+            icon="chevron_left"
+            aria-label="Fermer le menu"
+            @click="drawerOpen = false"
+          />
+        </div>
+        <nav aria-label="Catégories">
+          <template v-for="(link, i) in links" :key="link.to">
+            <hr v-if="i === 2" />
+            <router-link
+              :to="{ path: link.to, query: link.query }"
+              class="entry"
+              :class="{ current: link.current }"
+              :aria-current="link.current ? 'page' : undefined"
+            >
+              <LineIcon :path="link.icon" />
+              <span class="col">{{ link.label }}</span>
+              <small v-if="link.count">{{ link.count }}</small>
+            </router-link>
+          </template>
+        </nav>
+        <q-space />
+        <div class="row items-center justify-between q-pl-sm q-pt-md">
+          <span>{{ store.session?.username }}, {{ roleName }}</span>
+          <q-btn flat dense round icon="logout" aria-label="Se déconnecter" @click="quit" />
+        </div>
+      </div>
     </q-drawer>
 
     <q-page-container>
@@ -44,32 +54,57 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import AssistantWidget from '@/components/assistant/AssistantWidget.vue';
-import BrandLogo from '@/components/BrandLogo.vue';
-import { useCategoryStore } from '@/stores/category';
+import DayNav from '@/components/DayNav.vue';
+import LineIcon from '@/components/LineIcon.vue';
+import { useJournalPage } from '@/pages/shared/journal/composables/pages/useJournalPage';
 import { useSessionStore } from '@/stores/session';
+import { CATEGORY_ICONS, DAY_ICON, HOME_ICON } from '@/utils/categories';
 
 const store = useSessionStore();
-const categoryStore = useCategoryStore();
+const route = useRoute();
 const router = useRouter();
 const drawerOpen = ref(false);
 const error = ref('');
+// La journée choisie : elle donne le nombre de lignes de chaque rubrique dans le menu.
+const { categoryStore, date, today, requested, lineCounts } = useJournalPage();
 void categoryStore.load();
 
 const ROLE_NAMES = { developer: 'développeur', admin: 'admin', agent: 'agent' };
 const roleName = computed(() => (store.session ? ROLE_NAMES[store.session.role] : ''));
+const dated = computed(() => route.path === '/' || /^\/(journal|categories)/.test(route.path));
 
-const links = computed(() => [
-  { to: '/', label: 'Tableau de bord', icon: 'dashboard' },
-  { to: '/journal', label: 'Journée du jour', icon: 'today' },
-  { to: '/calendar', label: 'Calendrier', icon: 'calendar_month' },
-  { to: '/history', label: 'Historique', icon: 'history' },
-  { to: '/history/recap', label: 'Récapitulation', icon: 'functions' },
-  ...(store.session?.role === 'agent'
-    ? []
-    : [{ to: '/admin/users', label: 'Utilisateurs', icon: 'group' }]),
-]);
+const links = computed(() => {
+  const query = requested.value ? { date: requested.value } : {};
+  const journal = requested.value ? `/journal/${requested.value}` : '/journal';
+  return [
+    {
+      to: '/',
+      query,
+      label: 'Tableau de bord',
+      icon: HOME_ICON,
+      current: route.path === '/',
+      count: 0,
+    },
+    {
+      to: journal,
+      query: {},
+      label: requested.value ? 'Journée choisie' : 'Journée du jour',
+      icon: DAY_ICON,
+      current: route.path.startsWith('/journal'),
+      count: 0,
+    },
+    ...categoryStore.categories.map((c) => ({
+      to: `/categories/${c.id}`,
+      query,
+      label: c.name,
+      icon: CATEGORY_ICONS[c.id] ?? DAY_ICON,
+      current: route.params.category === c.id,
+      count: lineCounts.value[c.id] ?? 0,
+    })),
+  ];
+});
 
 async function quit() {
   try {
@@ -83,31 +118,62 @@ async function quit() {
 
 <style lang="scss">
 .header {
-  border-bottom: 5px solid var(--straw);
+  background: var(--bg);
+  color: var(--text);
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 24px 24px 8px;
+  }
+  .dates {
+    margin-left: auto;
+  }
+  @media (max-width: 600px) {
+    .bar {
+      padding: 16px 16px 0;
+    }
+    .dates {
+      width: 100%;
+    }
+  }
 }
 .drawer {
-  background: var(--night);
-  color: #fffbeb;
-  padding: 8px;
+  min-height: 100%;
+  padding: 18px 14px;
+  background: var(--card);
 
-  .brand {
+  .entry {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 4px 10px 12px;
-    font: 800 28px var(--title);
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 10px;
+    margin-bottom: 3px;
+    border-radius: 10px;
+    color: var(--stone);
+    font-weight: 600;
   }
-  .q-item {
-    border-radius: 6px;
+  hr {
+    margin: 10px;
+    border: 0;
+    border-top: 1px solid var(--rule);
   }
-  .current {
-    background: var(--ink);
-    box-shadow: inset 0 -3px var(--straw);
-    color: #fff;
+  small {
+    font-size: 13px;
   }
-  .group {
-    color: var(--straw);
-    margin-top: 8px;
+  .entry:hover {
+    background: var(--bg);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .entry.current {
+    background: var(--veil);
+    color: var(--ink);
   }
 }
 </style>

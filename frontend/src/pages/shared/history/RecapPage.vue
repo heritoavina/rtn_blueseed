@@ -1,7 +1,7 @@
 <template>
   <q-page padding>
     <div class="page-head">
-      <h1 class="page-title">Récapitulation</h1>
+      <PageTitle>Récapitulation</PageTitle>
       <q-btn-toggle
         v-model="groupBy"
         no-caps
@@ -71,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+import PageTitle from '@/components/PageTitle.vue';
 import PeriodFields from '@/components/PeriodFields.vue';
 import { formatAr, formatDate } from '@/utils/format';
 import { useRecapPage } from './composables/pages/useRecapPage';

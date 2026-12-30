@@ -8,34 +8,17 @@ reviewed: 2026-12-30
 
 # Identité de marque
 
-État : identité « Le tampon » choisie ; appliquée à l’application, sauf les icônes d’onglet.
+État : style de la maquette « Dashboard des ventes » appliqué à l’application, icône d’onglet comprise (`frontend/public/favicon.svg`) ; l’icône Apple est encore celle du « Tampon ».
 
 ## Journal des décisions
 | Statut | Décision |
 |---|---|
-| Confirmé | Outil interne d'une entreprise : l'identité reprend son nom et son univers (2026-12-29) |
-| Confirmé | Aucun logo, enseigne ni couleur existants |
-| Confirmé | Identité « Le tampon » (2026-12-30), [maquette](mockup/index.html) |
-| Confirmé | Vert, rouge et gris réservés aux étiquettes Entrée, Sortie, Neutre (design) |
-| Provisoire | Nom affiché « rtn », tiré du nom de code ; ville « Antananarivo » supposée |
-| Provisoire | Personnalité, voix, message clé |
-| Ouvert | Nom de l'entreprise et activité |
-| Rejeté | « Le registre », « Le journal », « Encre de cahier » (planches supprimées) |
+| Confirmé | Suivre la maquette « Dashboard des ventes » (2026-12-30) ; remplace le style Odoo |
+| Confirmé | Vert, rouge et gris pour les étiquettes Entrée, Sortie, Neutre (design) |
+| Rejeté | Style Odoo et « Le tampon » (appliqués puis remplacés), « Le registre », « Le journal », « Encre de cahier » |
 
-## Brandboard
-[Planche visuelle](brand/brandboard.html), identité « Le tampon ».
-
-| Rôle | Code |
-|---|---|
-| Encre (principale) | `#1E3A8A` |
-| Nuit (menu) | `#132457` |
-| Paille (traits sur fond encre) | `#E8B84B` |
-| Ocre (traits sur fond clair, focus) | `#A16207` |
-| Voile / Papier | `#E8EEFB` / `#F6F8FB` |
-| Texte | `#111827` |
-| Entrée / Sortie / Neutre | `#166534` / `#B91C1C` / `#4B5563` |
-
-Polices libres : Barlow Condensed (titres, grands montants), IBM Plex Sans (texte), à héberger avec l'application.
+## Palette
+Définie dans `frontend/src/css/app.scss` et `quasar.variables.scss` : violet `#5E3A66` (boutons, entrées de la courbe), corail `#EF815B` (sorties), fond `#F1F0F5`, cartes `#FEFEFE`, teinte `#F3EDF5` (menu actif). Police Manrope, servie par l'application.
 
 ## Voir aussi
 - [Design](DESIGN.md)

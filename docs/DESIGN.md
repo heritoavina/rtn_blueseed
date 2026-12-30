@@ -10,42 +10,27 @@ reviewed: 2026-12-30
 
 État : tout est en place sauf l'assistant. « Brouillon » désigne une journée ouverte.
 
-Référence : la vue « Dashboards » d'Odoo (menu à gauche, filtre en haut, cartes de chiffres, courbe, tableaux).
-
-Maquette cliquable avec données fictives : [ouvrir](mockup/index.html).
+Référence : la maquette [Dashboard des ventes](https://claude.ai/artifact/DUSMM1Mnt7BjF5hCrJnCuS) (2026-12-30), et sa version Quasar fournie en `dashboard-ventes.zip`, dont seule l'apparence est reprise : calculs, saisie et fonctions restent ceux décrits ici. L'ancienne [maquette](mockup/index.html) n'est plus suivie.
 
 ## Disposition
 
 ```
 ┌───────────────────┬──────────────────────────────────────────────┐
-│ ≡ Menu            │ Tableau de bord            Période ▾         │
+│ Menu           ‹  │ ≡ Menu  Tableau de bord      ‹  date  ›      │
 │                   │                                              │
-│ Tableau de bord   │ [Entrées] [Dépenses] [Solde] [Vente Tsena]   │
-│ Journée du jour   │                                              │
-│ Calendrier        │ Évolution par jour (courbe)                  │
-│ Historique        │                                              │
-│                   │ Dernières entrées     Dernières dépenses     │
-│ RUBRIQUES         │ Date Libellé Montant  Date Libellé Montant   │
-│  Vente Tsena      │                                              │
-│  Dépenses         │                                              │
-│  Vente gros payé  │                                              │
-│  Vola autre       │                                              │
-│  Mvola            │                                              │
-│  Vente gros livré │                                              │
-│  Transfer         │                                              │
-│  Achat avy @Tsena │                                              │
-│  Non livré        │                                              │
-│  Arrivage         │                                (💬 Assistant)│
+│ Tableau de bord   │ Tendance        Entrées Sorties  7 30 90     │
+│ Journée du jour   │ (courbe lissée)                              │
+│ Vente Tsena     1 │                                              │
+│ …                 │ [Vente Tsena] [Dépenses] [Vente gros payé] → │
+│ Arrivage          │ [Mvola]       [Vola autre] [Non livré]     → │
+│ identifiant    ⎋  │                                (💬 Assistant)│
 └───────────────────┴──────────────────────────────────────────────┘
 ```
 
-## Menu latéral (gauche, repliable)
+## Menu latéral (gauche, coulissant)
 
-- Tableau de bord
-- Journée du jour
-- Calendrier
-- Historique
-- Rubriques, dans cet ordre :
+- Tableau de bord, Journée du jour
+- Les rubriques, avec une icône et le nombre de lignes de la journée choisie, dans cet ordre :
   1. Vente Tsena
   2. Dépenses
   3. Vente gros payé
@@ -57,7 +42,7 @@ Maquette cliquable avec données fictives : [ouvrir](mockup/index.html).
   9. Non livré
   10. Arrivage
 
-Sur mobile, le menu glisse par-dessus l'écran et se ferme après un choix.
+Sur mobile, le menu glisse par-dessus l'écran.
 
 ## Assistant IA (en bas à droite)
 
@@ -69,32 +54,29 @@ Un bouton rond flottant, visible sur toutes les pages, ouvre une petite fenêtre
 
 ## Tableau de bord
 
-- **Temps réel** : le tableau de bord se met à jour dès qu’une opération est saisie, sans recharger la page (prévu).
-- **Filtre de période** : aujourd'hui, 7 jours, 30 jours, 90 jours, dates choisies.
-- **Cartes** : montant de la période et variation par rapport à la période précédente. Pour les dépenses, une hausse est affichée en rouge.
-- **Courbe** : évolution jour par jour.
-- **Tableaux** : dernières entrées et dernières dépenses ; un clic ouvre la journée.
+- **Temps réel** : il se met à jour dès qu’une opération est saisie.
+- **Tendance** : entrées et sorties par jour, sur 7, 30 ou 90 jours jusqu'à la date choisie ; seuls les jours saisis sont tracés.
+- **Cahier** : un tableau par rubrique pour la date choisie (N°, libellé, chiffre, total), sur deux rangées qui défilent horizontalement.
 
 Le choix des rubriques comptées en entrées, en sorties et dans le solde reste à confirmer.
 
 ## Page d'une rubrique
 
-Liste des opérations façon Odoo (date, libellé, montant, observation) avec le total en bas. Les lignes d'une journée validée sont en lecture seule.
+Tableau saisi case par case : N° (automatique), libellé, sens, chiffre, observation, suppression. Recherche par libellé, total en bas.
+
+- Une ligne s'enregistre quand on la quitte, une fois complète.
+- `Entrée` enregistre la ligne et passe à la suivante ; les flèches haut et bas changent de ligne.
+- Un clic sur l'étiquette change le sens : Entrée, Sortie, Neutre.
+- La suppression d'une ligne enregistrée demande confirmation.
+- Le tableau s'affiche même avant la création de la journée ; la première ligne la crée.
+- Une journée non modifiable, ou un compte développeur, donne une lecture seule.
 
 ## Où créer
 
-Comme dans Odoo, le bouton principal est **en haut à gauche** de la page, à côté du titre.
-
 | Page | Bouton | Effet |
 |---|---|---|
-| Tableau de bord | `+ Nouvelle opération` | Choisir la rubrique, saisir libellé et montant ; enregistrée dans la journée du jour |
-| Journée du jour | `+ Nouvelle journée` si elle n'existe pas, sinon `Valider` | Créer ou clôturer la journée |
-| Rubrique | `+ Nouveau` et « Ajouter une ligne » sous la liste | Saisie directe dans la liste |
-| Calendrier | Clic sur une date sans journée | Proposer de créer la journée |
-
-- `Entrée` enregistre la ligne et en ouvre une nouvelle, pour saisir vite.
-- Sur mobile, le bouton devient un bouton rond `+` en bas à gauche (la droite est réservée à l'assistant).
-- Sur une journée validée, les boutons de création sont masqués.
+| Journée du jour | `Nouvelle journée` si elle n'existe pas, sinon `Valider` | Créer ou clôturer la journée |
+| Rubrique | `Ajouter une ligne` | Saisie dans le tableau |
 
 ## Entrées et sorties
 
@@ -124,7 +106,7 @@ Valeurs par défaut, **à confirmer avec l'utilisateur du cahier** :
 - **Connexion :** identifiant, mot de passe, bouton « Se connecter ».
 - **Validation :** bouton « Valider la journée », puis fenêtre de confirmation avec la date, les totaux, l'avertissement et les boutons « Annuler » et « Valider définitivement ».
 - **Journée non modifiable :** mention « Validée » ou « Verrouillée, non validée ».
-- **Filtre par date :** sur le tableau de bord, les rubriques et l'historique.
+- **Date :** flèches et champ en haut à droite, sur le tableau de bord, la journée et les rubriques.
 - **Backoffice :** menu « Utilisateurs », visible par l'admin et le développeur.
 
 ## Voir aussi

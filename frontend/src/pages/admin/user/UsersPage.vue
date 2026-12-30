@@ -1,7 +1,7 @@
 <template>
   <q-page padding>
     <div class="page-head">
-      <h1 class="page-title">Utilisateurs</h1>
+      <PageTitle>Utilisateurs</PageTitle>
       <q-btn color="primary" icon="add" label="Nouveau compte" no-caps @click="openForm" />
     </div>
     <p v-if="error && !dialog" class="text-negative" role="alert">{{ error }}</p>
@@ -80,6 +80,7 @@
 </template>
 
 <script setup lang="ts">
+import PageTitle from '@/components/PageTitle.vue';
 import { ref, watch } from 'vue';
 import type { Role } from '@/types/auth';
 import { useUsersPage } from './composables/pages/useUsersPage';

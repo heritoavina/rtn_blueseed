@@ -9,13 +9,13 @@
 <style lang="scss">
 .auth {
   min-height: 100vh;
-  background: var(--ink);
+  background: var(--paper);
 
   .sheet {
     width: min(420px, 100%);
     padding: 32px;
-    background: var(--paper);
-    border-top: 10px solid var(--straw);
+    background: #fff;
+    border: 1px solid var(--rule);
     border-radius: 4px;
   }
 }

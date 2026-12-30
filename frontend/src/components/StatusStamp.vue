@@ -1,5 +1,5 @@
 <template>
-  <span class="stamp" :class="status">{{ LABELS[status] }}</span>
+  <span class="badge" :class="status">{{ LABELS[status] }}</span>
 </template>
 
 <script setup lang="ts">
@@ -15,24 +15,23 @@ const LABELS = {
 </script>
 
 <style scoped>
-.stamp {
+.badge {
   display: inline-block;
-  padding: 1px 10px;
-  border: 4px double currentColor;
-  border-radius: 4px;
-  transform: rotate(-4deg);
-  font: 800 16px var(--title);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: #fff;
+  padding: 1px 9px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
 }
 .open {
-  color: var(--ink);
+  background: #d7ebfa;
+  color: #1c4f82;
 }
 .validated {
-  color: #166534;
+  background: #d4edda;
+  color: #155724;
 }
 .locked {
-  color: #4b5563;
+  background: #e9ecef;
+  color: #495057;
 }
 </style>

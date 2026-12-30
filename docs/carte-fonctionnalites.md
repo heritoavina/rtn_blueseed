@@ -40,7 +40,7 @@ graph LR
 
 ```mermaid
 graph LR
-  creer["✅ Créer la journée"] --> saisir["✅ Ajouter, modifier, supprimer"]
+  creer["✅ Créer la journée"] --> saisir["✅ Saisie dans le tableau, recherche"]
   saisir --> totaux["🟡 Totaux : règles à confirmer"]
   saisir --> direct["✅ Temps réel (SSE)"]
   saisir --> valider["✅ Valider, irréversible"]
@@ -69,7 +69,7 @@ graph LR
 
 ```mermaid
 graph LR
-  tableau["✅ Tableau de bord temps réel"] --> saisie["✅ Nouvelle opération"]
+  tableau["✅ Tableau de bord temps réel"] --> cahier["✅ Cahier par rubrique, courbe 7, 30, 90 jours"]
   calendrier["✅ Calendrier"] --> historique["✅ Historique, comparaison 2 à 5"]
   historique --> recap["✅ Récapitulation par rubrique ou mois"]
   recap --> export["✅ CSV, impression, PDF du navigateur"]
@@ -80,6 +80,9 @@ graph LR
 - `frontend/src/pages/shared/history/HistoryPage.vue`
 - `frontend/src/pages/shared/history/RecapPage.vue`
 - `backend/src/domains/report/report-controller.ts`
+
+## Menu
+Le menu donne le tableau de bord, la journée et les rubriques, avec leur nombre de lignes. La date se choisit dans la barre du haut. Calendrier, historique, récapitulation et utilisateurs n'y sont plus (2026-12-30) : on les ouvre par leur adresse (`#/calendar`, `#/history`, `#/history/recap`, `#/admin/users`).
 
 ## Autres pages
 - `frontend/src/pages/ErrorNotFound.vue` (adresse inconnue)

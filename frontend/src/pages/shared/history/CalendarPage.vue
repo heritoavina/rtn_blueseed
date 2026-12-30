@@ -1,7 +1,7 @@
 <template>
   <q-page padding>
     <div class="page-head">
-      <h1 class="page-title">Calendrier</h1>
+      <PageTitle>Calendrier</PageTitle>
       <q-space />
       <q-btn flat round icon="chevron_left" aria-label="Mois précédent" @click="previous" />
       <strong data-testid="month" class="month">{{ title }}</strong>
@@ -46,6 +46,7 @@
 </template>
 
 <script setup lang="ts">
+import PageTitle from '@/components/PageTitle.vue';
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import StatusStamp from '@/components/StatusStamp.vue';

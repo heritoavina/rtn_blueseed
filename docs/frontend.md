@@ -8,7 +8,7 @@ reviewed: 2026-12-30
 
 # Frontend
 
-État : tous les écrans hors assistant sont en place, avec l'identité « Le tampon » (`css/app.scss`, polices dans `assets/fonts`).
+État : tous les écrans hors assistant sont en place, avec le style de la maquette « Dashboard des ventes » (`css/app.scss`). Le titre de page passe par `components/PageTitle.vue`.
 
 ## Règles
 - Page, puis composable de page, puis service (ou store). Une page ne fait qu'assembler.
@@ -17,6 +17,12 @@ reviewed: 2026-12-30
 - Un rôle n'importe jamais depuis les pages d'un autre rôle.
 - `meta.roles` sur la route parente : confort d'affichage, la protection est côté [backend](backend.md).
 - Tailwind avec le préfixe `tw:`.
+
+## Date choisie
+Elle vit dans l'adresse (`?date=`, ou `/journal/<date>`). `components/DayNav.vue`, dans la barre du haut, la change.
+
+## Saisie en ligne
+`pages/shared/journal/composables/components/useLineSheet.ts` : une copie locale seulement pour les lignes en cours de saisie ; une ligne n'est envoyée que complète.
 
 ## Temps réel
 Tableau de bord, calendrier, historique et récapitulation passent par `composables/useLive.ts`.

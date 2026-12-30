@@ -1,7 +1,7 @@
 <template>
   <q-page padding>
     <div class="page-head">
-      <h1 class="page-title">Historique</h1>
+      <PageTitle>Historique</PageTitle>
       <q-btn
         color="primary"
         label="Comparer"
@@ -72,6 +72,7 @@
 </template>
 
 <script setup lang="ts">
+import PageTitle from '@/components/PageTitle.vue';
 import PeriodFields from '@/components/PeriodFields.vue';
 import StatusStamp from '@/components/StatusStamp.vue';
 import { formatAr, formatDate } from '@/utils/format';
