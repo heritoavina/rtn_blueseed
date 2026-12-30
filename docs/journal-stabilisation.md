@@ -42,6 +42,7 @@ Voir `frontend/e2e/parcours.spec.ts` (P1 à P13).
 | R2 | gênant | Changer de mot de passe laissait les autres sessions ouvertes | corrigé |
 | R3 | gênant | Créations simultanées de la journée : erreur 500 | corrigé |
 | R4 | gênant | Écran resté sur la veille après minuit | corrigé, non testé |
+| R5 | mineur | Session perdue : plusieurs rechargements d'affilée quand plusieurs requêtes sont refusées ; rendait P9 instable | corrigé (2026-12-30), P9 : 13/13 |
 | B5 | mineur | Erreur 401 dans la console à l'ouverture sans session | non corrigé |
 
 ## Voir aussi

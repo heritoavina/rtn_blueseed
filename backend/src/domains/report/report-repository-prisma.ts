@@ -35,6 +35,8 @@ export class ReportRepositoryPrisma {
         amount: Number(r.amount),
         direction: r.direction as Direction,
         note: r.note,
+        quantity: r.quantity,
+        unit: r.unit,
         createdBy: names.get(r.createdBy) ?? 'inconnu',
       }))
       .filter(

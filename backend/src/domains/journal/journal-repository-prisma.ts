@@ -24,7 +24,7 @@ export class JournalRepositoryPrisma {
       validatedAt:
         journal.validatedAt === null ? null : Number(journal.validatedAt),
       operations: rows.map(
-        ({ id, categoryId, label, amount, direction, note }) =>
+        ({ id, categoryId, label, amount, direction, note, quantity, unit }) =>
           ({
             id,
             categoryId,
@@ -32,6 +32,8 @@ export class JournalRepositoryPrisma {
             amount: Number(amount),
             direction,
             note,
+            quantity,
+            unit,
           }) as Operation,
       ),
     };

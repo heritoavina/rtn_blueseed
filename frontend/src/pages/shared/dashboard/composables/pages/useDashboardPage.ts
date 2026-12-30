@@ -22,8 +22,6 @@ export function useDashboardPage() {
   return {
     categoryStore: day.categoryStore,
     journal: day.journal,
-    loading: day.loading,
-    shownDate: day.shownDate,
     requested: day.requested,
     date: day.date,
     from,

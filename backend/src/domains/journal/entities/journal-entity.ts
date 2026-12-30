@@ -3,6 +3,7 @@ import {
   categoryTotals,
   sumTotals,
 } from '../../report/entities/report-entity.js';
+import { cashSummary } from './cash-entity.js';
 
 export const DIRECTIONS = ['in', 'out', 'neutral'] as const;
 
@@ -15,6 +16,8 @@ export interface OperationInput {
   amount: number;
   direction: Direction;
   note: string;
+  quantity?: number | null;
+  unit?: string | null;
 }
 
 export interface Operation extends OperationInput {
@@ -41,12 +44,14 @@ export function computeTotals(operations: Operation[]) {
 }
 
 export function buildJournal(record: JournalRecord, today: string) {
+  const totals = categoryTotals(record.operations);
   return {
     date: record.date,
     status: journalStatus(record, today),
     operations: record.operations,
     totals: computeTotals(record.operations),
-    categoryTotals: categoryTotals(record.operations),
+    categoryTotals: totals,
+    cash: cashSummary(totals),
   };
 }
 
@@ -68,6 +73,8 @@ export function checkOperation(raw: unknown): OperationInput {
       : null;
   const label = text(input.label, 200);
   const note = text(input.note ?? '', 500);
+  const unit = text(input.unit ?? '', 20);
+  const quantity = input.quantity ?? null;
 
   if (typeof input.categoryId !== 'string' || !input.categoryId) {
     throw new BusinessError('invalid', 'Rubrique inconnue.');
@@ -87,6 +94,21 @@ export function checkOperation(raw: unknown): OperationInput {
       'Observation trop longue (500 caractères au plus).',
     );
   }
+  if (unit === null) {
+    throw new BusinessError(
+      'invalid',
+      'Unité trop longue (20 caractères au plus).',
+    );
+  }
+  if (
+    quantity !== null &&
+    (typeof quantity !== 'number' || !(quantity > 0) || quantity > 1e9)
+  ) {
+    throw new BusinessError(
+      'invalid',
+      'La quantité doit être un nombre supérieur à zéro.',
+    );
+  }
   // Plafond : les totaux restent des entiers exacts en JavaScript.
   if (
     !Number.isInteger(input.amount) ||
@@ -104,5 +126,7 @@ export function checkOperation(raw: unknown): OperationInput {
     amount: input.amount as number,
     label,
     note,
+    quantity,
+    unit: unit || null,
   };
 }

@@ -8,6 +8,7 @@
         <tbody>
           <tr v-for="o in g.operations" :key="o.id">
             <td>{{ o.label }}</td>
+            <td>{{ formatQuantity(o) }}</td>
             <td>{{ o.note }}</td>
             <td class="num">{{ SIGNS[o.direction] }}{{ formatAr(o.amount) }}</td>
           </tr>
@@ -20,7 +21,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Category, Journal } from '@/types/journal';
-import { formatAr, formatDate, SIGNS } from '@/utils/format';
+import { formatAr, formatDate, formatQuantity, SIGNS } from '@/utils/format';
 import JournalTotals from './JournalTotals.vue';
 
 const props = defineProps<{ journal: Journal; categories: Category[] }>();

@@ -49,7 +49,7 @@ describe('API', () => {
       .get('/api/categories')
       .set('Cookie', await login('agent'))
       .expect(200);
-    expect(body).toHaveLength(10);
+    expect(body).toHaveLength(11);
     expect(body[0]).toEqual({
       id: 'vente-tsena',
       name: 'Vente Tsena',

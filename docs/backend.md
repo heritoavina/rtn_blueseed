@@ -14,7 +14,7 @@ reviewed: 2026-12-30
 - États : `open`, `validated` (bouton), `locked` (le lendemain sans validation).
 - L'heure est celle du serveur, fuseau `Indian/Antananarivo` (`services/clock-service.ts`).
 - La clôture est appliquée par le serveur, dans la même transaction que l'écriture (`domains/journal/journal-repository-prisma.ts`).
-- Totaux calculés par le serveur ; étiquettes `in`, `out`, `neutral`. Valeurs par défaut des rubriques **à confirmer**.
+- Totaux calculés par le serveur ; étiquettes `in`, `out`, `neutral`. « Vola dispo » : `domains/journal/entities/cash-entity.ts`. Valeurs par défaut des rubriques **à confirmer**.
 
 ## Rapports
 - `domains/report` : totaux (`sumTotals`, seule règle : le neutre ne compte pas dans le solde), regroupements, périodes de 400 jours au plus, lecture des opérations et des journées. Sert au plan A et au plan B.

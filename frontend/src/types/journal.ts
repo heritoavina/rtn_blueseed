@@ -13,6 +13,8 @@ export interface OperationInput {
   amount: number;
   direction: Direction;
   note: string;
+  quantity?: number | null;
+  unit?: string | null;
 }
 
 export interface Operation extends OperationInput {
@@ -25,6 +27,8 @@ export interface Journal {
   operations: Operation[];
   totals: { income: number; expense: number; balance: number };
   categoryTotals: Record<string, Totals>;
+  /** « Vola dispo » : montants signés par rubrique, et leur somme. */
+  cash: { lines: Record<string, number>; available: number };
 }
 
 export interface Totals {

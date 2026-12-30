@@ -21,14 +21,16 @@
     </div>
 
     <div class="scroll-x">
-      <table ref="table" class="lines">
+      <table ref="table" class="lines" :class="{ goods }">
         <thead>
           <tr>
             <th class="rank">N°</th>
             <th>Libellé</th>
+            <th v-if="goods" class="qty">Quantité</th>
+            <th v-if="goods" class="unit">Unité</th>
             <th class="sense">Sens</th>
             <th class="num">Montant (Ar)</th>
-            <th v-if="!readOnly" class="del"><span class="tw:sr-only">Supprimer</span></th>
+            <th v-if="!readOnly" class="del"><span class="tw:sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
@@ -37,11 +39,15 @@
             :key="line.key"
             :data-key="line.key"
             :data-id="line.id"
+            :class="{ dirty: line.dirty && !isBlank(line.values), saved: line.state === 'saved' }"
+            @keydown.esc="cancel(line)"
             @focusout="leave($event, line.key)"
           >
             <td class="rank">{{ rank }}</td>
             <template v-if="readOnly">
               <td>{{ line.values.label }}</td>
+              <td v-if="goods" class="qty">{{ line.values.quantity }}</td>
+              <td v-if="goods">{{ line.values.unit }}</td>
               <td class="sense">
                 <span class="tag" :class="line.values.direction">{{
                   TAGS[line.values.direction!]
@@ -58,6 +64,29 @@
                   :value="line.values.label"
                   :aria-invalid="line.tried && !line.values.label.trim()"
                   @input="set(line, 'label', text($event))"
+                  @keydown="move($event, line.key)"
+                />
+              </td>
+              <td v-if="goods">
+                <input
+                  data-field="quantity"
+                  class="num"
+                  aria-label="Quantité"
+                  inputmode="decimal"
+                  :value="line.values.quantity"
+                  :aria-invalid="!validQuantity(line.values.quantity)"
+                  @input="set(line, 'quantity', text($event))"
+                  @keydown="move($event, line.key)"
+                />
+              </td>
+              <td v-if="goods">
+                <input
+                  data-field="unit"
+                  aria-label="Unité"
+                  maxlength="20"
+                  list="units"
+                  :value="line.values.unit"
+                  @input="set(line, 'unit', text($event))"
                   @keydown="move($event, line.key)"
                 />
               </td>
@@ -88,7 +117,26 @@
                 />
               </td>
               <td class="del">
+                <q-spinner v-if="line.state === 'saving'" size="20px" color="primary" />
+                <q-icon
+                  v-else-if="line.state === 'saved'"
+                  name="check_circle"
+                  size="22px"
+                  color="positive"
+                />
                 <q-btn
+                  v-else-if="line.dirty && !isBlank(line.values)"
+                  round
+                  dense
+                  unelevated
+                  color="primary"
+                  icon="check"
+                  size="12px"
+                  :aria-label="`Enregistrer ${line.values.label || 'la ligne'}`"
+                  @click="commit(line.key)"
+                />
+                <q-btn
+                  class="trash"
                   flat
                   round
                   dense
@@ -108,10 +156,17 @@
     <p v-if="!shown.length" class="empty">
       {{ lines.length ? 'Aucun libellé ne correspond à cette recherche.' : 'Aucune ligne.' }}
     </p>
+    <datalist v-if="goods" id="units">
+      <option v-for="u in UNITS" :key="u" :value="u" />
+    </datalist>
     <div class="foot">
       <span v-if="problem" class="text-negative" role="alert">{{ problem }}</span>
-      <span v-else-if="!readOnly">
-        Une ligne s’enregistre quand on la quitte. Touche Entrée : ligne suivante.
+      <span v-else-if="!readOnly" role="status">
+        <template v-if="unsaved.length">
+          {{ unsaved.length }} ligne(s) à enregistrer : Entrée ou ✓ enregistre, Échap annule.
+        </template>
+        <template v-else-if="operations.length">Toutes les lignes sont enregistrées.</template>
+        <template v-else>Ajoutez une ligne : elle s’enregistre avec Entrée ou ✓.</template>
       </span>
       <q-space />
       <strong class="total">
@@ -132,6 +187,16 @@
         suppression est définitive.
       </p>
     </ConfirmDialog>
+    <ConfirmDialog
+      :model-value="asking"
+      title="Quitter sans enregistrer ?"
+      action="Quitter sans enregistrer"
+      danger
+      @update:model-value="reply(false)"
+      @confirm="reply(true)"
+    >
+      <p>{{ problem || 'Une ligne n’est pas encore enregistrée.' }}</p>
+    </ConfirmDialog>
   </section>
 </template>
 
@@ -140,7 +205,16 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import type { Direction, Operation, OperationInput, Totals } from '@/types/journal';
 import { categoryTotal, onlyNeutral } from '@/utils/totals';
-import { type Line, useLineSheet, validAmount } from '../composables/components/useLineSheet';
+import { UNITS, WITH_UNITS } from '@/utils/categories';
+import {
+  isBlank,
+  type Line,
+  missing,
+  useLineSheet,
+  validAmount,
+  validQuantity,
+} from '../composables/components/useLineSheet';
+import { useUnsavedGuard } from '../composables/components/useUnsavedGuard';
 
 const props = defineProps<{
   sheet: string;
@@ -158,13 +232,17 @@ const TAGS = { in: '+ Entrée', out: '− Sortie', neutral: 'Neutre' };
 const SHORT = { in: '+', out: '−', neutral: 'N' };
 const NAMES = { in: ' Entrée', out: ' Sortie', neutral: 'eutre' };
 
-const { lines, add, set, cycle, discard, commit } = useLineSheet({
+const goods = computed(() => WITH_UNITS.has(props.categoryId));
+
+const { lines, unsaved, settle, add, set, cycle, discard, commit } = useLineSheet({
   sheet: () => props.sheet,
   categoryId: () => props.categoryId,
   fallback: () => props.defaultDirection,
   operations: () => props.operations,
   save: (input, id) => props.save(input, id),
 });
+
+const { asking, reply } = useUnsavedGuard(settle, () => unsaved.value.length > 0);
 
 const search = ref('');
 const shown = computed(() => {
@@ -178,13 +256,13 @@ const wrongAmount = (l: Line) =>
   l.values.amount ? !validAmount(l.values.amount) : l.tried && !l.values.amount;
 
 const problem = computed(() => {
-  if (lines.value.some((l) => l.values.amount && !validAmount(l.values.amount))) {
-    return 'Le montant doit être un nombre entier supérieur à zéro.';
+  const at = lines.value.findIndex((l) => l.tried && l.dirty && missing(l.values).length);
+  if (at >= 0) {
+    return `Ligne ${at + 1} non enregistrée. Il manque : ${missing(lines.value[at]!.values).join(', ')}.`;
   }
-  const missing = lines.value.some(
-    (l) => l.tried && (!l.values.label.trim() || !l.values.amount || !l.values.direction),
-  );
-  return missing ? 'Ligne non enregistrée : libellé, sens et montant sont obligatoires.' : '';
+  return lines.value.some((l) => l.values.amount && !validAmount(l.values.amount))
+    ? 'Le montant doit être un nombre entier supérieur à zéro.'
+    : '';
 });
 
 const text = (event: Event) => (event.target as HTMLInputElement).value;
@@ -218,11 +296,14 @@ function move(event: KeyboardEvent, key: string) {
   if (next) void focus(next.line.key, field);
   else if (event.key === 'Enter') {
     const line = shown.value[at]!.line;
-    const complete =
-      !!line.values.label.trim() && validAmount(line.values.amount) && !!line.values.direction;
-    if (complete) addLine();
+    if (!missing(line.values).length) addLine();
     else void commit(key);
   }
+}
+
+/** Échap : la ligne reprend sa valeur enregistrée ; une ligne neuve disparaît. */
+function cancel(line: Line) {
+  if (line.dirty && line.state !== 'saving') discard(line.key);
 }
 
 const toDelete = ref<Line | null>(null);
@@ -296,14 +377,46 @@ tr > :last-child {
 .sense {
   width: 122px;
 }
+th.qty,
+td.qty {
+  width: 104px;
+  text-align: right;
+}
+th.unit {
+  width: 120px;
+}
+/* Ligne à enregistrer : repère corail à gauche. Enregistrée : vert, un instant. */
+tr td {
+  transition: background-color 0.3s;
+}
+tr.dirty td {
+  background: #fdf5f1;
+}
+tr.dirty td:first-child {
+  box-shadow: inset 4px 0 0 var(--coral);
+}
+tr.saved td {
+  background: #e3f3e9;
+}
+@media (prefers-reduced-motion: reduce) {
+  tr td {
+    transition: none;
+  }
+}
 th.num,
 td.num {
-  width: 30%;
+  width: 24%;
   text-align: right;
 }
 .del {
-  width: 48px;
-  text-align: center;
+  width: 92px;
+  padding-right: 8px;
+  text-align: right;
+  white-space: nowrap;
+}
+.del > * {
+  margin-left: 6px;
+  vertical-align: middle;
 }
 td input {
   display: block;
@@ -399,8 +512,27 @@ button.tag:hover {
   td.num {
     width: 110px;
   }
+  .lines.goods {
+    min-width: 560px;
+  }
+  .lines.goods th.qty {
+    width: 84px;
+  }
+  .lines.goods th.unit {
+    width: 84px;
+  }
   .del {
-    width: 44px;
+    width: 48px;
+    padding-right: 6px;
+    /* Le tableau défile, l'action reste visible. */
+    position: sticky;
+    right: 0;
+    background: #fff;
+  }
+  /* Une seule action à la fois : enregistrer d'abord, supprimer ensuite. */
+  tr.dirty .trash,
+  tr.saved .trash {
+    display: none;
   }
   .tag {
     width: 36px;

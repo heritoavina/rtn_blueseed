@@ -16,3 +16,7 @@ export const formatDate = (date: string) => date.split('-').reverse().join('/');
 
 export const addDays = (date: string, days: number) =>
   new Date(Date.parse(date) + days * 86_400_000).toISOString().slice(0, 10);
+
+/** « 5 sac », « 2,5 kg », ou vide. */
+export const formatQuantity = (o: { quantity?: number | null; unit?: string | null }) =>
+  [o.quantity?.toLocaleString('fr-FR'), o.unit].filter(Boolean).join(' ');

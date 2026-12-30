@@ -192,9 +192,14 @@ test('P8 supprimer la ligne en cours de modification', async ({ page }) => {
 test('P9 une session perdue renvoie à la connexion', async ({ page }) => {
   await ouvrirVentes(page);
   await expect(ajouter(page)).toBeVisible();
+  let chargements = 0;
+  page.on('load', () => chargements++);
   await page.context().clearCookies();
   await saisir(page, 'Riz', '1000');
   await expect(page).toHaveURL(/login/);
+  await expect(page.getByRole('button', { name: 'Se connecter' })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(chargements).toBe(1);
 });
 
 test('P10 un changement pendant l’ouverture de la page n’est pas perdu', async ({
@@ -336,8 +341,56 @@ test('P16 une sortie se soustrait du total, jamais l’inverse', async ({ page }
   await expect(page.getByRole('region', { name: 'Vente Tsena' }).locator('tfoot')).toHaveText(
     /\+700/,
   );
-  // La carte de la journée est la première du tableau de bord.
-  await expect(page.locator('.column-page section').first()).toHaveText(
-    /Entrées\s*\+1\s000.*Sorties\s*−300.*Solde\s*700 Ar/,
-  );
+  // Le récapitulatif du cahier est la première carte.
+  const carte = page.locator('.book section').first();
+  await expect(carte).toContainText('Journée du');
+  await expect(carte.getByRole('row', { name: /^Vola tsena/ })).toContainText('+700');
+  await expect(carte.getByRole('row', { name: /^Vola dispo/ })).toContainText('700');
+});
+
+test('P17 l’état d’enregistrement d’une ligne est visible, avec quantité et unité', async ({
+  page,
+}) => {
+  await ouvrirVentes(page);
+  await ajouter(page).click();
+  const ligne = nouvelle(page);
+  await ligne.getByLabel('Libellé').fill('Ciment');
+  await ligne.getByLabel('Quantité').fill('2,5');
+  await ligne.getByLabel('Unité').fill('sac');
+  await expect(page.getByRole('status')).toContainText('1 ligne(s) à enregistrer');
+
+  // Montant oublié : rien n'est perdu en silence.
+  await ligne.getByRole('button', { name: 'Enregistrer Ciment' }).click();
+  await expect(page.getByRole('alert')).toContainText('Il manque : un montant entier');
+  await page.getByRole('link', { name: 'Tableau de bord' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Annuler' }).click();
+  await expect(page).toHaveURL(/vente-tsena/);
+
+  await ligne.getByLabel('Montant').fill('90000');
+  await ligne.getByRole('button', { name: 'Enregistrer Ciment' }).click();
+  await libelles(page).toEqual(['Ciment']);
+  await expect(page.getByRole('status')).toContainText('Toutes les lignes sont enregistrées');
+
+  // Échap annule une retouche.
+  await lignes(page).first().getByLabel('Libellé').fill('Erreur');
+  await page.keyboard.press('Escape');
+  await libelles(page).toEqual(['Ciment']);
+
+  await page.reload();
+  await expect(lignes(page).first().getByLabel('Quantité')).toHaveValue('2,5');
+  await expect(lignes(page).first().getByLabel('Unité')).toHaveValue('sac');
+  await page.goto('/#/categories/depenses');
+  await expect(page.getByRole('columnheader', { name: 'Montant (Ar)' })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Quantité' })).toHaveCount(0);
+});
+
+test('P18 Entrée passe de l’identifiant au mot de passe, puis connecte', async ({ page }) => {
+  await page.goto('/#/login');
+  await page.getByLabel('Identifiant').fill('agent');
+  await page.getByLabel('Identifiant').press('Enter');
+  await expect(page.getByLabel('Mot de passe')).toBeFocused();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await page.keyboard.type(MOT_DE_PASSE);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
 });

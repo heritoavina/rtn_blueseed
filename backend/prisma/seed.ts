@@ -23,6 +23,7 @@ const CATEGORIES = [
   ['achat-tsena', 'Achat avy @Tsena', 'out'],
   ['non-livre', 'Non livré', 'neutral'],
   ['arrivage', 'Arrivage', 'neutral'],
+  ['paye-taloha', 'Payé taloha', 'in'],
 ] as const;
 
 /** Sans danger sur une base réelle : n'ajoute que les rubriques manquantes. */

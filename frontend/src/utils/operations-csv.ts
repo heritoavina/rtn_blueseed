@@ -10,11 +10,23 @@ export function downloadOperations(
 ) {
   const names = new Map(categories.map((c) => [c.id, c.name]));
   downloadCsv(name, [
-    ['Date', 'Rubrique', 'Libellé', 'Étiquette', 'Montant (Ar)', 'Observation'],
+    [
+      'Date',
+      'Rubrique',
+      'Libellé',
+      'Quantité',
+      'Unité',
+      'Étiquette',
+      'Montant (Ar)',
+      'Observation',
+    ],
     ...operations.map((o) => [
       formatted(o.date),
       names.get(o.categoryId) ?? o.categoryId,
       o.label,
+      // Virgule décimale : les tableurs en français la lisent comme un nombre.
+      o.quantity?.toString().replace('.', ',') ?? '',
+      o.unit ?? '',
       LABELS[o.direction],
       o.amount,
       o.note,

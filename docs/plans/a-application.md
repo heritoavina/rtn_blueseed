@@ -71,7 +71,7 @@ Chaque tâche : test qui échoue, code, tests verts, `carte:check`, carte et doc
 - **A10 : mise en ligne** : HTTPS, `COOKIE_SECURE`, sauvegarde quotidienne de la base avec essai de restauration, contrôle d'`Origin`. Hébergeur à choisir.
 
 ## Décisions qui bloquent des résultats justes
-Règles de calcul (« Vente gros », « Non livré », Mvola, Transfer, « Vola autre », « Vola dispo »). On construit avec les valeurs par défaut, affichées comme provisoires.
+Règles de calcul (« Vente gros », « Non livré », Mvola, Transfer, « Vola autre » ; « Vola dispo » est réglée, voir [design](../DESIGN.md)). On construit avec les valeurs par défaut, affichées comme provisoires.
 
 ## Hors plan
 Application mobile (« ensuite », README).

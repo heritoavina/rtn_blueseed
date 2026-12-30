@@ -51,6 +51,9 @@ model Operation {
   amount      BigInt
   direction   String
   note        String
+  /// Quantité vendue ou reçue, facultative. Le montant reste saisi à la main.
+  quantity    Float?
+  unit        String?
   createdBy   Int
   journal     Journal  @relation(fields: [journalDate], references: [date])
   category    Category @relation(fields: [categoryId], references: [id])

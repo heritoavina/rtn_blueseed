@@ -40,7 +40,7 @@ graph LR
 
 ```mermaid
 graph LR
-  creer["✅ Créer la journée"] --> saisir["✅ Saisie dans le tableau, recherche"]
+  creer["✅ Créer la journée"] --> saisir["✅ Saisie dans le tableau, quantité et unité, recherche"]
   saisir --> totaux["🟡 Totaux : règles à confirmer"]
   saisir --> direct["✅ Temps réel (SSE)"]
   saisir --> valider["✅ Valider, irréversible"]
@@ -69,7 +69,7 @@ graph LR
 
 ```mermaid
 graph LR
-  tableau["✅ Tableau de bord temps réel"] --> cahier["✅ Cahier par rubrique, courbe 7, 30, 90 jours"]
+  tableau["✅ Tableau de bord temps réel"] --> cahier["✅ Vola dispo, cahier par rubrique, courbe 7, 30, 90 jours"]
   calendrier["✅ Calendrier"] --> historique["✅ Historique, comparaison 2 à 5"]
   historique --> recap["✅ Récapitulation par rubrique ou mois"]
   recap --> export["✅ CSV, impression, PDF du navigateur"]
@@ -94,6 +94,7 @@ Le menu donne le tableau de bord, la journée et les rubriques, avec leur nombre
 | État d'une journée | serveur (`backend/src/domains/journal/entities/journal-entity.ts`) | le front ne fait que masquer les boutons |
 | Date du jour | horloge du serveur | |
 | Totaux de la journée | serveur | |
+| Vola dispo | serveur (`backend/src/domains/journal/entities/cash-entity.ts`) | règle du cahier, distincte du solde entrées − sorties |
 | Total d'une rubrique | serveur (`categoryTotals`) | entrées − sorties, mis en forme par `frontend/src/utils/totals.ts` ; le nombre de lignes est compté par le front |
 | Rubriques | table `Category`, remplie par `backend/prisma/seed.ts` | lue par le front via `backend/src/domains/category/category-controller.ts` |
 | Droits | serveur | |
@@ -102,7 +103,7 @@ Le menu donne le tableau de bord, la journée et les rubriques, avec leur nombre
 - Aucun échec muet : ✅ messages à l'écran.
 - Rien n'est supprimé sans confirmation : ✅.
 - Le serveur fait foi : ✅.
-- Aucun prix dans l'application.
+- Aucun prix unitaire dans l'application.
 
 ## Bugs connus
 | Id | Gravité | Description |

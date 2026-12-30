@@ -1,6 +1,6 @@
 <template>
   <q-page class="flex flex-center q-pa-md">
-    <q-form class="sheet q-gutter-y-md" @submit="change">
+    <q-form class="sheet q-gutter-y-md" @submit="change" @keydown.enter="nextField">
       <h1 class="page-title">Changer le mot de passe</h1>
       <PasswordInput
         v-model="oldPassword"
@@ -25,6 +25,7 @@
 
 <script setup lang="ts">
 import PasswordInput from '@/components/PasswordInput.vue';
+import { nextField } from '@/utils/next-field';
 import { usePasswordPage } from './composables/pages/usePasswordPage';
 
 const { oldPassword, newPassword, confirmation, error, change } = usePasswordPage();

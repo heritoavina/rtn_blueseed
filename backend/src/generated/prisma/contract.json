@@ -220,6 +220,20 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "quantity": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
+              },
+              "unit": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -281,6 +295,12 @@
                 },
                 "note": {
                   "column": "note"
+                },
+                "quantity": {
+                  "column": "quantity"
+                },
+                "unit": {
+                  "column": "unit"
                 }
               },
               "namespaceId": "public",
@@ -574,6 +594,16 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "quantity": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "nullable": true
+                },
+                "unit": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -778,7 +808,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cba62f2f5d1c3491806a5f53319d4edb9c7bf66ce0c754696579bba0a097ec31"
+    "storageHash": "197a80d688cd15581f2298efe58725695d24d99cbcabb2f7260cdcd2777ecce2"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

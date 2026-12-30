@@ -8,6 +8,8 @@ export class ApiError extends Error {
   }
 }
 
+let leaving = false;
+
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   let response: Response;
   try {
@@ -22,8 +24,12 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   }
   // Session expirée ou compte désactivé : retour à la connexion.
   if (response.status === 401 && path !== '/auth/login' && path !== '/auth/me') {
-    window.location.hash = '#/login';
-    window.location.reload();
+    // Plusieurs requêtes peuvent être refusées ensemble : un seul rechargement.
+    if (!leaving) {
+      leaving = true;
+      window.history.replaceState(null, '', '#/login');
+      window.location.reload();
+    }
   }
   if (!response.ok) {
     const { message } = (await response.json().catch(() => ({}))) as { message?: string };

@@ -8,6 +8,8 @@ export interface Draft {
   label: string;
   amount: string;
   note: string;
+  quantity: string;
+  unit: string;
   direction: Direction | null;
 }
 
@@ -17,9 +19,30 @@ export interface Line {
   values: Draft;
   dirty: boolean;
   tried: boolean;
+  state: 'saved' | 'saving' | 'idle';
 }
 
+export type Field = 'label' | 'amount' | 'quantity' | 'unit';
+
 export const validAmount = (v: string) => /^[1-9]\d*$/.test(stripSpaces(v));
+
+/** Facultative ; « 2,5 » et « 2.5 » sont acceptés. */
+export const validQuantity = (v: string) =>
+  !v.trim() || (/^\d+([.,]\d{1,3})?$/.test(stripSpaces(v)) && toNumber(v) > 0);
+const toNumber = (v: string) => Number(stripSpaces(v).replace(',', '.'));
+
+export const isBlank = ({ label, amount, note, quantity, unit }: Draft) =>
+  ![label, amount, note, quantity, unit].some((v) => v.trim());
+
+/** Ce qui empêche d'enregistrer la ligne, dans l'ordre des colonnes. */
+export function missing(v: Draft): string[] {
+  return [
+    !v.label.trim() && 'le libellé',
+    !validQuantity(v.quantity) && 'une quantité valide',
+    !v.direction && 'le sens',
+    !validAmount(v.amount) && 'un montant entier',
+  ].filter((m): m is string => !!m);
+}
 
 const NEXT: Record<Direction, Direction> = { in: 'out', out: 'neutral', neutral: 'in' };
 
@@ -27,6 +50,8 @@ const fromServer = (o: Operation): Draft => ({
   label: o.label,
   amount: o.amount.toLocaleString('fr-FR'),
   note: o.note,
+  quantity: o.quantity?.toLocaleString('fr-FR') ?? '',
+  unit: o.unit ?? '',
   direction: o.direction,
 });
 
@@ -44,7 +69,9 @@ export function useLineSheet(options: {
   const edits = ref<Record<number, Draft>>({});
   const added = ref<{ key: string; values: Draft }[]>([]);
   const tried = ref(new Set<string>());
-  const sending = new Set<string>();
+  const sending = ref(new Set<string>());
+  const saved = ref(new Set<string>());
+  const pending = new Set<Promise<boolean>>();
   let counter = 0;
 
   // Autre journée ou autre rubrique : rien ne doit suivre.
@@ -54,6 +81,9 @@ export function useLineSheet(options: {
     tried.value = new Set();
   });
 
+  const stateOf = (key: string): Line['state'] =>
+    sending.value.has(key) ? 'saving' : saved.value.has(key) ? 'saved' : 'idle';
+
   const lines = computed<Line[]>(() => [
     ...options.operations().map((o) => ({
       key: `${o.id}`,
@@ -61,20 +91,31 @@ export function useLineSheet(options: {
       values: edits.value[o.id] ?? fromServer(o),
       dirty: o.id in edits.value,
       tried: tried.value.has(`${o.id}`),
+      state: stateOf(`${o.id}`),
     })),
     ...added.value.map((a) => ({
       ...a,
       id: undefined,
       dirty: true,
       tried: tried.value.has(a.key),
+      state: stateOf(a.key),
     })),
   ]);
+
+  const unsaved = computed(() => lines.value.filter((l) => l.dirty && !isBlank(l.values)));
 
   function add() {
     const key = `n${++counter}`;
     added.value.push({
       key,
-      values: { label: '', amount: '', note: '', direction: options.fallback() },
+      values: {
+        label: '',
+        amount: '',
+        note: '',
+        quantity: '',
+        unit: '',
+        direction: options.fallback(),
+      },
     });
     return key;
   }
@@ -84,7 +125,7 @@ export function useLineSheet(options: {
     return (edits.value[line.id] ??= { ...line.values });
   }
 
-  function set(line: Line, field: 'label' | 'amount', value: string) {
+  function set(line: Line, field: Field, value: string) {
     const values = draft(line);
     if (values) values[field] = value;
   }
@@ -99,33 +140,58 @@ export function useLineSheet(options: {
     delete edits.value[Number(key)];
   }
 
-  /** Envoie la ligne si elle est modifiée et complète. */
-  async function commit(key: string) {
-    const line = lines.value.find((l) => l.key === key);
-    if (!line?.dirty || sending.has(key)) return false;
-    const { label, amount, note, direction } = line.values;
-    // Une ligne ajoutée et laissée vide n'est pas une erreur.
-    if (line.id === undefined && !label && !amount && !note) return false;
-    tried.value = new Set(tried.value).add(key);
-    if (!label.trim() || !validAmount(amount) || !direction) return false;
-    sending.add(key);
+  /** Coche verte pendant deux secondes. */
+  function flash(id: number | undefined) {
+    if (id === undefined) return;
+    const key = `${id}`;
+    saved.value.add(key);
+    setTimeout(() => saved.value.delete(key), 2000);
+  }
+
+  async function send(line: Line) {
+    const { key, id } = line;
     const sent = { ...line.values };
-    const done = await options.save(
-      {
-        categoryId: options.categoryId(),
-        label: label.trim(),
-        amount: Number(stripSpaces(amount)),
-        direction,
-        note: note.trim(),
-      },
-      line.id,
-    );
-    sending.delete(key);
+    const known = new Set(options.operations().map((o) => o.id));
+    sending.value.add(key);
+    const done = await options
+      .save(
+        {
+          categoryId: options.categoryId(),
+          label: sent.label.trim(),
+          amount: Number(stripSpaces(sent.amount)),
+          direction: sent.direction!,
+          note: sent.note.trim(),
+          quantity: sent.quantity.trim() ? toNumber(sent.quantity) : null,
+          unit: sent.unit.trim() || null,
+        },
+        id,
+      )
+      .finally(() => sending.value.delete(key));
     // Retouchée pendant l'envoi : la nouvelle saisie reste à enregistrer.
     const now = lines.value.find((l) => l.key === key)?.values;
-    if (done && now && JSON.stringify(now) === JSON.stringify(sent)) discard(key);
+    if (done && now && JSON.stringify(now) === JSON.stringify(sent)) {
+      discard(key);
+      flash(id ?? options.operations().findLast((o) => !known.has(o.id))?.id);
+    }
     return done;
   }
 
-  return { lines, add, set, cycle, discard, commit };
+  /** Envoie la ligne si elle est modifiée et complète. */
+  async function commit(key: string) {
+    const line = lines.value.find((l) => l.key === key);
+    if (!line?.dirty || line.state === 'saving') return false;
+    // Une ligne ajoutée et laissée vide n'est pas une erreur.
+    if (line.id === undefined && isBlank(line.values)) return false;
+    tried.value.add(key);
+    if (missing(line.values).length) return false;
+    const request = send(line);
+    pending.add(request);
+    void request.finally(() => pending.delete(request));
+    return request;
+  }
+
+  /** Attend la fin des envois en cours. */
+  const settle = () => Promise.allSettled([...pending]);
+
+  return { lines, unsaved, settle, add, set, cycle, discard, commit };
 }

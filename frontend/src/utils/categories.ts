@@ -10,6 +10,7 @@ export const CATEGORY_ICONS: Record<string, string> = {
   transfer: 'M4 8h15l-4-4M20 16H5l4 4',
   'achat-tsena': 'M5 8h14l-1 12H6zM9 8a3 3 0 016 0',
   'non-livre': 'M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l3 2',
+  'paye-taloha': 'M4 5v5h5M5 10a8 8 0 112 7M12 8v5l3 2',
   arrivage: 'M12 3v11M8 10l4 4 4-4M4 15v5h16v-5',
 };
 
@@ -19,5 +20,26 @@ export const DAY_ICON = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4';
 /** Disposition du cahier : page du haut, puis page du bas. */
 export const LEAVES = [
   ['vente-tsena', 'depenses', 'vente-gros-paye', 'vente-gros-livre', 'transfer'],
-  ['mvola', 'vola-autre', 'non-livre', 'achat-tsena', 'arrivage'],
+  ['mvola', 'vola-autre', 'non-livre', 'achat-tsena', 'arrivage', 'paye-taloha'],
 ];
+
+/** Lignes du récapitulatif, avec les mots du cahier. Le calcul est fait par le serveur. */
+export const CASH_LINES = [
+  ['vente-tsena', 'Vola tsena'],
+  ['vente-gros-paye', 'Vola gros'],
+  ['vola-autre', 'Autres'],
+  ['mvola', 'Mvola'],
+  ['depenses', 'Dépenses'],
+  ['paye-taloha', 'Payé taloha'],
+] as const;
+
+/** Rubriques de marchandises : quantité et unité en plus du montant. */
+export const WITH_UNITS = new Set([
+  'vente-tsena',
+  'vente-gros-paye',
+  'vente-gros-livre',
+  'achat-tsena',
+  'non-livre',
+  'arrivage',
+]);
+export const UNITS = ['sac', 'kg', 'carton', 'pièce', 'paquet', 'mètre', 'litre'];

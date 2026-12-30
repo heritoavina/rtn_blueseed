@@ -1,6 +1,12 @@
 <template>
   <section class="book" tabindex="0" aria-label="Toutes les rubriques de la journée">
     <div v-for="(leaf, i) in leaves" :key="i" class="leaf">
+      <CashSheet
+        v-if="i === 0"
+        :journal="journal"
+        :date="date"
+        :to="query.date ? `/journal/${query.date}` : '/journal'"
+      />
       <section v-for="c in leaf" :key="c.id" class="sheet" :aria-label="c.name">
         <h3>
           <router-link :to="{ path: `/categories/${c.id}`, query }">{{ c.name }}</router-link>
@@ -16,7 +22,10 @@
           <tbody>
             <tr v-for="(o, n) in c.rows" :key="o.id">
               <td>{{ n + 1 }}</td>
-              <td>{{ o.label }}</td>
+              <td>
+                {{ o.label }}
+                <small v-if="formatQuantity(o)">{{ formatQuantity(o) }}</small>
+              </td>
               <td :class="COLORS[o.direction]">
                 {{ SIGNS[o.direction].trim() }}{{ formatNumber(o.amount) }}
               </td>
@@ -39,13 +48,15 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import CashSheet from './CashSheet.vue';
 import type { Category, Journal } from '@/types/journal';
 import { LEAVES } from '@/utils/categories';
-import { formatNumber, SIGNS } from '@/utils/format';
+import { formatNumber, formatQuantity, SIGNS } from '@/utils/format';
 import { categoryTotal, onlyNeutral } from '@/utils/totals';
 
 const props = defineProps<{
   journal: Journal | null;
+  date: string;
   categories: Category[];
   query: Record<string, string>;
 }>();
@@ -96,7 +107,7 @@ const leaves = computed(() => {
   border: 1px solid var(--rule);
   border-radius: 12px;
 }
-h3 {
+.sheet :deep(h3) {
   margin: 0 0 10px;
   padding-bottom: 4px;
   font-size: 20px;
@@ -104,33 +115,35 @@ h3 {
   line-height: 1.3;
   border-bottom: 2px solid var(--text);
 }
-table {
+.sheet :deep(table) {
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
 }
-th,
-td {
+.sheet :deep(:is(th, td)) {
   padding: 7px 8px;
   text-align: left;
   vertical-align: top;
   overflow-wrap: anywhere;
 }
-th:first-child,
-td:first-child {
+.sheet:not(.cash) :is(th, td):first-child {
   width: 48px;
 }
-th:last-child,
-td:last-child {
+.sheet :deep(:is(th, td):last-child) {
   width: 122px;
   text-align: right;
 }
-tbody tr:nth-child(odd) {
+.sheet :deep(tbody tr:nth-child(odd)) {
   background: var(--paper);
 }
-tfoot td {
+.sheet :deep(tfoot td) {
   font-weight: 700;
   border-top: 1px solid var(--text);
+}
+small {
+  display: block;
+  font-size: 13px;
+  color: var(--stone);
 }
 .none {
   text-align: left !important;
