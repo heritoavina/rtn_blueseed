@@ -1,53 +1,54 @@
 <template>
-  <q-page class="column-page">
-    <div class="page-head">
-      <PageTitle>Historique</PageTitle>
-      <q-btn
-        color="primary"
-        label="Comparer"
-        no-caps
-        :disable="selected.length < 2 || selected.length > 5"
-        @click="compare"
-      />
-      <span class="text-grey-7">Cochez de 2 à 5 journées.</span>
-      <q-space />
+  <HistoryFrame :error="error" :loading="!days && !error">
+    <template #tools>
+      <div class="compare">
+        <q-btn
+          unelevated
+          color="primary"
+          no-caps
+          :label="selected.length ? `Comparer (${selected.length})` : 'Comparer'"
+          :disable="!ready"
+          @click="compare"
+        />
+        <p v-if="selected.length > 5">5 journées au plus.</p>
+        <p v-else-if="!ready">Cochez de 2 à 5 journées.</p>
+      </div>
       <PeriodFields v-model:from="from" v-model:to="to" />
-    </div>
-    <p v-if="error" class="text-negative" role="alert">{{ error }}</p>
-    <q-spinner v-if="!days && !error" size="2em" />
+    </template>
 
-    <div v-else-if="days" class="scroll-x">
-      <table class="ledger">
+    <div v-if="days" class="scroll-x">
+      <table class="sums">
         <thead>
           <tr>
-            <th />
+            <th class="tick"><span class="tw:sr-only">Choisir</span></th>
             <th>Date</th>
-            <th>État</th>
-            <th class="num">Entrées</th>
-            <th class="num">Sorties</th>
-            <th class="num">Solde</th>
+            <th class="left">État</th>
+            <th>Entrées</th>
+            <th>Sorties</th>
+            <th>Solde</th>
+            <th class="go"><span class="tw:sr-only">Ouvrir</span></th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="d in days" :key="d.date">
-            <td>
+          <tr v-for="d in days" :key="d.date" :class="{ picked: selected.includes(d.date) }">
+            <td class="tick">
               <q-checkbox
                 v-model="selected"
                 :val="d.date"
-                dense
                 :aria-label="`Choisir le ${formatDate(d.date)}`"
               />
             </td>
             <td>
-              <router-link :to="`/journal/${d.date}`">{{ formatDate(d.date) }}</router-link>
+              <router-link class="row-link" :to="`/journal/${d.date}`">{{
+                formatDate(d.date)
+              }}</router-link>
             </td>
-            <td><StatusStamp :status="d.status" /></td>
-            <td class="num">{{ formatAr(d.income) }}</td>
-            <td class="num">{{ formatAr(d.expense) }}</td>
-            <td class="num">{{ formatAr(d.balance) }}</td>
+            <td class="left"><StatusStamp :status="d.status" short /></td>
+            <AmountCells :t="d" />
+            <td class="go"><q-icon name="chevron_right" size="20px" /></td>
           </tr>
           <tr v-if="!days.length">
-            <td colspan="6">Aucune journée sur cette période.</td>
+            <td colspan="7" class="none">Aucune journée sur cette période.</td>
           </tr>
         </tbody>
       </table>
@@ -64,20 +65,52 @@
           />
         </q-card-section>
         <q-card-actions align="right">
-          <q-btn v-close-popup flat label="Fermer" no-caps />
+          <q-btn v-close-popup outline label="Fermer" no-caps />
         </q-card-actions>
       </q-card>
     </q-dialog>
-  </q-page>
+  </HistoryFrame>
 </template>
 
 <script setup lang="ts">
-import PageTitle from '@/components/PageTitle.vue';
+import { computed } from 'vue';
+import AmountCells from '@/components/AmountCells.vue';
 import PeriodFields from '@/components/PeriodFields.vue';
 import StatusStamp from '@/components/StatusStamp.vue';
-import { formatAr, formatDate } from '@/utils/format';
+import { formatDate } from '@/utils/format';
+import HistoryFrame from './components/HistoryFrame.vue';
 import CompareTable from './components/CompareTable.vue';
 import { useHistoryPage } from './composables/pages/useHistoryPage';
 
 const { categoryStore, from, to, days, selected, comparison, compare, error } = useHistoryPage();
+
+const ready = computed(() => selected.value.length >= 2 && selected.value.length <= 5);
 </script>
+
+<style scoped>
+.compare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.compare .q-btn {
+  min-height: 44px;
+}
+.picked {
+  background: var(--veil);
+}
+/* La case se coche ; le reste de la ligne ouvre la journée. */
+.tick {
+  position: relative;
+  z-index: 1;
+  width: 56px;
+  padding: 2px 4px 2px 12px !important;
+}
+/* Sur téléphone : date, état et solde. Le détail est dans la journée. */
+@media (max-width: 600px) {
+  .sums :is(th, td):is(:nth-child(4), :nth-child(5)) {
+    display: none;
+  }
+}
+</style>

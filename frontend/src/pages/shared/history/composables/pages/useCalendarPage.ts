@@ -50,7 +50,9 @@ export function useCalendarPage() {
       const creatable = d === today.value && !row && store.session?.role !== 'developer';
       dates.push({ date: d, row, creatable });
     }
-    return [...Array<null>(blanks).fill(null), ...dates];
+    // Semaines complètes, pour finir le quadrillage.
+    const after = (7 - ((blanks + dates.length) % 7)) % 7;
+    return [...Array<null>(blanks).fill(null), ...dates, ...Array<null>(after).fill(null)];
   });
 
   async function create() {
@@ -67,6 +69,7 @@ export function useCalendarPage() {
     today,
     title,
     cells,
+    loading: computed(() => !first.value && !todayError.value),
     create,
     error: computed(() => createError.value || todayError.value || live.error.value),
     previous: () => (chosen.value = shift(-1)),

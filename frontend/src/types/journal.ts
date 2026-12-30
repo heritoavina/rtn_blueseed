@@ -28,8 +28,6 @@ export interface Journal {
   operations: Operation[];
   totals: { income: number; expense: number; balance: number };
   categoryTotals: Record<string, Totals>;
-  /** « Vola dispo » : montants signés par rubrique, et leur somme. */
-  cash: { lines: Record<string, number>; available: number };
 }
 
 export interface Totals {

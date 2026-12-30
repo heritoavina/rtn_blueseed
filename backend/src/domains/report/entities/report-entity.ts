@@ -4,6 +4,7 @@ import {
   type Direction,
   type JournalStatus,
   type Operation,
+  type OperationInput,
 } from '../../journal/entities/journal-entity.js';
 
 export interface Period {
@@ -27,6 +28,16 @@ export type DayRow = Totals & {
   validatedAt: number | null;
   validatedBy: string | null;
 };
+/** Une ligne modifiée ou supprimée : avant, après, par qui et quand. */
+export interface ChangeRow {
+  id: number;
+  date: string;
+  at: number;
+  author: string;
+  action: 'update' | 'delete';
+  before: OperationInput;
+  after: OperationInput | null;
+}
 export type OperationFilter = Period & {
   categoryId?: string;
   direction?: Direction;

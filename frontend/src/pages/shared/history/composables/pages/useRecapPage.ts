@@ -17,6 +17,14 @@ export function useRecapPage() {
     () => (from.value && to.value ? getSummary(from.value, to.value, groupBy.value) : null),
   );
 
+  // Par rubrique : l'ordre du cahier, comme dans le menu. Le serveur trie par identifiant.
+  const summary = computed(() => {
+    const data = live.data.value;
+    if (!data || groupBy.value === 'month') return data;
+    const rank = (key: string) => categoryStore.categories.findIndex((c) => c.id === key);
+    return { ...data, rows: [...data.rows].sort((a, b) => rank(a.key) - rank(b.key)) };
+  });
+
   function name(key: string) {
     if (groupBy.value === 'month') return key.split('-').reverse().join('/');
     return categoryStore.categories.find((c) => c.id === key)?.name ?? key;
@@ -39,7 +47,7 @@ export function useRecapPage() {
     from,
     to,
     groupBy,
-    summary: live.data,
+    summary,
     name,
     exportCsv,
     error: computed(() => exportError.value || todayError.value || live.error.value),

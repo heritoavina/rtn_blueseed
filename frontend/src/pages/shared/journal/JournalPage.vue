@@ -40,6 +40,11 @@
           />
         </section>
       </div>
+      <DayCategories
+        :journal="journal"
+        :categories="categoryStore.categories"
+        :query="requested ? { date: requested } : {}"
+      />
       <DayBook :journal="journal" :categories="categoryStore.categories" />
       <ConfirmDialog
         v-model="confirmation"
@@ -62,6 +67,7 @@ import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import PageTitle from '@/components/PageTitle.vue';
 import { computed, ref, watch } from 'vue';
 import DayBook from './components/DayBook.vue';
+import DayCategories from './components/DayCategories.vue';
 import ExportActions from './components/ExportActions.vue';
 import JournalTotals from './components/JournalTotals.vue';
 import { useJournalPage } from './composables/pages/useJournalPage';
@@ -69,6 +75,7 @@ import { useJournalPage } from './composables/pages/useJournalPage';
 const {
   categoryStore,
   date,
+  requested,
   shownDate,
   journal,
   loading,

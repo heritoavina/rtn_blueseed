@@ -61,3 +61,17 @@ model Operation {
   @@index([journalDate])
   @@index([categoryId])
 }
+
+/// Trace des lignes modifiées ou supprimées : ajoutée avec le changement, jamais modifiée ensuite.
+model OperationHistory {
+  id          Int    @id @default(autoincrement())
+  operationId Int
+  journalDate String
+  action      String
+  before      Json
+  after       Json?
+  changedBy   Int
+  changedAt   BigInt
+
+  @@index([journalDate])
+}

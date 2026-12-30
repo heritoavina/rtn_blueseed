@@ -13,7 +13,7 @@ reviewed: 2026-12-30
 **But :** toutes les fonctionnalités du [README](../../README.md) et du [design](../DESIGN.md) hors assistant, avec l'identité « Le tampon ».
 **Dépend de :** [plan 0](0-socle-commun.md). Modèle visuel : [maquette](../mockup/index.html), [identité](../brand.md).
 **Déjà fait :** connexion, comptes, journée, rubriques, saisie, validation, verrouillage, temps réel.
-**État :** A1 à A7 et A11 construites, non commitées ; A8 à A10 attendent un accord.
+**État :** A1 à A9 et A11 construites. A10 préparée ; il reste à choisir l'hébergeur et le nom de domaine.
 
 Chaque tâche : test qui échoue, code, tests verts, `carte:check`, carte et doc à jour, commit (avec accord).
 
@@ -65,13 +65,13 @@ Chaque tâche : test qui échoue, code, tests verts, `carte:check`, carte et doc
 - Récapitulation par rubrique sur une période, imprimable ; export CSV de toutes les opérations de la période (400 jours au plus).
 - Tests : la somme des lignes égale le total ; une période vide donne des zéros.
 
-## Soumis à ton accord (non commencés sans lui)
-- **A8 : réinitialiser un mot de passe** ([question Q7](../questions.md)) : `POST /api/users/:id/password-reset`, ferme les sessions.
-- **A9 : traçabilité** (Q8) : table `OperationHistory` (ancienne valeur, auteur, date). Changement de schéma.
-- **A10 : mise en ligne** : HTTPS, `COOKIE_SECURE`, sauvegarde quotidienne de la base avec essai de restauration, contrôle d'`Origin`. Hébergeur à choisir.
+## Suite
+- **A8 : réinitialiser un mot de passe** : fait le 2026-12-30.
+- **A9 : traçabilité** : faite le 2026-12-30.
+- **A10 : mise en ligne** : fichiers et sauvegardes prêts, voir [mise en ligne](../deploiement.md). Publication en attente de l'hébergeur.
 
 ## Décisions qui bloquent des résultats justes
-Règles de calcul (« Vente gros », « Non livré », Mvola, Transfer, « Vola autre » ; « Vola dispo » est réglée, voir [design](../DESIGN.md)). On construit avec les valeurs par défaut, affichées comme provisoires.
+Règles de calcul (« Vente gros », « Non livré », Mvola, Transfer, « Vola autre » ; le solde du jour est réglé, voir [design](../DESIGN.md)). On construit avec les valeurs par défaut, affichées comme provisoires.
 
 ## Hors plan
 Application mobile (« ensuite », README).

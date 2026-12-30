@@ -1,4 +1,5 @@
 import type {
+  ChangeRow,
   Comparison,
   DayRow,
   Dashboard,
@@ -26,4 +27,8 @@ export function getSummary(from: string, to: string, groupBy: SummaryGroup) {
 
 export function listOperations(from: string, to: string) {
   return api<OperationRow[]>(`/reports/operations?from=${from}&to=${to}`);
+}
+
+export function listChanges(from: string, to: string) {
+  return api<ChangeRow[]>(`/reports/changes?from=${from}&to=${to}`);
 }

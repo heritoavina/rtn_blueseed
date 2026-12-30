@@ -1,0 +1,19 @@
+{$DOMAINE} {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy same-origin
+	}
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+	handle {
+		root * /srv
+		# Une nouvelle version s'affiche au prochain chargement.
+		header /index.html Cache-Control no-cache
+		header / Cache-Control no-cache
+		file_server
+	}
+}

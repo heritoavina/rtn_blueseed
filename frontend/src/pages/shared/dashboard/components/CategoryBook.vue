@@ -1,15 +1,19 @@
 <template>
   <section class="book" tabindex="0" aria-label="Toutes les rubriques de la journée">
     <div v-for="(leaf, i) in leaves" :key="i" class="leaf">
-      <CashSheet
+      <DaySheet
         v-if="i === 0"
         :journal="journal"
+        :categories="categories"
         :date="date"
+        :query="query"
         :to="query.date ? `/journal/${query.date}` : '/journal'"
       />
       <section v-for="c in leaf" :key="c.id" class="sheet" :aria-label="c.name">
         <h3>
-          <router-link :to="{ path: `/categories/${c.id}`, query }">{{ c.name }}</router-link>
+          <router-link :to="{ path: `/categories/${c.id}`, query }">
+            {{ c.name }}<q-icon name="arrow_forward" />
+          </router-link>
         </h3>
         <table>
           <thead>
@@ -48,7 +52,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import CashSheet from './CashSheet.vue';
+import DaySheet from './DaySheet.vue';
 import type { Category, Journal } from '@/types/journal';
 import { LEAVES } from '@/utils/categories';
 import { formatNumber, formatQuantity, SIGNS } from '@/utils/format';
@@ -115,6 +119,31 @@ const leaves = computed(() => {
   line-height: 1.3;
   border-bottom: 2px solid var(--text);
 }
+/* Tout l'en-tête ouvre la page, pas seulement le mot. */
+.sheet :deep(h3 a) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  margin: 0 -8px;
+  padding: 0 4px 0 8px;
+  border-radius: 8px;
+}
+.sheet :deep(h3 a:hover) {
+  background: var(--veil);
+  text-decoration: none;
+}
+.sheet :deep(h3 .q-icon) {
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--veil);
+  font-size: 18px;
+}
+.sheet :deep(h3 a:hover .q-icon) {
+  background: var(--ink);
+  color: #fff;
+}
 .sheet :deep(table) {
   width: 100%;
   border-collapse: collapse;
@@ -126,7 +155,7 @@ const leaves = computed(() => {
   vertical-align: top;
   overflow-wrap: anywhere;
 }
-.sheet:not(.cash) :is(th, td):first-child {
+.sheet:not(.day) :is(th, td):first-child {
   width: 48px;
 }
 .sheet :deep(:is(th, td):last-child) {

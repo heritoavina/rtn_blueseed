@@ -1,11 +1,13 @@
 <template>
-  <span class="badge" :class="status">{{ LABELS[status] }}</span>
+  <span class="badge" :class="status">{{
+    short && status === 'locked' ? 'Non validée' : LABELS[status]
+  }}</span>
 </template>
 
 <script setup lang="ts">
 import type { JournalStatus } from '@/types/journal';
 
-defineProps<{ status: JournalStatus }>();
+defineProps<{ status: JournalStatus; short?: boolean }>();
 
 const LABELS = {
   open: 'Brouillon',

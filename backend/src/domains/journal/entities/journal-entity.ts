@@ -3,7 +3,6 @@ import {
   categoryTotals,
   sumTotals,
 } from '../../report/entities/report-entity.js';
-import { cashSummary } from './cash-entity.js';
 
 export const DIRECTIONS = ['in', 'out', 'neutral'] as const;
 
@@ -44,14 +43,12 @@ export function computeTotals(operations: Operation[]) {
 }
 
 export function buildJournal(record: JournalRecord, today: string) {
-  const totals = categoryTotals(record.operations);
   return {
     date: record.date,
     status: journalStatus(record, today),
     operations: record.operations,
     totals: computeTotals(record.operations),
-    categoryTotals: totals,
-    cash: cashSummary(totals),
+    categoryTotals: categoryTotals(record.operations),
   };
 }
 

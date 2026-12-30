@@ -45,6 +45,8 @@ La barre du haut et le contenu ont la même largeur (`.column-page`, 1240 px, ma
   10. Arrivage
   11. Payé taloha
 
+Entre la journée et les rubriques : « Historique », puis « Utilisateurs », pour l'admin et le développeur seulement.
+
 Replié, il devient une colonne d'icônes (nom au survol). Sur mobile, il glisse par-dessus l'écran.
 
 En haut à droite, un avatar avec l'initiale de l'identifiant ouvre le compte et « Déconnexion », avec confirmation.
@@ -61,18 +63,24 @@ Un bouton rond flottant, visible sur toutes les pages, ouvre une petite fenêtre
 
 - **Temps réel** : il se met à jour dès qu’une opération est saisie.
 - **Tendance** : entrées et sorties par jour, sur 7, 30 ou 90 jours jusqu'à la date choisie ; seuls les jours saisis sont tracés.
-- **Cahier** : un tableau par rubrique pour la date choisie (N°, libellé, montant, total), sur deux rangées qui défilent horizontalement. La quantité et l'unité sont sous le libellé.
-- **Vola dispo** : première carte du cahier, même forme que les rubriques. Elle reprend le récapitulatif de fin de page du client.
+- **Cahier** : un tableau par rubrique pour la date choisie (N°, libellé, montant, total), sur deux rangées qui défilent horizontalement. La quantité et l'unité sont sous le libellé. L'en-tête de chaque carte, avec sa flèche, ouvre la rubrique à la même date ; sur la première carte, chaque ligne aussi.
+- **Journée** : première carte. Le total de chacune des 11 rubriques, puis le solde, qui est leur somme : le même que sur la page de la journée. Le sens choisi à la saisie donne le signe, y compris pour Mvola. Un montant Neutre est affiché « non compté ».
 
-`Vola dispo = Vola tsena + Vola gros + Autres − Mvola − Dépenses + Payé taloha`
-
-Règle relevée sur une page réelle (11 049 900 Ar) et confirmée le 2026-12-30. « Vola gros » = Vente gros payé, « Autres » = Vola autre. Mvola est retiré : cet argent n'est pas dans la caisse. Le calcul est fait par le serveur (`cash-entity.ts`). Ce n'est pas le solde de la journée, qui reste entrées − sorties sur la page de la journée.
-
-Le choix des rubriques comptées en entrées, en sorties et dans le solde reste à confirmer.
+Décision du 2026-12-30, vérifiée sur une page réelle du cahier : 5 380 000 + 24 954 000 + 9 120 000 − 500 000 (Mvola, en Sortie) − 29 304 100 + 1 400 000 = 11 049 900. Elle remplace la règle « Vola dispo » qui retirait toujours Mvola et ne prenait que 6 rubriques.
 
 ## Page de la journée
 
-Elle sert à arrêter la caisse. À gauche, le solde : entrées, sorties, puis solde souligné d'un double trait. À droite, la clôture : valider, imprimer, exporter.
+Elle sert à arrêter la caisse. À gauche, le solde : entrées, sorties, puis solde souligné d'un double trait. À droite, la clôture : valider, imprimer, exporter. En dessous, le total de chaque rubrique (lignes, entrées, sorties, solde) ; un clic sur la ligne ouvre la rubrique.
+
+Le livre imprimé donne les lignes et le total de chaque rubrique.
+
+## Historique
+
+Une seule carte, ses onglets en tête : Calendrier (état et solde de chaque jour), Journées (un clic ouvre le jour, 2 à 5 cases cochées se comparent), Récapitulation (par rubrique ou par mois), Modifications. Tous les tableaux de totaux ont le style `.sums` de `app.scss`.
+
+## Modifications
+
+Onglet de l'historique, pour l'admin et le développeur : qui a modifié ou supprimé quelle ligne, quand, avec l'ancienne et la nouvelle valeur. Personne ne peut effacer cette trace depuis l'application.
 
 ## Page d'une rubrique
 
@@ -127,7 +135,7 @@ Une ligne enregistrée avant cette règle garde son sens ; elle est mise en règ
 - **Validation :** bouton « Valider la journée », puis fenêtre de confirmation avec la date, les totaux, l'avertissement et les boutons « Annuler » et « Valider définitivement ».
 - **Journée non modifiable :** mention « Validée » ou « Verrouillée, non validée ». L'état de la journée est toujours à côté du titre, dans la barre du haut.
 - **Date :** flèches et bouton calendrier en haut à droite, sur le tableau de bord, la journée et les rubriques.
-- **Backoffice :** menu « Utilisateurs », visible par l'admin et le développeur.
+- **Utilisateurs :** visible par l'admin et le développeur. Les personnes sont rangées par rôle (admin, développeur, agent), avec ce que le rôle permet et l'état du compte : actif, mot de passe provisoire, bloqué, désactivé. « Nouveau mot de passe » donne un provisoire affiché une seule fois.
 
 ## Voir aussi
 - [Frontend](frontend.md)

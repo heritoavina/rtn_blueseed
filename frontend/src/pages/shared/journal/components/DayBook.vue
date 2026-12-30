@@ -13,6 +13,12 @@
             <td class="num">{{ SIGNS[o.direction] }}{{ formatAr(o.amount) }}</td>
           </tr>
         </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3">{{ onlyNeutral(g.totals) ? 'Total neutre' : 'Total' }}</td>
+            <td class="num">{{ categoryTotal(g.totals) }} Ar</td>
+          </tr>
+        </tfoot>
       </table>
     </template>
   </section>
@@ -22,6 +28,7 @@
 import { computed } from 'vue';
 import type { Category, Journal } from '@/types/journal';
 import { formatAr, formatDate, formatQuantity, SIGNS } from '@/utils/format';
+import { categoryTotal, onlyNeutral } from '@/utils/totals';
 import JournalTotals from './JournalTotals.vue';
 
 const props = defineProps<{ journal: Journal; categories: Category[] }>();
@@ -30,6 +37,7 @@ const groups = computed(() =>
   props.categories
     .map((c) => ({
       ...c,
+      totals: props.journal.categoryTotals[c.id],
       operations: props.journal.operations.filter((o) => o.categoryId === c.id),
     }))
     .filter((g) => g.operations.length),

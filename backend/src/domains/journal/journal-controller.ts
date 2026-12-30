@@ -71,8 +71,9 @@ export class JournalController {
   removeOperation(
     @Param('date') date: string,
     @Param('id', ParseIntPipe) id: number,
+    @CurrentRequest() request: AuthenticatedRequest,
   ) {
-    return this.deleteOperation.exec(date, id);
+    return this.deleteOperation.exec(date, id, request.user.id);
   }
 
   @Roles('admin', 'agent')

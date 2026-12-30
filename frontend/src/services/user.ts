@@ -16,3 +16,10 @@ export function createUser(username: string, role: Role) {
 export function setUserStatus(id: number, isActive: boolean) {
   return api<void>(`/users/${id}`, 'PATCH', { isActive });
 }
+
+export function resetUserPassword(id: number) {
+  return api<{ username: string; temporaryPassword: string }>(
+    `/users/${id}/password-reset`,
+    'POST',
+  );
+}

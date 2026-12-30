@@ -40,7 +40,7 @@
         </div>
         <nav aria-label="Catégories">
           <template v-for="(link, i) in links" :key="link.to">
-            <hr v-if="i === 2" />
+            <hr v-if="i === firstCategory" />
             <router-link
               :to="{ path: link.to, query: link.query }"
               class="entry"
@@ -81,7 +81,7 @@ import LineIcon from '@/components/LineIcon.vue';
 import StatusStamp from '@/components/StatusStamp.vue';
 import { useJournalPage } from '@/pages/shared/journal/composables/pages/useJournalPage';
 import { useSessionStore } from '@/stores/session';
-import { CATEGORY_ICONS, DAY_ICON, HOME_ICON } from '@/utils/categories';
+import { CATEGORY_ICONS, DAY_ICON, HISTORY_ICON, HOME_ICON, USERS_ICON } from '@/utils/categories';
 
 const store = useSessionStore();
 const route = useRoute();
@@ -104,6 +104,9 @@ function toggleMenu() {
 
 const dated = computed(() => route.path === '/' || /^\/(journal|categories)/.test(route.path));
 
+const HISTORY_PATH = '/calendar';
+const USERS_PATH = '/admin/users';
+
 const links = computed(() => {
   const query = requested.value ? { date: requested.value } : {};
   const dayPath = requested.value ? `/journal/${requested.value}` : '/journal';
@@ -124,6 +127,27 @@ const links = computed(() => {
       current: route.path.startsWith('/journal'),
       count: 0,
     },
+    {
+      to: HISTORY_PATH,
+      query: {},
+      label: 'Historique',
+      icon: HISTORY_ICON,
+      current: /^\/(calendar|history)/.test(route.path),
+      count: 0,
+    },
+    // Mêmes rôles que la route ; le serveur refuse les autres.
+    ...(store.session && store.session.role !== 'agent'
+      ? [
+          {
+            to: USERS_PATH,
+            query: {},
+            label: 'Utilisateurs',
+            icon: USERS_ICON,
+            current: route.path === USERS_PATH,
+            count: 0,
+          },
+        ]
+      : []),
     ...categoryStore.categories.map((c) => ({
       to: `/categories/${c.id}`,
       query,
@@ -134,6 +158,9 @@ const links = computed(() => {
     })),
   ];
 });
+
+// Un trait sépare les pages générales des rubriques.
+const firstCategory = computed(() => links.value.findIndex((l) => l.to.startsWith('/categories/')));
 
 async function quit() {
   try {

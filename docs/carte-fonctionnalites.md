@@ -58,7 +58,7 @@ graph LR
 
 ```mermaid
 graph LR
-  api["✅ Lister, créer, désactiver"] --> ecran["✅ Écran Utilisateurs"]
+  api["✅ Lister, créer, désactiver, redonner un mot de passe"] --> ecran["✅ Écran Utilisateurs"]
   amorce["✅ Premier compte développeur (script)"] --> api
 ```
 
@@ -69,20 +69,22 @@ graph LR
 
 ```mermaid
 graph LR
-  tableau["✅ Tableau de bord temps réel"] --> cahier["✅ Vola dispo, cahier par rubrique, courbe 7, 30, 90 jours"]
+  tableau["✅ Tableau de bord temps réel"] --> cahier["✅ Solde du jour, cahier par rubrique, courbe 7, 30, 90 jours"]
   calendrier["✅ Calendrier"] --> historique["✅ Historique, comparaison 2 à 5"]
   historique --> recap["✅ Récapitulation par rubrique ou mois"]
   recap --> export["✅ CSV, impression, PDF du navigateur"]
+  historique --> trace["✅ Lignes modifiées ou supprimées"]
 ```
 
 - `frontend/src/pages/shared/dashboard/DashboardPage.vue`
 - `frontend/src/pages/shared/history/CalendarPage.vue`
 - `frontend/src/pages/shared/history/HistoryPage.vue`
 - `frontend/src/pages/shared/history/RecapPage.vue`
+- `frontend/src/pages/shared/history/ChangesPage.vue` (qui a modifié quoi ; admin et développeur)
 - `backend/src/domains/report/report-controller.ts`
 
 ## Menu
-Le menu donne le tableau de bord, la journée et les rubriques, avec leur nombre de lignes. La date se choisit dans la barre du haut. Calendrier, historique, récapitulation et utilisateurs n'y sont plus (2026-12-30) : on les ouvre par leur adresse (`#/calendar`, `#/history`, `#/history/recap`, `#/admin/users`).
+Le menu donne le tableau de bord, la journée, « Historique » (quatre onglets), « Utilisateurs » (admin et développeur), puis les rubriques avec leur nombre de lignes. La date se choisit dans la barre du haut.
 
 ## Autres pages
 - `frontend/src/pages/ErrorNotFound.vue` (adresse inconnue)
@@ -94,7 +96,6 @@ Le menu donne le tableau de bord, la journée et les rubriques, avec leur nombre
 | État d'une journée | serveur (`backend/src/domains/journal/entities/journal-entity.ts`) | le front ne fait que masquer les boutons |
 | Date du jour | horloge du serveur | |
 | Totaux de la journée | serveur | |
-| Vola dispo | serveur (`backend/src/domains/journal/entities/cash-entity.ts`) | règle du cahier, distincte du solde entrées − sorties |
 | Total d'une rubrique | serveur (`categoryTotals`) | entrées − sorties, mis en forme par `frontend/src/utils/totals.ts` ; le nombre de lignes est compté par le front |
 | Sens d'une ligne | serveur (`defaultDirection` de la rubrique) | imposé, ou au choix si `null` |
 | Rubriques | table `Category`, remplie par `backend/prisma/seed.ts` | lue par le front via `backend/src/domains/category/category-controller.ts` |

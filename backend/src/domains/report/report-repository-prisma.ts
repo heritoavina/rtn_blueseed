@@ -8,6 +8,7 @@ import {
   groupBy,
   matchesText,
   sumTotals,
+  type ChangeRow,
   type DayRow,
   type OperationFilter,
   type OperationRow,
@@ -72,6 +73,26 @@ export class ReportRepositoryPrisma {
         ...sumTotals(byDate.get(j.date) ?? []),
       };
     });
+  }
+
+  /** Du plus récent au plus ancien. */
+  async changes({ from, to }: Period): Promise<ChangeRow[]> {
+    const rows = await db.orm.public.OperationHistory.where((h) =>
+      h.journalDate.gte(from),
+    )
+      .where((h) => h.journalDate.lte(to))
+      .orderBy((h) => h.id.desc())
+      .all();
+    const names = await this.usernames();
+    return rows.map((r) => ({
+      id: r.id,
+      date: r.journalDate,
+      at: Number(r.changedAt),
+      author: names.get(r.changedBy) ?? 'inconnu',
+      action: r.action as ChangeRow['action'],
+      before: r.before as unknown as ChangeRow['before'],
+      after: r.after as unknown as ChangeRow['after'],
+    }));
   }
 
   private async usernames() {

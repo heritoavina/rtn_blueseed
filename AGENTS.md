@@ -30,6 +30,7 @@ Seuls `carte:check` (au commit), les tests (au push) et le contrôle des docs so
 | Toucher au serveur, à la base, à la connexion | [backend](docs/backend.md) |
 | Toucher aux écrans | [frontend](docs/frontend.md), [design](docs/DESIGN.md) |
 | Kiri, PostgreSQL, n8n | [infra](docs/infra.md) |
+| Mettre en ligne, sauvegarder, restaurer | [mise en ligne](docs/deploiement.md) |
 | Comprendre le besoin | [README](README.md), [design](docs/DESIGN.md), [assistant IA](docs/ASSISTANT_IA.md) |
 | Nom, couleurs, logo | [marque](docs/brand.md) |
 | Construire la suite | [plan 0](docs/plans/0-socle-commun.md), [application](docs/plans/a-application.md), [assistant](docs/plans/b-assistant.md) |

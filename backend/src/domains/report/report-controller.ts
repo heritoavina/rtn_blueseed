@@ -1,11 +1,13 @@
 import { Controller, Get, Query } from '@nestjs/common';
+import { Roles } from '../auth/decorators/roles-decorator.js';
 import { CompareDaysUseCase } from './use-case/compare-days.js';
 import { GetDashboardUseCase } from './use-case/get-dashboard.js';
 import { GetSummaryUseCase } from './use-case/get-summary.js';
+import { ListChangesUseCase } from './use-case/list-changes.js';
 import { ListDaysUseCase } from './use-case/list-days.js';
 import { ListOperationsUseCase } from './use-case/list-operations.js';
 
-// Lecture seule, ouverte à tous les rôles connectés (garde de session globale).
+// Lecture seule. Ouverte à tous les rôles connectés, sauf les modifications.
 @Controller('reports')
 export class ReportController {
   constructor(
@@ -14,6 +16,7 @@ export class ReportController {
     private readonly compareDays: CompareDaysUseCase,
     private readonly getSummary: GetSummaryUseCase,
     private readonly listOperations: ListOperationsUseCase,
+    private readonly listChanges: ListChangesUseCase,
   ) {}
 
   @Get('dashboard')
@@ -43,5 +46,11 @@ export class ReportController {
   @Get('operations')
   operations(@Query('from') from: string, @Query('to') to: string) {
     return this.listOperations.exec(from, to);
+  }
+
+  @Roles('admin', 'developer')
+  @Get('changes')
+  changes(@Query('from') from: string, @Query('to') to: string) {
+    return this.listChanges.exec(from, to);
   }
 }

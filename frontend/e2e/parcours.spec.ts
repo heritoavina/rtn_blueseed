@@ -351,8 +351,8 @@ test('P16 une sortie se soustrait du total, jamais l’inverse', async ({ page }
   // Le récapitulatif du cahier est la première carte.
   const carte = page.locator('.book section').first();
   await expect(carte).toContainText('Journée du');
-  await expect(carte.getByRole('row', { name: /^Autres/ })).toContainText('+700');
-  await expect(carte.getByRole('row', { name: /^Vola dispo/ })).toContainText('700');
+  await expect(carte.getByRole('row', { name: /^Vola autre/ })).toContainText('+700');
+  await expect(carte.getByRole('row', { name: /^Solde/ })).toContainText('700');
 });
 
 test('P17 l’état d’enregistrement d’une ligne est visible, avec quantité et unité', async ({
@@ -450,4 +450,68 @@ test('P19 l’unité et le sens se choisissent dans une liste, à la souris ou a
   await ligne.getByLabel('Montant').press('Enter');
   await libelles(page).toEqual(['Camion']);
   await expect(page.getByText(/^Total/)).toHaveText(/Total neutre : 7.000 Ar/);
+});
+
+test('P20 la carte du jour additionne toutes les rubriques, selon le sens choisi', async ({
+  page,
+}) => {
+  await ouvrirVentes(page);
+  await page.evaluate(async () => {
+    const { date } = await (await fetch('/api/journals', { method: 'POST' })).json();
+    for (const [categoryId, amount, direction] of [
+      ['mvola', 500, 'in'],
+      ['achat-tsena', 200, 'out'],
+      ['vente-gros-livre', 1000, 'in'],
+      ['arrivage', 900, 'neutral'],
+    ]) {
+      await fetch(`/api/journals/${date}/operations`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ categoryId, amount, direction, label: 'x', note: '' }),
+      });
+    }
+  });
+  await page.goto('/#/');
+  const carte = page.getByRole('region', { name: 'Solde de la journée' });
+  await expect(carte.locator('tbody tr')).toHaveCount(11);
+  const ligne = (nom: RegExp) => carte.getByRole('row', { name: nom });
+  // Une entrée Mvola s'ajoute, comme partout.
+  await expect(ligne(/^Mvola/)).toContainText('+500');
+  await expect(ligne(/^Achat/)).toContainText('−200');
+  await expect(ligne(/^Arrivage/)).toContainText('900 non compté');
+  await expect(ligne(/^Solde/)).toHaveText(/\+1.300/);
+});
+
+test('P21 du tableau de bord à la rubrique, puis au total de la journée, en gardant la date', async ({
+  page,
+}) => {
+  await ouvrirVentes(page);
+  await saisir(page, 'Riz', '1000');
+  await libelles(page).toEqual(['Riz']);
+  await page.goto('/#/');
+  // Une ligne de la première carte, puis l'en-tête d'une carte.
+  const carte = page.getByRole('region', { name: 'Solde de la journée' });
+  await carte.getByRole('link', { name: 'Dépenses' }).click();
+  await expect(page).toHaveURL(/categories\/depenses/);
+  await saisir(page, 'Transport', '300');
+  await libelles(page).toEqual(['Transport']);
+  await page.getByRole('link', { name: 'Tableau de bord' }).click();
+  await page
+    .getByRole('region', { name: 'Vente Tsena' })
+    .getByRole('link', { name: 'Vente Tsena' })
+    .click();
+  await expect(page).toHaveURL(/categories\/vente-tsena/);
+
+  await page.getByRole('link', { name: 'Journée du jour' }).click();
+  const total = (nom: RegExp) => page.locator('.rubrics').getByRole('row', { name: nom });
+  await expect(total(/^Vente Tsena/)).toHaveText(/1\s*\+1.000\s*0\s*\+1.000/);
+  await expect(total(/^Dépenses/)).toHaveText(/1\s*0\s*−300\s*−300/);
+  await expect(page.locator('.rubrics tbody tr')).toHaveCount(11);
+
+  // Une autre date reste choisie quand on ouvre une rubrique.
+  await page.getByRole('button', { name: 'Jour précédent' }).click();
+  await page.getByRole('link', { name: 'Tableau de bord' }).click();
+  await expect(page).toHaveURL(/date=/);
+  await page.getByRole('region', { name: 'Mvola' }).getByRole('link').click();
+  await expect(page).toHaveURL(/categories\/mvola\?date=/);
 });

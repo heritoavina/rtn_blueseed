@@ -16,22 +16,16 @@ export const CATEGORY_ICONS: Record<string, string> = {
 
 export const HOME_ICON = 'M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z';
 export const DAY_ICON = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4';
+export const HISTORY_ICON =
+  'M4 5h7a2 2 0 011 1v14a2 2 0 00-2-1H4zM20 5h-7a2 2 0 00-1 1v14a2 2 0 012-1h6z';
+export const USERS_ICON =
+  'M9 5a3.5 3.5 0 100 7 3.5 3.5 0 000-7M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5M16 5.3a3.5 3.5 0 010 6.4M18 15c2.2.8 3.5 2.5 3.5 5';
 
 /** Disposition du cahier : page du haut, puis page du bas. */
 export const LEAVES = [
   ['vente-tsena', 'depenses', 'vente-gros-paye', 'vente-gros-livre', 'transfer'],
   ['mvola', 'vola-autre', 'non-livre', 'achat-tsena', 'arrivage', 'paye-taloha'],
 ];
-
-/** Lignes du récapitulatif, avec les mots du cahier. Le calcul est fait par le serveur. */
-export const CASH_LINES = [
-  ['vente-tsena', 'Vola tsena'],
-  ['vente-gros-paye', 'Vola gros'],
-  ['vola-autre', 'Autres'],
-  ['mvola', 'Mvola'],
-  ['depenses', 'Dépenses'],
-  ['paye-taloha', 'Payé taloha'],
-] as const;
 
 /** Unités proposées ; on peut en écrire une autre. */
 export const UNITS = ['sac', 'kg', 'carton', 'pièce', 'paquet', 'mètre', 'litre'];

@@ -14,6 +14,11 @@ export default [
       },
       { path: 'calendar', component: () => import('@/pages/shared/history/CalendarPage.vue') },
       { path: 'history', component: () => import('@/pages/shared/history/HistoryPage.vue') },
+      {
+        path: 'history/changes',
+        meta: { roles: ['admin', 'developer'] },
+        component: () => import('@/pages/shared/history/ChangesPage.vue'),
+      },
       { path: 'history/recap', component: () => import('@/pages/shared/history/RecapPage.vue') },
     ],
   },

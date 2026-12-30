@@ -15,6 +15,7 @@ import {
 import { Roles } from '../auth/decorators/roles-decorator.js';
 import { CreateUserUseCase } from './use-case/create-user.js';
 import { ListUserUseCase } from './use-case/list-user.js';
+import { ResetUserPasswordUseCase } from './use-case/reset-user-password.js';
 import { SetUserStatusUseCase } from './use-case/set-user-status.js';
 
 @Roles('admin', 'developer')
@@ -24,6 +25,7 @@ export class UserController {
     private readonly listUser: ListUserUseCase,
     private readonly createUser: CreateUserUseCase,
     private readonly setUserStatus: SetUserStatusUseCase,
+    private readonly resetUserPassword: ResetUserPasswordUseCase,
   ) {}
 
   @Get()
@@ -47,5 +49,13 @@ export class UserController {
     @Body() body: { isActive?: unknown } = {},
   ) {
     await this.setUserStatus.exec(request.user.role, id, body.isActive);
+  }
+
+  @Post(':id/password-reset')
+  resetPassword(
+    @CurrentRequest() request: AuthenticatedRequest,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.resetUserPassword.exec(request.user.role, id);
   }
 }

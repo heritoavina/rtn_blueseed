@@ -5,4 +5,7 @@ export interface UserRow {
   username: string;
   role: Role;
   isActive: boolean;
+  mustChangePassword: boolean;
+  /** Trop d'essais de mot de passe : bloqué 15 minutes. */
+  isLocked: boolean;
 }

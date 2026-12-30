@@ -80,20 +80,24 @@ button:focus-visible {
   }
 }
 
-// En-tête d'une page : titre, puis actions à côté (comme Odoo).
-.page-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
 // Carte blanche de la maquette.
 .panel {
   background: var(--card);
   border: 1px solid var(--rule);
   border-radius: 12px;
+}
+.panel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+
+  p {
+    margin: 0;
+    color: var(--stone);
+  }
 }
 .q-btn--rectangle {
   border-radius: 10px;
@@ -172,6 +176,105 @@ button:focus-visible {
   tfoot td {
     font-weight: 700;
     border-top: 1px solid var(--text);
+  }
+}
+// Tableau de totaux : journée du jour, historique, récapitulation, comparaison.
+.sums {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 10px 12px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  th {
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    color: var(--stone);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  th:first-child,
+  td:first-child {
+    padding-left: 24px;
+  }
+  th:last-child,
+  td:last-child {
+    padding-right: 24px;
+  }
+  th:first-child,
+  td:first-child,
+  tr:has(.tick) > :nth-child(2),
+  .left,
+  .none {
+    text-align: left;
+  }
+  .none {
+    padding: 32px 24px;
+    color: var(--stone);
+  }
+  small {
+    display: block;
+    color: var(--stone);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  tbody tr {
+    position: relative;
+    border-top: 1px solid var(--rule);
+  }
+  tbody tr:has(.row-link):hover {
+    background: var(--veil);
+  }
+  // Le lien couvre toute la ligne.
+  .row-link {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .row-link::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+  .go {
+    width: 48px;
+    padding-inline: 4px 16px;
+    color: var(--stone);
+  }
+  tfoot tr:first-child td {
+    border-top: 1px solid var(--text);
+  }
+  tfoot td {
+    font-weight: 700;
+  }
+}
+@media (max-width: 600px) {
+  .sums {
+    th,
+    td {
+      padding: 10px 4px;
+      font-size: 13px;
+    }
+    th:first-child,
+    td:first-child {
+      padding-left: 12px;
+    }
+    th:last-child,
+    td:last-child {
+      padding-right: 12px;
+    }
+    td:first-child {
+      white-space: normal;
+    }
+    th:nth-last-child(2):not(:last-child),
+    td:nth-last-child(2):not(:last-child) {
+      padding-right: 12px;
+    }
+    .go {
+      display: none;
+    }
   }
 }
 .scroll-x {

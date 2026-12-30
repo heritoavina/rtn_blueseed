@@ -149,3 +149,106 @@ test('A13 le menu replié garde ses icônes et ses liens', async ({ page }) => {
   await lien.click();
   await expect(page).toHaveURL(/categories\/depenses/);
 });
+
+test('A14 le menu ouvre les utilisateurs, sauf pour un agent', async ({ page, browser }) => {
+  await connecter(page, 'agent');
+  await expect(page.getByRole('link', { name: 'Payé taloha' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Utilisateurs' })).toHaveCount(0);
+
+  for (const compte of ['admin', 'dev']) {
+    const autre = await (await browser.newContext()).newPage();
+    await connecter(autre, compte);
+    await autre.getByRole('link', { name: 'Utilisateurs' }).click();
+    await expect(autre).toHaveURL(/admin\/users/);
+    await expect(autre.getByRole('button', { name: 'Nouveau compte' })).toBeVisible();
+    await autre.context().close();
+  }
+});
+
+test('A15 un admin redonne un mot de passe oublié', async ({ page, browser }) => {
+  await connecter(page, 'admin');
+  await page.getByRole('link', { name: 'Utilisateurs' }).click();
+  const agent = page.getByRole('listitem').filter({ hasText: 'agent' });
+  await expect(agent).toContainText('Actif');
+  await page.getByRole('button', { name: 'Nouveau mot de passe pour agent' }).click();
+  await page.getByRole('button', { name: 'Créer le mot de passe' }).click();
+  const provisoire = await page.getByRole('dialog').locator('output').innerText();
+  await page.getByRole('button', { name: 'J’ai noté le mot de passe' }).click();
+  await expect(page.getByText(provisoire)).toHaveCount(0);
+  await expect(agent).toContainText('Mot de passe provisoire');
+  await expect(page.getByRole('button', { name: 'Nouveau mot de passe pour dev' })).toHaveCount(0);
+
+  const autre = await (await browser.newContext()).newPage();
+  await autre.goto('/#/login');
+  await autre.getByLabel('Identifiant').fill('agent');
+  await autre.getByLabel('Mot de passe').fill(provisoire);
+  await autre.getByRole('button', { name: 'Se connecter' }).click();
+  await expect(autre).toHaveURL(/password/);
+  await autre.context().close();
+});
+
+test('A16 l’historique est dans le menu et montre qui a modifié quoi', async ({
+  page,
+  browser,
+}) => {
+  await connecter(page, 'agent');
+  await page.getByRole('link', { name: 'Historique', exact: true }).click();
+  await expect(page.getByTestId('day-today')).toBeVisible();
+  await page.getByRole('link', { name: 'Journées' }).click();
+  await expect(page.getByRole('button', { name: 'Comparer' })).toBeVisible();
+  await page.getByRole('link', { name: 'Récapitulation' }).click();
+  await expect(page.getByRole('cell', { name: 'Vente Tsena' })).toBeVisible();
+  // Dans l'ordre du cahier.
+  await expect(page.locator('.sums tbody tr td:first-child')).toHaveText([
+    'Vente Tsena',
+    'Dépenses',
+    'Vente gros payé',
+    'Mvola',
+    'Vente gros livré',
+    'Achat avy @Tsena',
+  ]);
+  await expect(page.getByRole('link', { name: 'Modifications' })).toHaveCount(0);
+
+  await page.goto('/#/categories/depenses');
+  const ligne = page.locator('table.lines tbody tr[data-id]').first();
+  await ligne.getByLabel('Montant').fill('777');
+  await ligne.getByLabel('Montant').press('Tab');
+  await page.getByRole('button', { name: /^Enregistrer/ }).click();
+  await expect(page.getByRole('status')).toContainText('Toutes les lignes sont enregistrées');
+
+  const autre = await (await browser.newContext()).newPage();
+  await connecter(autre, 'admin');
+  await autre.getByRole('link', { name: 'Historique', exact: true }).click();
+  await autre.getByRole('link', { name: 'Modifications' }).click();
+  const trace = autre.getByRole('listitem').first();
+  await expect(trace).toContainText('agent a modifié');
+  await expect(trace).toContainText('Dépenses');
+  await expect(trace.locator('ins')).toHaveText('777 Ar');
+  await autre.context().close();
+});
+
+test('A17 ordre du menu et des rôles', async ({ page }) => {
+  await connecter(page, 'admin');
+  const menu = page.getByRole('navigation', { name: 'Catégories' }).locator('.name');
+  await expect(menu.nth(4)).toHaveText('Vente Tsena');
+  expect((await menu.allInnerTexts()).slice(0, 4)).toEqual([
+    'Tableau de bord',
+    'Journée du jour',
+    'Historique',
+    'Utilisateurs',
+  ]);
+  await page.getByRole('link', { name: 'Utilisateurs' }).click();
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText([
+    'Admin',
+    'Développeur',
+    'Agent',
+  ]);
+
+  // Toute la ligne ouvre la journée ; la case, elle, ne fait que cocher.
+  await page.getByRole('link', { name: 'Historique', exact: true }).click();
+  await page.getByRole('link', { name: 'Journées' }).click();
+  await page.getByRole('checkbox').first().click();
+  await expect(page.getByRole('button', { name: 'Comparer (1)' })).toBeDisabled();
+  await page.locator('.sums tbody tr').first().click();
+  await expect(page).toHaveURL(/journal\/\d{4}-/);
+});

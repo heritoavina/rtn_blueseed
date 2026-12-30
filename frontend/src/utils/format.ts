@@ -20,3 +20,11 @@ export const addDays = (date: string, days: number) =>
 /** « 5 sac », « 2,5 kg », ou vide. */
 export const formatQuantity = (o: { quantity?: number | null; unit?: string | null }) =>
   [o.quantity?.toLocaleString('fr-FR'), o.unit].filter(Boolean).join(' ');
+
+/** Heure de Madagascar, comme l'horloge du serveur. */
+export const formatTime = (at: number) =>
+  new Date(at).toLocaleTimeString('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Indian/Antananarivo',
+  });
