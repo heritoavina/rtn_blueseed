@@ -24,7 +24,7 @@ navigateur → POST /api/assistant/chat (session) → n8n (webhook secret)
 
 Jusque-là : données de démo uniquement.
 
-## B1 : outils en lecture seule
+## B1 : outils en lecture seule (fait)
 **Fichiers :** `domains/assistant/{tools-controller.ts, tool-token-guard.ts, use-case/*, entities/anomaly-entity.ts}`, `backend/assistant-docs/`
 Tous en `GET` sous `/api/assistant/tools`, sur les calculs du domaine `report`.
 

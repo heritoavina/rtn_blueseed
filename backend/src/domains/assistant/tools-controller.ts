@@ -1,0 +1,63 @@
+import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import {
+  CurrentRequest,
+  type AuthenticatedRequest,
+} from '../auth/decorators/current-request-decorator.js';
+import { Public } from '../auth/decorators/public-decorator.js';
+import type { Query as Params } from './entities/tool-query.js';
+import { ToolTokenGuard } from './tool-token-guard.js';
+import { FindAnomaliesUseCase } from './use-case/find-anomalies.js';
+import { QueryRecordsUseCase } from './use-case/query-records.js';
+import { ReadReferenceUseCase } from './use-case/read-reference.js';
+
+// Lecture seule : uniquement des @Get. @Public() ne va jamais sans ToolTokenGuard.
+@Public()
+@UseGuards(ToolTokenGuard)
+@Controller('assistant/tools')
+export class ToolsController {
+  constructor(
+    private readonly records: QueryRecordsUseCase,
+    private readonly anomalies: FindAnomaliesUseCase,
+    private readonly reference: ReadReferenceUseCase,
+  ) {}
+
+  @Get('operations')
+  operations(@Query() query: Params) {
+    return this.records.operations(query);
+  }
+
+  @Get('summary')
+  summary(@Query() query: Params) {
+    return this.records.summary(query);
+  }
+
+  @Get('compare')
+  compare(@Query() query: Params) {
+    return this.records.compare(query);
+  }
+
+  @Get('days')
+  days(@Query() query: Params) {
+    return this.records.days(query);
+  }
+
+  @Get('days/:date')
+  day(@Param('date') date: string) {
+    return this.records.day(date);
+  }
+
+  @Get('anomalies')
+  findAnomalies(@Query() query: Params) {
+    return this.anomalies.exec(query);
+  }
+
+  @Get('reference')
+  readReference(@CurrentRequest() request: AuthenticatedRequest) {
+    return this.reference.reference(request.user.role);
+  }
+
+  @Get('documents')
+  documents(@Query() query: Params) {
+    return this.reference.documents(query);
+  }
+}

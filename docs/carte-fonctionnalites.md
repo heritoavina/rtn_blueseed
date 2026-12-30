@@ -20,7 +20,7 @@ graph LR
   auth --> comptes["🟡 Comptes<br/>API seule"]
   journal --> historique["⬜ Historique<br/>/calendar, /history"]
   journal --> tableau["⬜ Tableau de bord<br/>/"]
-  journal --> assistant["⬜ Assistant IA"]
+  journal --> assistant["🟡 Assistant IA : outils de lecture"]
 ```
 
 ## Authentification
@@ -65,6 +65,18 @@ graph LR
 - `frontend/src/pages/admin/user/UsersPage.vue` (vide)
 - `backend/src/domains/user/user-controller.ts`, `backend/src/scripts/create-developer.ts`
 
+## Assistant
+
+```mermaid
+graph LR
+  outils["✅ 8 outils en lecture seule, jeton 5 min"] --> discussion["⬜ Point de discussion"]
+  discussion --> n8n["⬜ n8n et Claude"]
+  discussion --> fenetre["⬜ Fenêtre de discussion"]
+  n8n --> mesure["⬜ Mesure des 98 %"]
+```
+
+- `backend/src/domains/assistant/tools-controller.ts`, `backend/src/domains/assistant/tool-token-guard.ts`
+
 ## Pages pas encore construites
 - `frontend/src/pages/shared/dashboard/DashboardPage.vue`
 - `frontend/src/pages/shared/history/CalendarPage.vue`
@@ -89,6 +101,7 @@ graph LR
 - Aucun prix dans l'application.
 
 ## Avertissements de `carte:check` justifiés
+Les routes `/assistant/tools/*` sont appelées par n8n, pas par le front.
 Les trois routes `/users` ne sont pas utilisées : l'écran Utilisateurs n'est pas construit.
 
 ## Bugs connus
