@@ -96,6 +96,7 @@ Le menu donne le tableau de bord, la journée et les rubriques, avec leur nombre
 | Totaux de la journée | serveur | |
 | Vola dispo | serveur (`backend/src/domains/journal/entities/cash-entity.ts`) | règle du cahier, distincte du solde entrées − sorties |
 | Total d'une rubrique | serveur (`categoryTotals`) | entrées − sorties, mis en forme par `frontend/src/utils/totals.ts` ; le nombre de lignes est compté par le front |
+| Sens d'une ligne | serveur (`defaultDirection` de la rubrique) | imposé, ou au choix si `null` |
 | Rubriques | table `Category`, remplie par `backend/prisma/seed.ts` | lue par le front via `backend/src/domains/category/category-controller.ts` |
 | Droits | serveur | |
 

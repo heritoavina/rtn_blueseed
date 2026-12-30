@@ -17,8 +17,14 @@ export class SaveOperationUseCase {
   async exec(date: string, raw: unknown, author: number, id?: number) {
     this.write.requireToday(date);
     const input = checkOperation(raw);
-    if (!(await this.categories.exists(input.categoryId))) {
-      throw new BusinessError('invalid', 'Rubrique inconnue.');
+    const category = await this.categories.find(input.categoryId);
+    if (!category) throw new BusinessError('invalid', 'Rubrique inconnue.');
+    const fixed = category.defaultDirection;
+    if (fixed && input.direction !== fixed) {
+      throw new BusinessError(
+        'invalid',
+        `« ${category.name} » est toujours en ${fixed === 'in' ? 'entrée' : 'sortie'}.`,
+      );
     }
     const result =
       id === undefined

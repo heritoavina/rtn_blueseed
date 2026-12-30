@@ -67,7 +67,7 @@ test('A4 calendrier, historique et comparaison en lecture seule', async ({ page 
 test('A5 une rubrique liste ses lignes : numéro, libellé, montant', async ({ page }) => {
   await connecter(page, 'agent');
   await page.goto('/#/categories/depenses');
-  for (const name of ['N°', 'Libellé', 'Sens', 'Montant (Ar)']) {
+  for (const name of ['N°', 'Libellé', 'Quantité', 'Unité', 'Sens', 'Montant (Ar)']) {
     await expect(page.locator('table.lines').getByRole('columnheader', { name })).toBeVisible();
   }
   await expect(page.locator('table.lines tbody tr').first().locator('td').first()).toHaveText('1');

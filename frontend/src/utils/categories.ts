@@ -33,13 +33,5 @@ export const CASH_LINES = [
   ['paye-taloha', 'Payé taloha'],
 ] as const;
 
-/** Rubriques de marchandises : quantité et unité en plus du montant. */
-export const WITH_UNITS = new Set([
-  'vente-tsena',
-  'vente-gros-paye',
-  'vente-gros-livre',
-  'achat-tsena',
-  'non-livre',
-  'arrivage',
-]);
+/** Unités proposées ; on peut en écrire une autre. */
 export const UNITS = ['sac', 'kg', 'carton', 'pièce', 'paquet', 'mètre', 'litre'];

@@ -329,22 +329,29 @@ test('P15 un développeur voit le tableau sans pouvoir saisir', async ({ page })
 
 test('P16 une sortie se soustrait du total, jamais l’inverse', async ({ page }) => {
   await ouvrirVentes(page);
-  await saisir(page, 'Riz', '1000');
-  await nouvelle(page).getByLabel('Libellé').fill('Remboursement');
-  await nouvelle(page).getByLabel('Montant').fill('300');
-  await nouvelle(page).getByRole('button', { name: /^Sens/ }).click();
-  await nouvelle(page).getByLabel('Montant').press('Enter');
+  await page.goto('/#/categories/vola-autre');
+  for (const [libelle, montant, sens] of [
+    ['Riz', '1000', '+ Entrée'],
+    ['Remboursement', '300', '− Sortie'],
+  ] as const) {
+    if (!(await nouvelle(page).count())) await ajouter(page).click();
+    await nouvelle(page).getByLabel('Libellé').fill(libelle);
+    await nouvelle(page).getByLabel('Montant').fill(montant);
+    await nouvelle(page).getByRole('button', { name: /^Sens/ }).click();
+    await page.getByRole('option', { name: sens }).click();
+    await nouvelle(page).getByLabel('Montant').press('Enter');
+  }
   await libelles(page).toEqual(['Riz', 'Remboursement']);
   await expect(page.getByText(/^Total/)).toHaveText(/700 Ar/);
 
   await page.goto('/#/');
-  await expect(page.getByRole('region', { name: 'Vente Tsena' }).locator('tfoot')).toHaveText(
+  await expect(page.getByRole('region', { name: 'Vola autre' }).locator('tfoot')).toHaveText(
     /\+700/,
   );
   // Le récapitulatif du cahier est la première carte.
   const carte = page.locator('.book section').first();
   await expect(carte).toContainText('Journée du');
-  await expect(carte.getByRole('row', { name: /^Vola tsena/ })).toContainText('+700');
+  await expect(carte.getByRole('row', { name: /^Autres/ })).toContainText('+700');
   await expect(carte.getByRole('row', { name: /^Vola dispo/ })).toContainText('700');
 });
 
@@ -381,7 +388,8 @@ test('P17 l’état d’enregistrement d’une ligne est visible, avec quantité
   await expect(lignes(page).first().getByLabel('Unité')).toHaveValue('sac');
   await page.goto('/#/categories/depenses');
   await expect(page.getByRole('columnheader', { name: 'Montant (Ar)' })).toBeVisible();
-  await expect(page.getByRole('columnheader', { name: 'Quantité' })).toHaveCount(0);
+  await expect(page.getByRole('columnheader', { name: 'Quantité' })).toBeVisible();
+  await expect(page.getByRole('columnheader', { name: 'Unité' })).toBeVisible();
 });
 
 test('P18 Entrée passe de l’identifiant au mot de passe, puis connecte', async ({ page }) => {
@@ -393,4 +401,53 @@ test('P18 Entrée passe de l’identifiant au mot de passe, puis connecte', asyn
   await page.keyboard.type(MOT_DE_PASSE);
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
+});
+
+test('P19 l’unité et le sens se choisissent dans une liste, à la souris ou au clavier', async ({
+  page,
+}) => {
+  await ouvrirVentes(page);
+  await ajouter(page).click();
+  const ligne = nouvelle(page);
+  // Vente Tsena : toujours une entrée, rien à choisir.
+  await expect(ligne.getByText('+ Entrée')).toBeVisible();
+  await expect(ligne.getByRole('button', { name: /^Sens/ })).toHaveCount(0);
+
+  await ligne.getByLabel('Libellé').fill('Ciment');
+  await ligne.getByLabel('Unité').click();
+  await expect(page.getByRole('option')).toHaveCount(7);
+  await page.getByRole('option', { name: 'carton' }).click();
+  await expect(ligne.getByLabel('Unité')).toHaveValue('carton');
+  await expect(page.getByRole('option')).toHaveCount(0);
+
+  // Au clavier ; Échap ferme la liste sans effacer la ligne.
+  await ligne.getByLabel('Unité').fill('p');
+  await expect(page.getByRole('option')).toHaveText(['pièce', 'paquet']);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(ligne.getByLabel('Unité')).toHaveValue('paquet');
+  await ligne.getByLabel('Unité').click();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await expect(ligne.getByLabel('Libellé')).toHaveValue('Ciment');
+  // Une unité absente de la liste reste possible.
+  await ligne.getByLabel('Unité').fill('brouette');
+  await ligne.getByLabel('Montant').fill('5000');
+  await ligne.getByLabel('Montant').press('Enter');
+  await libelles(page).toEqual(['Ciment']);
+
+  // Rubrique à choix : le sens est demandé avant d'enregistrer.
+  await page.goto('/#/categories/arrivage');
+  await ajouter(page).click();
+  await ligne.getByLabel('Libellé').fill('Camion');
+  await ligne.getByLabel('Montant').fill('7000');
+  await ligne.getByLabel('Montant').press('Enter');
+  await expect(page.getByRole('alert')).toContainText('Il manque : le sens');
+  await ligne.getByRole('button', { name: /^Sens/ }).click();
+  await expect(page.getByRole('option')).toHaveText(['+ Entrée', '− Sortie', 'Neutre']);
+  await page.getByRole('option', { name: 'Neutre' }).click();
+  await ligne.getByLabel('Montant').press('Enter');
+  await libelles(page).toEqual(['Camion']);
+  await expect(page.getByText(/^Total/)).toHaveText(/Total neutre : 7.000 Ar/);
 });

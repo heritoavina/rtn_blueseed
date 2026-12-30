@@ -4,6 +4,7 @@ export type JournalStatus = 'open' | 'validated' | 'locked';
 export interface Category {
   id: string;
   name: string;
+  /** Étiquette imposée ; null : à choisir à la saisie. */
   defaultDirection: Direction | null;
 }
 

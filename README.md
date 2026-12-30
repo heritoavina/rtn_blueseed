@@ -45,7 +45,7 @@ Le sens exact de chaque rubrique et son effet sur les calculs doivent être vali
 | Montant | Oui | En Ariary (Ar) |
 | Rubrique | Oui | |
 | Date | Automatique | Celle de la journée |
-| Quantité, unité | Non | Rubriques de marchandises seulement (décision du 2026-12-30) |
+| Quantité, unité | Non | Dans toutes les rubriques (décision du 2026-12-30) |
 | Observation | Non | |
 
 Ni produits, ni prix unitaires, ni mouvements de stock.

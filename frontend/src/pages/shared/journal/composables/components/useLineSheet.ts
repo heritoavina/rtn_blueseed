@@ -44,8 +44,6 @@ export function missing(v: Draft): string[] {
   ].filter((m): m is string => !!m);
 }
 
-const NEXT: Record<Direction, Direction> = { in: 'out', out: 'neutral', neutral: 'in' };
-
 const fromServer = (o: Operation): Draft => ({
   label: o.label,
   amount: o.amount.toLocaleString('fr-FR'),
@@ -62,7 +60,8 @@ const fromServer = (o: Operation): Draft => ({
 export function useLineSheet(options: {
   sheet: () => string;
   categoryId: () => string;
-  fallback: () => Direction | null;
+  /** Étiquette imposée par la rubrique, ou null si elle se choisit. */
+  fixed: () => Direction | null;
   operations: () => Operation[];
   save: (input: OperationInput, id?: number) => Promise<boolean>;
 }) {
@@ -114,7 +113,7 @@ export function useLineSheet(options: {
         note: '',
         quantity: '',
         unit: '',
-        direction: options.fallback(),
+        direction: options.fixed(),
       },
     });
     return key;
@@ -130,9 +129,9 @@ export function useLineSheet(options: {
     if (values) values[field] = value;
   }
 
-  function cycle(line: Line) {
+  function setDirection(line: Line, value: Direction) {
     const values = draft(line);
-    if (values) values.direction = values.direction ? NEXT[values.direction] : 'in';
+    if (values) values.direction = value;
   }
 
   function discard(key: string) {
@@ -159,7 +158,8 @@ export function useLineSheet(options: {
           categoryId: options.categoryId(),
           label: sent.label.trim(),
           amount: Number(stripSpaces(sent.amount)),
-          direction: sent.direction!,
+          // Une ancienne ligne d'un autre sens est remise dans la règle quand on la modifie.
+          direction: options.fixed() ?? sent.direction!,
           note: sent.note.trim(),
           quantity: sent.quantity.trim() ? toNumber(sent.quantity) : null,
           unit: sent.unit.trim() || null,
@@ -193,5 +193,5 @@ export function useLineSheet(options: {
   /** Attend la fin des envois en cours. */
   const settle = () => Promise.allSettled([...pending]);
 
-  return { lines, unsaved, settle, add, set, cycle, discard, commit };
+  return { lines, unsaved, settle, add, set, setDirection, discard, commit };
 }

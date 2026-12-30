@@ -80,12 +80,12 @@ Tableau saisi case par case : N° (automatique), libellé, quantité et unité, 
 
 - Total d'une rubrique = entrées − sorties (décision du 2026-12-30). Une rubrique qui n'a que des lignes Neutre affiche leur somme, « Total neutre ».
 - L'observation ne se saisit plus ; celles déjà enregistrées restent en base, à l'impression et dans l'export.
-- Quantité et unité : facultatives, seulement pour Vente Tsena, Vente gros payé, Vente gros livré, Achat avy @Tsena, Non livré et Arrivage. Unités proposées, saisie libre. Le montant n'est jamais calculé.
+- Les 11 rubriques ont le même tableau. Quantité et unité sont facultatives. L'unité se choisit dans une liste ou s'écrit librement. Le montant n'est jamais calculé.
 - Une ligne s'enregistre quand on la quitte, une fois complète, ou avec ✓.
 - État visible sur la ligne : repère corail et ✓ (à enregistrer), roue (envoi), vert et coche deux secondes (enregistrée). Le bas du tableau dit combien de lignes restent, ou ce qui manque.
 - `Échap` annule la modification. Quitter la page avec une ligne non enregistrée demande confirmation.
 - `Entrée` enregistre la ligne et passe à la suivante ; les flèches haut et bas changent de ligne.
-- Un clic sur l'étiquette change le sens : Entrée, Sortie, Neutre.
+- Sens : fixe dans cinq rubriques (voir « Entrées et sorties »), sinon choisi dans une liste : Entrée, Sortie, Neutre. Les deux listes ont le même aspect (`CellPicker.vue`) : flèches et `Entrée`, `Échap` ferme.
 - La suppression d'une ligne enregistrée demande confirmation.
 - Le tableau s'affiche même avant la création de la journée ; la première ligne la crée.
 - Une journée non modifiable, ou un compte développeur, donne une lecture seule.
@@ -99,7 +99,7 @@ Tableau saisi case par case : N° (automatique), libellé, quantité et unité, 
 
 ## Entrées et sorties
 
-Chaque ligne porte une étiquette, proposée automatiquement selon la rubrique et modifiable tant que la journée est en brouillon.
+Chaque ligne porte une étiquette, imposée par la rubrique ou choisie à la saisie.
 
 | Étiquette | Couleur | Signe | Effet sur le solde |
 |---|---|---|---|
@@ -111,14 +111,15 @@ Chaque ligne porte une étiquette, proposée automatiquement selon la rubrique e
 
 Le signe accompagne toujours la couleur, pour rester lisible à l'impression et pour les daltoniens.
 
-Valeurs par défaut, **à confirmer avec l'utilisateur du cahier** :
+Règle décidée le 2026-12-30, vérifiée par le serveur (`save-operation.ts`) :
 
-| Rubrique | Par défaut |
+| Rubrique | Sens |
 |---|---|
-| Vente Tsena, Vente gros payé, Payé taloha | Entrée |
-| Dépenses, Achat avy @Tsena | Sortie |
-| Vente gros livré, Non livré, Arrivage | Neutre |
-| Mvola, Transfer, Vola autre | À choisir à la saisie |
+| Vente Tsena, Vente gros payé, Vente gros livré, Payé taloha | Toujours Entrée |
+| Dépenses | Toujours Sortie |
+| Vola autre, Mvola, Transfer, Achat avy @Tsena, Non livré, Arrivage | À choisir : Entrée, Sortie ou Neutre |
+
+Une ligne enregistrée avant cette règle garde son sens ; elle est mise en règle si on la modifie.
 
 ## Connexion, validation et backoffice
 

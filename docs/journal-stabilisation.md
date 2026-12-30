@@ -53,3 +53,4 @@ Voir `frontend/e2e/parcours.spec.ts` (P1 à P13).
 Trois passages complets : 21/21, puis 20/21 (P9), puis 20/21 (P4). P4 et P9 rejoués 5 fois chacun : 10/10. Non corrigé.
 - P9 : la redirection vers la connexion arrive avant la saisie du test.
 - P4 : la page de connexion ne s'affiche pas ; cause inconnue.
+- A3 (2026-12-30) : un échec, puis 8/8. Le second navigateur affiche « mot de passe incorrect » avec des champs vides, machine chargée ; cause inconnue, non corrigé.

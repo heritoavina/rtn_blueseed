@@ -57,6 +57,32 @@ describe('API', () => {
     });
   });
 
+  it('impose l’étiquette de cinq rubriques et laisse le choix pour les autres', async () => {
+    const { body } = await http()
+      .get('/api/categories')
+      .set('Cookie', await login('agent'))
+      .expect(200);
+    const directions = Object.fromEntries(
+      (body as { id: string; defaultDirection: string | null }[]).map((c) => [
+        c.id,
+        c.defaultDirection,
+      ]),
+    );
+    expect(directions).toEqual({
+      'vente-tsena': 'in',
+      depenses: 'out',
+      'vente-gros-paye': 'in',
+      'vola-autre': null,
+      mvola: null,
+      'vente-gros-livre': 'in',
+      transfer: null,
+      'achat-tsena': null,
+      'non-livre': null,
+      arrivage: null,
+      'paye-taloha': 'in',
+    });
+  });
+
   it('interdit la saisie au développeur et les comptes à l’agent', async () => {
     await http()
       .post('/api/journals')
@@ -101,11 +127,17 @@ describe('API', () => {
       .set('Cookie', cookie)
       .send(operation)
       .expect(201);
+    // Vente Tsena est toujours une entrée ; Mvola laisse le choix.
+    await http()
+      .post(url)
+      .set('Cookie', cookie)
+      .send({ ...operation, direction: 'out' })
+      .expect(400);
     const id = added.body.operations[0].id;
     const updated = await http()
       .put(`${url}/${id}`)
       .set('Cookie', cookie)
-      .send({ ...operation, direction: 'out' })
+      .send({ ...operation, categoryId: 'mvola', direction: 'out' })
       .expect(200);
     expect(updated.body.totals).toEqual({
       income: 0,

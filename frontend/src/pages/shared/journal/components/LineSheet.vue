@@ -21,13 +21,13 @@
     </div>
 
     <div class="scroll-x">
-      <table ref="table" class="lines" :class="{ goods }">
+      <table ref="table" class="lines">
         <thead>
           <tr>
             <th class="rank">N°</th>
             <th>Libellé</th>
-            <th v-if="goods" class="qty">Quantité</th>
-            <th v-if="goods" class="unit">Unité</th>
+            <th class="qty">Quantité</th>
+            <th class="unit">Unité</th>
             <th class="sense">Sens</th>
             <th class="num">Montant (Ar)</th>
             <th v-if="!readOnly" class="del"><span class="tw:sr-only">Actions</span></th>
@@ -46,8 +46,8 @@
             <td class="rank">{{ rank }}</td>
             <template v-if="readOnly">
               <td>{{ line.values.label }}</td>
-              <td v-if="goods" class="qty">{{ line.values.quantity }}</td>
-              <td v-if="goods">{{ line.values.unit }}</td>
+              <td class="qty">{{ line.values.quantity }}</td>
+              <td>{{ line.values.unit }}</td>
               <td class="sense">
                 <span class="tag" :class="line.values.direction">{{
                   TAGS[line.values.direction!]
@@ -67,7 +67,7 @@
                   @keydown="move($event, line.key)"
                 />
               </td>
-              <td v-if="goods">
+              <td>
                 <input
                   data-field="quantity"
                   class="num"
@@ -79,30 +79,41 @@
                   @keydown="move($event, line.key)"
                 />
               </td>
-              <td v-if="goods">
-                <input
-                  data-field="unit"
-                  aria-label="Unité"
-                  maxlength="20"
-                  list="units"
-                  :value="line.values.unit"
-                  @input="set(line, 'unit', text($event))"
-                  @keydown="move($event, line.key)"
+              <td>
+                <CellPicker
+                  free
+                  field="unit"
+                  label="Unité"
+                  title="Choix d’unité"
+                  :model-value="line.values.unit"
+                  :options="UNIT_OPTIONS"
+                  @update:model-value="(v) => set(line, 'unit', v)"
+                  @move="move($event, line.key)"
                 />
               </td>
               <td class="sense">
-                <button
-                  type="button"
+                <span
+                  v-if="defaultDirection"
                   class="tag"
-                  :class="line.values.direction ?? { missing: line.tried }"
-                  :aria-label="`Sens : ${line.values.direction ? TAGS[line.values.direction] : 'à choisir'}. Changer`"
-                  @click="cycle(line)"
+                  :class="line.values.direction"
+                  title="Toujours le même sens dans cette rubrique"
                 >
-                  <template v-if="line.values.direction">
+                  {{ SHORT[line.values.direction!] }}<em>{{ NAMES[line.values.direction!] }}</em>
+                </span>
+                <CellPicker
+                  v-else
+                  :tone="line.values.direction ?? (line.tried ? 'missing' : 'choose')"
+                  :label="`Sens : ${line.values.direction ? TAGS[line.values.direction] : 'à choisir'}. Changer`"
+                  title="Choix du sens"
+                  :model-value="line.values.direction ?? ''"
+                  :options="DIRECTION_OPTIONS"
+                  @update:model-value="(v) => setDirection(line, v as Direction)"
+                >
+                  <span v-if="line.values.direction">
                     {{ SHORT[line.values.direction] }}<em>{{ NAMES[line.values.direction] }}</em>
-                  </template>
-                  <template v-else>?<em> À choisir</em></template>
-                </button>
+                  </span>
+                  <span v-else>?<em> À choisir</em></span>
+                </CellPicker>
               </td>
               <td>
                 <input
@@ -156,9 +167,6 @@
     <p v-if="!shown.length" class="empty">
       {{ lines.length ? 'Aucun libellé ne correspond à cette recherche.' : 'Aucune ligne.' }}
     </p>
-    <datalist v-if="goods" id="units">
-      <option v-for="u in UNITS" :key="u" :value="u" />
-    </datalist>
     <div class="foot">
       <span v-if="problem" class="text-negative" role="alert">{{ problem }}</span>
       <span v-else-if="!readOnly" role="status">
@@ -205,7 +213,8 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import type { Direction, Operation, OperationInput, Totals } from '@/types/journal';
 import { categoryTotal, onlyNeutral } from '@/utils/totals';
-import { UNITS, WITH_UNITS } from '@/utils/categories';
+import { UNITS } from '@/utils/categories';
+import CellPicker from './CellPicker.vue';
 import {
   isBlank,
   type Line,
@@ -232,12 +241,17 @@ const TAGS = { in: '+ Entrée', out: '− Sortie', neutral: 'Neutre' };
 const SHORT = { in: '+', out: '−', neutral: 'N' };
 const NAMES = { in: ' Entrée', out: ' Sortie', neutral: 'eutre' };
 
-const goods = computed(() => WITH_UNITS.has(props.categoryId));
+const UNIT_OPTIONS = UNITS.map((u) => ({ value: u, label: u }));
+const DIRECTION_OPTIONS = (['in', 'out', 'neutral'] as const).map((d) => ({
+  value: d,
+  label: TAGS[d],
+  tone: d,
+}));
 
-const { lines, unsaved, settle, add, set, cycle, discard, commit } = useLineSheet({
+const { lines, unsaved, settle, add, set, setDirection, discard, commit } = useLineSheet({
   sheet: () => props.sheet,
   categoryId: () => props.categoryId,
-  fallback: () => props.defaultDirection,
+  fixed: () => props.defaultDirection,
   operations: () => props.operations,
   save: (input, id) => props.save(input, id),
 });
@@ -355,7 +369,7 @@ td {
   border: 1px solid var(--rule);
 }
 th,
-td:not(:has(input, button)) {
+td:not(:has(input, button, .tag)) {
   padding: 0 12px;
 }
 th {
@@ -375,7 +389,7 @@ tr > :last-child {
   color: var(--stone);
 }
 .sense {
-  width: 122px;
+  width: 140px;
 }
 th.qty,
 td.qty {
@@ -418,7 +432,7 @@ td.num {
   margin-left: 6px;
   vertical-align: middle;
 }
-td input {
+td :deep(input) {
   display: block;
   width: 100%;
   height: 44px;
@@ -431,7 +445,7 @@ td input {
 td input.num {
   text-align: right;
 }
-td input:focus {
+td :deep(input:focus) {
   background: var(--veil);
   box-shadow: inset 0 -2px 0 var(--ink);
 }
@@ -439,7 +453,7 @@ td input[aria-invalid='true'] {
   color: #b3261e;
   box-shadow: inset 0 0 0 2px #b3261e;
 }
-.tag {
+.lines :deep(.tag) {
   display: block;
   width: calc(100% - 16px);
   min-height: 32px;
@@ -455,18 +469,22 @@ td input[aria-invalid='true'] {
   text-align: center;
   white-space: nowrap;
 }
-button.tag {
+/* Le bouton et la case d'unité sont dans CellPicker, avec le même habillage. */
+.lines :deep(button.tag) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
   cursor: pointer;
 }
-button.tag:hover {
+.lines :deep(button.tag:hover) {
   box-shadow: inset 0 0 0 1px currentColor;
 }
-.tag.in {
+.lines :deep(.tag.in) {
   background: #e3f3e9;
   color: #17683f;
 }
-.tag.out,
-.tag.missing {
+.lines :deep(:is(.tag.out, .tag.missing)) {
   background: #fbe7e5;
   color: #b3261e;
 }
@@ -489,7 +507,7 @@ button.tag:hover {
   font-size: 17px;
   color: var(--text);
 }
-.tag em {
+.lines :deep(.tag em) {
   font-style: normal;
 }
 @media (max-width: 600px) {
@@ -498,8 +516,8 @@ button.tag:hover {
     flex: 1 1 100%;
   }
   th,
-  td:not(:has(input, button)),
-  td input {
+  td:not(:has(input, button, .tag)),
+  td :deep(input) {
     padding: 0 8px;
   }
   .rank {
@@ -512,13 +530,13 @@ button.tag:hover {
   td.num {
     width: 110px;
   }
-  .lines.goods {
+  .lines {
     min-width: 560px;
   }
-  .lines.goods th.qty {
+  th.qty {
     width: 84px;
   }
-  .lines.goods th.unit {
+  th.unit {
     width: 84px;
   }
   .del {
@@ -529,16 +547,19 @@ button.tag:hover {
     right: 0;
     background: #fff;
   }
+  th.del {
+    background: var(--paper);
+  }
   /* Une seule action à la fois : enregistrer d'abord, supprimer ensuite. */
   tr.dirty .trash,
   tr.saved .trash {
     display: none;
   }
-  .tag {
+  .lines :deep(.tag) {
     width: 36px;
     margin: 0 6px;
   }
-  .tag em {
+  .lines :deep(.tag :is(em, .q-icon)) {
     display: none;
   }
 }
