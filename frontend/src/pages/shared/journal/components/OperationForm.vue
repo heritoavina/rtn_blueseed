@@ -96,5 +96,5 @@ async function submit() {
   labelField.value?.focus();
 }
 
-defineExpose({ edit: (o: Operation) => edit(o) });
+defineExpose({ edit: (o: Operation) => edit(o), focus: () => labelField.value?.focus() });
 </script>

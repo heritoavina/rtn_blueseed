@@ -8,7 +8,7 @@ reviewed: 2026-12-30
 
 # Design
 
-État : menu, rubriques, étiquettes et validation en place. Tableau de bord, calendrier, historique, assistant et boutons ronds mobiles seulement prévus. « Brouillon » désigne une journée ouverte.
+État : tout est en place sauf l'assistant. « Brouillon » désigne une journée ouverte.
 
 Référence : la vue « Dashboards » d'Odoo (menu à gauche, filtre en haut, cartes de chiffres, courbe, tableaux).
 

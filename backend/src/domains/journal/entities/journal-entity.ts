@@ -1,5 +1,8 @@
 import { BusinessError } from '../../../common/errors/business-error.js';
-import { sumTotals } from '../../report/entities/report-entity.js';
+import {
+  categoryTotals,
+  sumTotals,
+} from '../../report/entities/report-entity.js';
 
 export const DIRECTIONS = ['in', 'out', 'neutral'] as const;
 
@@ -43,6 +46,7 @@ export function buildJournal(record: JournalRecord, today: string) {
     status: journalStatus(record, today),
     operations: record.operations,
     totals: computeTotals(record.operations),
+    categoryTotals: categoryTotals(record.operations),
   };
 }
 

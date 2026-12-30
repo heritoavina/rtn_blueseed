@@ -17,7 +17,7 @@ function fichiers(dossier) {
   });
 }
 
-const segments = (chemin) => chemin.split('/').filter(Boolean);
+const segments = (chemin) => chemin.split('?')[0].split('/').filter(Boolean);
 
 // Routes du backend : @Controller('x') puis @Get('y'), @Post(), @Sse()…
 const routes = fichiers('backend/src')

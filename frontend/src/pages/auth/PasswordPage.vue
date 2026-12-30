@@ -1,7 +1,7 @@
 <template>
   <q-page class="flex flex-center q-pa-md">
-    <q-form class="q-gutter-md tw:w-full tw:max-w-xs" @submit="change">
-      <h1 class="text-h5">Changer le mot de passe</h1>
+    <q-form class="sheet q-gutter-y-md" @submit="change">
+      <h1 class="page-title">Changer le mot de passe</h1>
       <q-input
         v-model="oldPassword"
         label="Ancien mot de passe"

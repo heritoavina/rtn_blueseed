@@ -8,7 +8,7 @@ reviewed: 2026-12-30
 
 # Backend
 
-État : connexion, comptes (API), rubriques et journée en place. Calculs de rapport prêts (`domains/report`, sans route) ; écrans d'historique, tableau de bord et exports non construits ; `domains/assistant` vide.
+État : connexion, comptes (API), rubriques et journée en place. Rapports en lecture seule sous `/api/reports` (tableau de bord, journées, comparaison, récapitulation, opérations) ; `domains/assistant` vide.
 
 ## Journée
 - États : `open`, `validated` (bouton), `locked` (le lendemain sans validation).

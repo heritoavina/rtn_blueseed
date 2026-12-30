@@ -8,7 +8,7 @@ reviewed: 2026-12-30
 
 # Identité de marque
 
-État : identité « Le tampon » choisie ; rien n’est encore appliqué à l’application.
+État : identité « Le tampon » choisie ; appliquée à l’application, sauf les icônes d’onglet.
 
 ## Journal des décisions
 | Statut | Décision |

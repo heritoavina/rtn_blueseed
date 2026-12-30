@@ -102,3 +102,43 @@ const plain = (text: string) =>
 export function matchesText(text: string, query: string) {
   return plain(text).includes(plain(query));
 }
+
+export function categoryTotals(
+  operations: Pick<Operation, 'categoryId' | 'amount' | 'direction'>[],
+): Record<string, Totals> {
+  return Object.fromEntries(
+    [...groupBy(operations, (o) => o.categoryId)].map(([id, rows]) => [
+      id,
+      sumTotals(rows),
+    ]),
+  );
+}
+
+/** La période de même longueur qui précède immédiatement. */
+export function previousPeriod({ from, to }: Period): Period {
+  const day = 86_400_000;
+  const length = Date.parse(to) - Date.parse(from) + day;
+  const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
+  return {
+    from: iso(Date.parse(from) - length),
+    to: iso(Date.parse(from) - day),
+  };
+}
+
+export function checkCompareDates(raw: unknown): string[] {
+  const dates = (typeof raw === 'string' ? raw : '')
+    .split(',')
+    .filter(Boolean)
+    .map(checkDate);
+  if (
+    dates.length < 2 ||
+    dates.length > 5 ||
+    new Set(dates).size < dates.length
+  ) {
+    throw new BusinessError(
+      'invalid',
+      'Choisissez de 2 à 5 journées différentes.',
+    );
+  }
+  return dates;
+}

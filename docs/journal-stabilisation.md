@@ -47,3 +47,8 @@ Voir `frontend/e2e/parcours.spec.ts` (P1 à P13).
 ## Voir aussi
 - [Commandes](commandes.md)
 - [Questions](questions.md)
+
+## Parcours instables (plan A, 2026-12-30)
+Trois passages complets : 21/21, puis 20/21 (P9), puis 20/21 (P4). P4 et P9 rejoués 5 fois chacun : 10/10. Non corrigé.
+- P9 : la redirection vers la connexion arrive avant la saisie du test.
+- P4 : la page de connexion ne s'affiche pas ; cause inconnue.

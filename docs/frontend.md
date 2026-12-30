@@ -8,7 +8,7 @@ reviewed: 2026-12-30
 
 # Frontend
 
-État : connexion, mot de passe, journée et rubriques en place. Tableau de bord, calendrier, historique et utilisateurs sont des pages vides.
+État : tous les écrans hors assistant sont en place, avec l'identité « Le tampon » (`css/app.scss`, polices dans `assets/fonts`).
 
 ## Règles
 - Page, puis composable de page, puis service (ou store). Une page ne fait qu'assembler.
@@ -19,6 +19,7 @@ reviewed: 2026-12-30
 - Tailwind avec le préfixe `tw:`.
 
 ## Temps réel
+Tableau de bord, calendrier, historique et récapitulation passent par `composables/useLive.ts`.
 Un événement peut être manqué : `watchJournals` (`services/journal.ts`) recharge à chaque ouverture du flux et le rouvre après une réponse d'erreur.
 
 ## Voir aussi

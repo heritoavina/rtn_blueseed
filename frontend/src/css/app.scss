@@ -1,1 +1,141 @@
-// app global css
+// Identité « Le tampon » : polices locales, aucun appel extérieur.
+@each $family, $file, $weight in ('Barlow Condensed', 'barlow-condensed', 600),
+  ('Barlow Condensed', 'barlow-condensed', 800), ('IBM Plex Sans', 'ibm-plex-sans', 400),
+  ('IBM Plex Sans', 'ibm-plex-sans', 600), ('IBM Plex Sans', 'ibm-plex-sans', 700)
+{
+  @font-face {
+    font-family: $family;
+    font-weight: $weight;
+    font-display: swap;
+    src: url('../assets/fonts/#{$file}-latin-#{$weight}-normal.woff2') format('woff2');
+  }
+}
+
+:root {
+  --ink: #1e3a8a;
+  --night: #132457;
+  --straw: #e8b84b;
+  --ochre: #a16207;
+  --veil: #e8eefb;
+  --paper: #f6f8fb;
+  --rule: #c9d6ee;
+  --stone: #5b6579;
+  --text: #111827;
+  --title: 'Barlow Condensed', 'IBM Plex Sans', sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2 {
+  font-family: var(--title);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0;
+  margin: 0;
+}
+h1.page-title {
+  font-size: 34px;
+}
+h2.section-title {
+  font-size: 24px;
+  color: var(--ink);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid var(--text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--ochre);
+  outline-offset: 2px;
+}
+
+// En-tête d'une page : titre, puis actions à côté (comme Odoo).
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+// Cartes de chiffres accolées.
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2px;
+  margin: 0 0 24px;
+  background: var(--rule);
+  border: 2px solid var(--rule);
+
+  > div {
+    background: #fff;
+    padding: 14px 16px;
+  }
+  dt {
+    color: var(--stone);
+  }
+  dd {
+    margin: 0;
+    font: 800 clamp(30px, 3.2vw, 40px) / 1.15 var(--title);
+  }
+}
+
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+
+  th,
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+  }
+  th {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  tbody tr:nth-child(odd) {
+    background: var(--paper);
+  }
+  .num {
+    text-align: right;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  // Double trait du cahier sous les totaux.
+  tfoot td {
+    font-weight: 700;
+    border-bottom: 5px double var(--text);
+  }
+}
+.scroll-x {
+  overflow-x: auto;
+}
+
+.print-only {
+  display: none;
+}
+@media print {
+  .no-print,
+  .q-header,
+  .q-drawer-container,
+  .q-page-sticky,
+  .q-btn {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  .q-page-container {
+    padding: 0 !important;
+  }
+  body {
+    background: #fff;
+  }
+}

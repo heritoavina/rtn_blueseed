@@ -3,7 +3,31 @@
     <q-spinner v-if="categoriesLoading" size="2em" />
     <p v-else-if="!category">Rubrique inconnue.</p>
     <template v-else>
-      <h1 class="text-h5">{{ category.name }}</h1>
+      <div class="page-head">
+        <h1 class="page-title">{{ category.name }}</h1>
+        <q-btn
+          v-if="journal && !readOnly"
+          color="primary"
+          label="Nouveau"
+          icon="add"
+          no-caps
+          class="gt-xs"
+          @click="form?.focus()"
+        />
+        <StatusStamp v-if="journal" :status="journal.status" />
+        <q-space />
+        <q-input
+          :model-value="date"
+          type="date"
+          label="Date"
+          stack-label
+          dense
+          outlined
+          :max="today"
+          class="no-print"
+          @update:model-value="chooseDate"
+        />
+      </div>
       <p v-if="date">Journée du {{ shownDate }}</p>
       <p v-if="error" class="text-negative" role="alert">{{ error }}</p>
 
@@ -14,14 +38,16 @@
       </div>
 
       <template v-else>
-        <q-list bordered separator>
+        <q-list bordered separator class="bg-white">
           <q-item v-for="o in operations" :key="o.id">
             <q-item-section>
               <q-item-label>{{ o.label }}</q-item-label>
               <q-item-label v-if="o.note" caption>{{ o.note }}</q-item-label>
             </q-item-section>
             <q-item-section side>
-              {{ SIGNS[o.direction] }}{{ o.amount.toLocaleString('fr-FR') }} Ar
+              <span class="amount" :class="COLORS[o.direction]">
+                {{ SIGNS[o.direction] }}{{ formatAr(o.amount) }}
+              </span>
             </q-item-section>
             <q-item-section v-if="!readOnly" side class="tw:flex-row">
               <q-btn
@@ -46,7 +72,7 @@
             <q-item-section>Aucune ligne.</q-item-section>
           </q-item>
         </q-list>
-        <p class="text-h6 text-right">Total : {{ total.toLocaleString('fr-FR') }} Ar</p>
+        <p class="total">Total : {{ formatAr(total) }}</p>
 
         <OperationForm
           v-if="!readOnly"
@@ -57,6 +83,16 @@
           :ids="operations.map((o) => o.id)"
           :save="save"
         />
+
+        <q-page-sticky v-if="!readOnly" position="bottom-left" :offset="[18, 18]" class="lt-sm">
+          <q-btn
+            fab
+            color="primary"
+            icon="add"
+            aria-label="Nouvelle ligne"
+            @click="form?.focus()"
+          />
+        </q-page-sticky>
 
         <q-dialog :model-value="!!toDelete" @update:model-value="toDelete = null">
           <q-card>
@@ -80,13 +116,17 @@
 
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue';
+import { useRouter } from 'vue-router';
+import StatusStamp from '@/components/StatusStamp.vue';
+import { formatAr, SIGNS } from '@/utils/format';
 import type { Operation } from '@/types/journal';
 import OperationForm from './components/OperationForm.vue';
 import { useCategoryPage } from './composables/pages/useCategoryPage';
 
-const SIGNS = { in: '+ ', out: '− ', neutral: '' };
+const COLORS = { in: 'text-positive', out: 'text-negative', neutral: 'text-grey-8' };
 
 const {
+  today,
   date,
   shownDate,
   journal,
@@ -104,4 +144,22 @@ const {
 } = useCategoryPage();
 const form = useTemplateRef('form');
 const toDelete = ref<Operation | null>(null);
+const router = useRouter();
+function chooseDate(value: unknown) {
+  const chosen = typeof value === 'string' && value !== today.value ? value : '';
+  void router.replace({ query: chosen ? { date: chosen } : {} });
+}
 </script>
+
+<style scoped>
+.amount {
+  font-weight: 700;
+}
+.total {
+  margin-top: 8px;
+  padding-bottom: 4px;
+  text-align: right;
+  font: 800 26px var(--title);
+  border-bottom: 5px double var(--text);
+}
+</style>

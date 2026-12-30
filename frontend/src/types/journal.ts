@@ -24,4 +24,13 @@ export interface Journal {
   status: JournalStatus;
   operations: Operation[];
   totals: { income: number; expense: number; balance: number };
+  categoryTotals: Record<string, Totals>;
+}
+
+export interface Totals {
+  income: number;
+  expense: number;
+  neutral: number;
+  balance: number;
+  count: number;
 }

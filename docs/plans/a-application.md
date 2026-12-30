@@ -12,7 +12,8 @@ reviewed: 2026-12-30
 
 **But :** toutes les fonctionnalités du [README](../../README.md) et du [design](../DESIGN.md) hors assistant, avec l'identité « Le tampon ».
 **Dépend de :** [plan 0](0-socle-commun.md). Modèle visuel : [maquette](../mockup/index.html), [identité](../brand.md).
-**Déjà fait :** connexion, comptes (API), journée, rubriques, saisie, validation, verrouillage, temps réel.
+**Déjà fait :** connexion, comptes, journée, rubriques, saisie, validation, verrouillage, temps réel.
+**État :** A1 à A7 et A11 construites, non commitées ; A8 à A10 attendent un accord.
 
 Chaque tâche : test qui échoue, code, tests verts, `carte:check`, carte et doc à jour, commit (avec accord).
 

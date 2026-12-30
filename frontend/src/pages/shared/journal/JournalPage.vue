@@ -1,7 +1,7 @@
 <template>
   <q-page padding>
-    <div class="row items-center q-gutter-sm q-mb-md">
-      <h1 class="text-h5 q-my-none">Journée du {{ shownDate }}</h1>
+    <div class="page-head no-print">
+      <h1 class="page-title">Journée du {{ shownDate }}</h1>
       <q-btn v-if="canCreate" color="primary" label="Nouvelle journée" no-caps @click="create" />
       <q-btn
         v-if="journal && !readOnly"
@@ -10,12 +10,9 @@
         no-caps
         @click="confirmation = true"
       />
-      <q-badge v-if="journal?.status === 'validated'" color="positive" label="Validée" />
-      <q-badge
-        v-if="journal?.status === 'locked'"
-        color="grey-8"
-        label="Verrouillée, non validée"
-      />
+      <StatusStamp v-if="journal" :status="journal.status" />
+      <q-space />
+      <ExportActions v-if="journal" :journal="journal" :categories="categoryStore.categories" />
     </div>
 
     <p v-if="error" class="text-negative" role="alert">{{ error }}</p>
@@ -23,8 +20,9 @@
     <p v-else-if="!journal && !error">Aucune journée à cette date.</p>
 
     <template v-else-if="journal">
-      <JournalTotals :totals="journal.totals" />
-      <q-list bordered separator>
+      <JournalTotals class="no-print" :totals="journal.totals" />
+      <DayBook :journal="journal" :categories="categoryStore.categories" />
+      <q-list bordered separator class="bg-white no-print">
         <q-item
           v-for="c in categoryStore.categories"
           :key="c.id"
@@ -32,6 +30,9 @@
         >
           <q-item-section>{{ c.name }}</q-item-section>
           <q-item-section side>{{ lineCounts[c.id] ?? 0 }} ligne(s)</q-item-section>
+          <q-item-section side class="tw:min-w-32">
+            {{ categoryAmount(journal.categoryTotals[c.id]) }}
+          </q-item-section>
         </q-item>
       </q-list>
 
@@ -63,6 +64,11 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import StatusStamp from '@/components/StatusStamp.vue';
+import type { Totals } from '@/types/journal';
+import { formatAr } from '@/utils/format';
+import DayBook from './components/DayBook.vue';
+import ExportActions from './components/ExportActions.vue';
 import JournalTotals from './components/JournalTotals.vue';
 import { useJournalPage } from './composables/pages/useJournalPage';
 
@@ -81,6 +87,7 @@ const {
   validate,
 } = useJournalPage();
 const confirmation = ref(false);
+const categoryAmount = (t?: Totals) => formatAr(t ? t.income + t.expense + t.neutral : 0);
 // On ne valide jamais une autre journée que celle annoncée dans la fenêtre.
 watch(date, () => (confirmation.value = false));
 </script>

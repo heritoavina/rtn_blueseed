@@ -17,9 +17,9 @@ reviewed: 2026-12-30
 ```mermaid
 graph LR
   auth["✅ Connexion<br/>/login"] --> journal["🟡 Journal<br/>/journal, /categories/:category"]
-  auth --> comptes["🟡 Comptes<br/>API seule"]
-  journal --> historique["⬜ Historique<br/>/calendar, /history"]
-  journal --> tableau["⬜ Tableau de bord<br/>/"]
+  auth --> comptes["✅ Comptes<br/>/admin/users"]
+  journal --> historique["✅ Historique<br/>/calendar, /history"]
+  journal --> tableau["✅ Tableau de bord<br/>/"]
   journal --> assistant["⬜ Assistant IA"]
 ```
 
@@ -46,7 +46,7 @@ graph LR
   saisir --> valider["✅ Valider, irréversible"]
   valider --> lecture["✅ Lecture seule"]
   creer --> verrou["✅ Verrouillage à minuit (Madagascar)"]
-  saisir --> export["⬜ PDF, Excel, impression"]
+  saisir --> export["✅ CSV, impression, PDF du navigateur"]
 ```
 
 - `frontend/src/pages/shared/journal/JournalPage.vue`
@@ -58,17 +58,30 @@ graph LR
 
 ```mermaid
 graph LR
-  api["✅ Lister, créer, désactiver (API)"] --> ecran["⬜ Écran Utilisateurs"]
+  api["✅ Lister, créer, désactiver"] --> ecran["✅ Écran Utilisateurs"]
   amorce["✅ Premier compte développeur (script)"] --> api
 ```
 
-- `frontend/src/pages/admin/user/UsersPage.vue` (vide)
+- `frontend/src/pages/admin/user/UsersPage.vue`
 - `backend/src/domains/user/user-controller.ts`, `backend/src/scripts/create-developer.ts`
 
-## Pages pas encore construites
+## Tableau de bord, historique et rapports
+
+```mermaid
+graph LR
+  tableau["✅ Tableau de bord temps réel"] --> saisie["✅ Nouvelle opération"]
+  calendrier["✅ Calendrier"] --> historique["✅ Historique, comparaison 2 à 5"]
+  historique --> recap["✅ Récapitulation par rubrique ou mois"]
+  recap --> export["✅ CSV, impression, PDF du navigateur"]
+```
+
 - `frontend/src/pages/shared/dashboard/DashboardPage.vue`
 - `frontend/src/pages/shared/history/CalendarPage.vue`
 - `frontend/src/pages/shared/history/HistoryPage.vue`
+- `frontend/src/pages/shared/history/RecapPage.vue`
+- `backend/src/domains/report/report-controller.ts`
+
+## Autres pages
 - `frontend/src/pages/ErrorNotFound.vue` (adresse inconnue)
 
 ## Notions et source de vérité
@@ -78,18 +91,15 @@ graph LR
 | État d'une journée | serveur (`backend/src/domains/journal/entities/journal-entity.ts`) | le front ne fait que masquer les boutons |
 | Date du jour | horloge du serveur | |
 | Totaux de la journée | serveur | |
-| Total d'une rubrique, nombre de lignes | **front** | écart : devrait venir du serveur |
+| Total d'une rubrique | serveur (`categoryTotals`) | le nombre de lignes est compté par le front |
 | Rubriques | table `Category`, remplie par `backend/prisma/seed.ts` | lue par le front via `backend/src/domains/category/category-controller.ts` |
 | Droits | serveur | |
 
 ## Règles de cohérence
 - Aucun échec muet : ✅ messages à l'écran.
 - Rien n'est supprimé sans confirmation : ✅.
-- Le serveur fait foi : ✅, sauf le total par rubrique, calculé par le front.
+- Le serveur fait foi : ✅.
 - Aucun prix dans l'application.
-
-## Avertissements de `carte:check` justifiés
-Les trois routes `/users` ne sont pas utilisées : l'écran Utilisateurs n'est pas construit.
 
 ## Bugs connus
 | Id | Gravité | Description |
