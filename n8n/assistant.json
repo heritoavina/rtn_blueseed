@@ -83,7 +83,7 @@
         "model": {
           "__rl": true,
           "mode": "id",
-          "value": "nom-du-modele"
+          "value": "deepseek-v4.1-flash"
         },
         "responsesApiEnabled": false,
         "options": {}
@@ -468,7 +468,7 @@
         ]
       ]
     },
-    "Claude": {
+    "Autre IA": {
       "ai_languageModel": [
         [
           {

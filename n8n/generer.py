@@ -53,7 +53,7 @@ nodes = [
          {'model': {'__rl': True, 'mode': 'id', 'value': 'claude-sonnet-5-6'}, 'options': {}},
          **cred('anthropicApi', 'rtnClaude', 'rtn : clé Claude')),
     node('Autre IA', '@n8n/n8n-nodes-langchain.lmChatOpenAi', 1.3, [200, 460],
-         {'model': {'__rl': True, 'mode': 'id', 'value': 'nom-du-modele'}, 'responsesApiEnabled': False, 'options': {}},
+         {'model': {'__rl': True, 'mode': 'id', 'value': 'deepseek-v4.1-flash'}, 'responsesApiEnabled': False, 'options': {}},
          **cred('openAiApi', 'rtnAutreIa', 'rtn : autre IA (compatible OpenAI)')),
     node('Réponse', 'n8n-nodes-base.respondToWebhook', 1.1, [700, 0], {
         'respondWith': 'json',
@@ -84,7 +84,8 @@ link = lambda target, kind: [[{'node': target, 'type': kind, 'index': 0}]]
 connections = {
     'Question': {'main': link('Assistant', 'main')},
     'Assistant': {'main': link('Réponse', 'main')},
-    'Claude': {'ai_languageModel': link('Assistant', 'ai_languageModel')},
+    # Modèle branché : « Autre IA » (démo, OpenCode Go par le relais). Pour Claude, relier « Claude » à la place.
+    'Autre IA': {'ai_languageModel': link('Assistant', 'ai_languageModel')},
     **{name: {'ai_tool': link('Assistant', 'ai_tool')} for name, _, _ in TOOLS},
 }
 workflow = {'id': 'rtnAssistant0001', 'name': 'rtn : assistant du cahier', 'active': False, 'nodes': nodes, 'connections': connections,

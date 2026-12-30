@@ -27,6 +27,11 @@ reviewed: 2026-12-30
 - Import : `n8n import:workflow`, puis `n8n publish:workflow --id=rtnAssistant0001` et redémarrage de n8n. Un nouvel import écrase les réglages faits à l'écran.
 - Trois identifiants dans n8n : « secret du serveur » (déjà rempli), « clé Claude » et « autre IA (compatible OpenAI) » à remplir.
 
+## Relais OpenCode Go (démo locale seulement)
+- Service `relais-ia` (`docker/relais-ia/nginx.conf`) : ajoute l'en-tête `x-opencode-session` exigé par OpenCode Go. Non publié sur la machine.
+- Adresse à mettre dans n8n : `http://relais-ia:4000/openai/v1`, modèle `deepseek-v4.1-flash`, clé OpenCode Go.
+- Limites : OpenCode Go est prévu pour des agents de programmation ([page](https://opencode.ai/docs/console/go/)), pas pour cet usage : le compte peut être limité. Ne pas utiliser avec de vraies données ni en production.
+
 ## Voir aussi
 - [Commandes](commandes.md)
 - [Backend](backend.md)
