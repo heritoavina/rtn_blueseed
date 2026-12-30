@@ -14,6 +14,7 @@ Pour chaque demande, sans qu'on te le rappelle :
 - mets la carte à jour dans le même commit ;
 - demande avant de supprimer ou fusionner une fonctionnalité, ou de modifier les données ou le schéma ;
 - avant toute écriture, vérifie que la base et les services sont ceux de test ;
+- avant de modifier le scénario n8n, récupère la version en place dans n8n et pars d’elle, sans l’écraser ([infra](docs/infra.md#scénario-n8n)) ;
 - aucun push, merge, reset --hard ni réécriture d'historique sans ma demande ;
 - après 3 essais ratés sur un bug, arrête et explique ce que tu as appris ;
 - n'affaiblis et ne supprime aucun test pour le faire passer ; seul un bug consigné et non corrigé peut être marqué « échec attendu » ;

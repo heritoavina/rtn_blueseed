@@ -262,3 +262,42 @@ test('P13 une réponse en retard n’efface pas une saisie récente', async ({ p
   await expect(lignes(page)).toHaveCount(3);
   await autre.context().close();
 });
+
+test('P14 ouvrir l’assistant, demander, réduire, rouvrir', async ({ page }) => {
+  await connecter(page, 'agent');
+  await page.getByLabel('Ouvrir l’assistant').click();
+  await page.getByLabel('Votre question').fill('<b>Bonjour</b>');
+  await page.getByLabel('Votre question').press('Enter');
+  const fenetre = page.getByRole('dialog', { name: 'Assistant' });
+  await expect(fenetre).toContainText('Réponse simulée');
+  await expect(fenetre).toContainText('<b>Bonjour</b>');
+  await page.getByLabel('Réduire l’assistant').click();
+  await page.getByRole('link', { name: 'Calendrier' }).click();
+  await page.getByLabel('Ouvrir l’assistant').click();
+  await expect(fenetre).toContainText('Réponse simulée');
+  await page.setViewportSize({ width: 375, height: 700 });
+  expect((await fenetre.boundingBox())!.width).toBe(375);
+});
+
+test('P15 la réponse est mise en forme et la fenêtre s’agrandit à droite', async ({ page }) => {
+  const answer =
+    'Solde : **489 800 Ar**\n\n| Libellé | Montant |\n|---|---|\n| Vente | 207 300 |\n\n![x](http://e.test/a.png) <img src=x> [lien](http://e.test)';
+  await page.route('**/api/assistant/**', (route) =>
+    route.fulfill({ json: { answer, sources: [] } }),
+  );
+  await connecter(page, 'agent');
+  await page.getByLabel('Ouvrir l’assistant').click();
+  await page.getByLabel('Votre question').fill('Bilan');
+  await page.getByLabel('Votre question').press('Enter');
+  const fenetre = page.getByRole('dialog', { name: 'Assistant' });
+  await expect(fenetre.locator('strong')).toHaveText('489 800 Ar');
+  await expect(fenetre.getByRole('cell', { name: '207 300' })).toBeVisible();
+  await expect(fenetre.locator('img, a')).toHaveCount(0);
+  await page.getByLabel('Agrandir l’assistant').click();
+  const ecran = page.viewportSize()!;
+  const boite = (await fenetre.boundingBox())!;
+  expect([boite.y, boite.height, boite.x + boite.width]).toEqual([0, ecran.height, ecran.width]);
+  expect(boite.width).toBeGreaterThan(500);
+  await page.getByLabel('Rétrécir l’assistant').click();
+  expect((await fenetre.boundingBox())!.width).toBe(360);
+});

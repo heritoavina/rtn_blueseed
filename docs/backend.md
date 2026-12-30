@@ -8,7 +8,7 @@ reviewed: 2026-12-30
 
 # Backend
 
-État : connexion, comptes (API), rubriques et journée en place. Calculs de rapport prêts (`domains/report`, sans route) ; écrans d'historique, tableau de bord et exports non construits ; `domains/assistant` vide.
+État : connexion, comptes (API), rubriques et journée en place. Calculs de rapport prêts (`domains/report`, sans route) ; écrans d'historique, tableau de bord et exports non construits ; `domains/assistant` expose les outils de lecture et le point de discussion ; n8n est branché dans le compose ([infra](infra.md)).
 
 ## Journée
 - États : `open`, `validated` (bouton), `locked` (le lendemain sans validation).
@@ -19,9 +19,16 @@ reviewed: 2026-12-30
 ## Rapports
 - `domains/report` : totaux (`sumTotals`, seule règle : le neutre ne compte pas dans le solde), regroupements, périodes de 400 jours au plus, lecture des opérations et des journées. Sert au plan A et au plan B.
 
+## Outils de l'assistant
+- `GET /api/assistant/tools/forecast?date=` : entrées et dépenses médianes, plus basses et plus hautes des 8 derniers mêmes jours (400 jours en arrière, ni la journée en cours ni les journées vides).
+- `GET /api/assistant/tools/*` : lecture seule, pour n8n. Pas de session : jeton `Bearer` de 5 minutes lié à un utilisateur actif (`tool-token-store.ts`, en mémoire).
+- `@Public()` n'y va jamais sans `ToolTokenGuard`. Aucune route d'écriture dans ce contrôleur.
+- Documents de l'entreprise : `backend/assistant-docs/*.md`.
+- `POST /api/assistant/chat` (session) : 20 questions par minute, 60 s d'attente. Sans `ASSISTANT_WEBHOOK_URL`, réponse simulée. Avec : appel de n8n avec l'en-tête `X-Rtn-Secret` (`ASSISTANT_WEBHOOK_SECRET`), jeton d'outil à part du message.
+
 ## Droits et connexion
 - Rôles `developer`, `admin`, `agent` : droits du tableau du [README](../README.md), vérifiés ici. Le masquage côté front ne protège rien.
-- Toutes les routes exigent une session (garde globale dans `AuthModule`), sauf décorateur `@Public()`.
+- Toutes les routes exigent une session (garde globale dans `AuthModule`), sauf décorateur `@Public()` (connexion ; outils de l'assistant, gardés par leur jeton).
 - Jeton opaque en cookie `HttpOnly`, seule son empreinte est en base. Cookie `Secure` sauf `COOKIE_SECURE=false`.
 - Session 12 h ; blocage 15 min après 5 échecs ; mot de passe de 8 caractères au moins (durées à confirmer, voir [questions](questions.md)).
 

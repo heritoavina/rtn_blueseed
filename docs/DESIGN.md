@@ -66,6 +66,8 @@ Un bouton rond flottant, visible sur toutes les pages, ouvre une petite fenêtre
 - Fenêtre d'environ 360 × 500 px : historique, champ de saisie, bouton Envoyer.
 - Boutons Réduire et Fermer ; la conversation est conservée quand on réduit.
 - Sur mobile, la fenêtre s'ouvre en plein écran.
+- Sur grand écran, un bouton l'agrandit en volet à droite, sur toute la hauteur (640 px au plus) ; le même bouton la rétrécit.
+- Les réponses sont mises en forme (gras, listes, tableaux). Les liens et les images n'y sont jamais actifs.
 
 ## Tableau de bord
 

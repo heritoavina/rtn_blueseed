@@ -72,6 +72,14 @@ export class ReportRepositoryPrisma {
     });
   }
 
+  /** Première journée du cahier, ou null s'il est vide. */
+  async firstDate() {
+    const first = await db.orm.public.Journal.orderBy((j) =>
+      j.date.asc(),
+    ).first();
+    return first?.date ?? null;
+  }
+
   private async usernames() {
     const users = await db.orm.public.User.where((u) => u.id.gt(0)).all();
     return new Map(users.map((u) => [u.id, u.username]));

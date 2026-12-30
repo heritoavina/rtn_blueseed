@@ -44,6 +44,16 @@ describe('API', () => {
     await http().get('/api/journals/today').expect(401);
   });
 
+  it('répond à la question d’un utilisateur connecté seulement', async () => {
+    await http().post('/api/assistant/chat').send({ message: 'a' }).expect(401);
+    const { body } = await http()
+      .post('/api/assistant/chat')
+      .set('Cookie', await login('dev'))
+      .send({ message: 'Bonjour' })
+      .expect(200);
+    expect(body.answer).toContain('simulée');
+  });
+
   it('donne les rubriques préconfigurées dans l’ordre du menu', async () => {
     const { body } = await http()
       .get('/api/categories')

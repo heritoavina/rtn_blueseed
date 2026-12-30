@@ -15,6 +15,8 @@ const STATUS: Record<BusinessErrorCode, number> = {
   forbidden: 403,
   'not-found': 404,
   conflict: 409,
+  'too-many': 429,
+  unavailable: 503,
 };
 
 @Catch(BusinessError)
