@@ -120,3 +120,14 @@ test('A11 récapitulation d’une période et export', async ({ page }) => {
   const texte = await readFile(await (await attente).path(), 'utf8');
   expect(texte.split('\r\n').length).toBeGreaterThan(20);
 });
+
+test('A12 l’œil montre puis masque le mot de passe', async ({ page }) => {
+  await page.goto('/#/login');
+  const champ = page.getByLabel('Mot de passe');
+  await champ.fill('secret');
+  await expect(champ).toHaveAttribute('type', 'password');
+  await page.getByRole('button', { name: 'Afficher la saisie' }).click();
+  await expect(champ).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: 'Masquer la saisie' }).click();
+  await expect(champ).toHaveAttribute('type', 'password');
+});
