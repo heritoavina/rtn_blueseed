@@ -27,6 +27,8 @@ Référence : la maquette [Dashboard des ventes](https://claude.ai/artifact/DUSM
 └───────────────────┴──────────────────────────────────────────────┘
 ```
 
+La barre du haut et le contenu ont la même largeur (`.column-page`, 1240 px, marges comprises). Champ actif : fond teinté et trait violet en bas, sans cadre.
+
 ## Menu latéral (gauche, coulissant)
 
 - Tableau de bord, Journée du jour
@@ -59,6 +61,10 @@ Un bouton rond flottant, visible sur toutes les pages, ouvre une petite fenêtre
 - **Cahier** : un tableau par rubrique pour la date choisie (N°, libellé, chiffre, total), sur deux rangées qui défilent horizontalement.
 
 Le choix des rubriques comptées en entrées, en sorties et dans le solde reste à confirmer.
+
+## Page de la journée
+
+Elle sert à arrêter la caisse. À gauche, le solde : entrées, sorties, puis solde souligné d'un double trait. À droite, la clôture : valider, imprimer, exporter.
 
 ## Page d'une rubrique
 
@@ -105,7 +111,7 @@ Valeurs par défaut, **à confirmer avec l'utilisateur du cahier** :
 
 - **Connexion :** identifiant, mot de passe, bouton « Se connecter ».
 - **Validation :** bouton « Valider la journée », puis fenêtre de confirmation avec la date, les totaux, l'avertissement et les boutons « Annuler » et « Valider définitivement ».
-- **Journée non modifiable :** mention « Validée » ou « Verrouillée, non validée ».
+- **Journée non modifiable :** mention « Validée » ou « Verrouillée, non validée ». L'état de la journée est toujours à côté du titre, dans la barre du haut.
 - **Date :** flèches et champ en haut à droite, sur le tableau de bord, la journée et les rubriques.
 - **Backoffice :** menu « Utilisateurs », visible par l'admin et le développeur.
 

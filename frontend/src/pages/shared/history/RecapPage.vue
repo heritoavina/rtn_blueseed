@@ -1,5 +1,5 @@
 <template>
-  <q-page padding>
+  <q-page class="column-page">
     <div class="page-head">
       <PageTitle>Récapitulation</PageTitle>
       <q-btn-toggle

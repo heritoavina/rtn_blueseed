@@ -49,16 +49,6 @@ const { categoryStore, journal, requested, from, span, trend, error } = useDashb
 </script>
 
 <style scoped>
-.column-page {
-  max-width: 1288px;
-  margin: 0 auto;
-  padding: 8px 24px 24px;
-}
-@media (max-width: 600px) {
-  .column-page {
-    padding: 16px;
-  }
-}
 .trend {
   padding: 20px;
 }

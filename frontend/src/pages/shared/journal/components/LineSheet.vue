@@ -254,9 +254,12 @@ async function confirmDelete() {
 .bar h2 {
   flex: 1 1 120px;
 }
+.bar .q-btn {
+  min-height: 44px;
+}
 .search {
   flex: 0 1 220px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px;
   border: 0;
   border-radius: 10px;
@@ -325,11 +328,10 @@ td input.num {
   text-align: right;
 }
 td input:focus {
-  outline: 2px solid var(--ink);
-  outline-offset: -2px;
   background: var(--veil);
+  box-shadow: inset 0 -2px 0 var(--ink);
 }
-input[aria-invalid='true'] {
+td input[aria-invalid='true'] {
   color: #b3261e;
   box-shadow: inset 0 0 0 2px #b3261e;
 }

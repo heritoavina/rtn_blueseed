@@ -17,21 +17,22 @@ const LABELS = {
 <style scoped>
 .badge {
   display: inline-block;
-  padding: 1px 9px;
-  border-radius: 10px;
-  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.4;
 }
 .open {
-  background: #d7ebfa;
-  color: #1c4f82;
+  background: #fce4da;
+  color: #8a3a1a;
 }
 .validated {
-  background: #d4edda;
-  color: #155724;
+  background: #e3f3e9;
+  color: #17683f;
 }
 .locked {
-  background: #e9ecef;
-  color: #495057;
+  background: var(--rule);
+  color: #4a4b57;
 }
 </style>

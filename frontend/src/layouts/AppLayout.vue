@@ -3,7 +3,10 @@
     <q-header class="header">
       <div class="bar">
         <q-btn outline no-caps icon="menu" label="Menu" @click="drawerOpen = !drawerOpen" />
-        <div id="top-title" class="ellipsis" />
+        <div class="heading">
+          <div id="top-title" />
+          <StatusStamp v-if="dated && journal" :status="journal.status" />
+        </div>
         <DayNav v-if="dated" :date="date" :today="today" class="dates" />
       </div>
     </q-header>
@@ -58,6 +61,7 @@ import { useRoute, useRouter } from 'vue-router';
 import AssistantWidget from '@/components/assistant/AssistantWidget.vue';
 import DayNav from '@/components/DayNav.vue';
 import LineIcon from '@/components/LineIcon.vue';
+import StatusStamp from '@/components/StatusStamp.vue';
 import { useJournalPage } from '@/pages/shared/journal/composables/pages/useJournalPage';
 import { useSessionStore } from '@/stores/session';
 import { CATEGORY_ICONS, DAY_ICON, HOME_ICON } from '@/utils/categories';
@@ -68,7 +72,7 @@ const router = useRouter();
 const drawerOpen = ref(false);
 const error = ref('');
 // La journée choisie : elle donne le nombre de lignes de chaque rubrique dans le menu.
-const { categoryStore, date, today, requested, lineCounts } = useJournalPage();
+const { categoryStore, journal, date, today, requested, lineCounts } = useJournalPage();
 void categoryStore.load();
 
 const ROLE_NAMES = { developer: 'développeur', admin: 'admin', agent: 'agent' };
@@ -77,7 +81,7 @@ const dated = computed(() => route.path === '/' || /^\/(journal|categories)/.tes
 
 const links = computed(() => {
   const query = requested.value ? { date: requested.value } : {};
-  const journal = requested.value ? `/journal/${requested.value}` : '/journal';
+  const dayPath = requested.value ? `/journal/${requested.value}` : '/journal';
   return [
     {
       to: '/',
@@ -88,7 +92,7 @@ const links = computed(() => {
       count: 0,
     },
     {
-      to: journal,
+      to: dayPath,
       query: {},
       label: requested.value ? 'Journée choisie' : 'Journée du jour',
       icon: DAY_ICON,
@@ -130,12 +134,21 @@ async function quit() {
     margin: 0 auto;
     padding: 24px 24px 8px;
   }
+  .heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+  }
   .dates {
     margin-left: auto;
   }
   @media (max-width: 600px) {
     .bar {
       padding: 16px 16px 0;
+    }
+    .heading {
+      flex: 1;
     }
     .dates {
       width: 100%;

@@ -1,5 +1,5 @@
 <template>
-  <q-page padding>
+  <q-page class="column-page">
     <div class="page-head">
       <PageTitle>Utilisateurs</PageTitle>
       <q-btn color="primary" icon="add" label="Nouveau compte" no-caps @click="openForm" />

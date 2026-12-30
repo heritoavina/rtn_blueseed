@@ -1,5 +1,5 @@
 <template>
-  <div class="row q-gutter-sm">
+  <div class="exports">
     <q-btn outline color="primary" icon="print" label="Imprimer / PDF" no-caps @click="print" />
     <q-btn
       outline
@@ -28,3 +28,14 @@ const exportCsv = () =>
     props.categories,
   );
 </script>
+
+<style scoped>
+.exports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.exports > .q-btn {
+  flex: 1 1 auto;
+}
+</style>

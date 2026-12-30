@@ -41,8 +41,6 @@ h2.section-title {
   font-size: 17px;
   font-weight: 700;
   line-height: 1.3;
-  padding-bottom: 6px;
-  margin-bottom: 8px;
 }
 
 a {
@@ -56,6 +54,30 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+// Champ actif : fond teinté et trait en bas, sans cadre autour.
+// « !important » : Quasar impose à Firefox un contour en pointillés.
+input:focus {
+  outline: none !important;
+}
+input:is([type='date'], [type='search']):focus {
+  background: var(--veil);
+  box-shadow: inset 0 -2px 0 var(--ink);
+}
+button:focus-visible {
+  outline: 2px solid var(--ink) !important;
+}
+
+// Même largeur et mêmes marges que la barre du haut (layouts/AppLayout.vue).
+.column-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px 24px 24px;
+}
+@media (max-width: 600px) {
+  .column-page {
+    padding: 16px;
+  }
 }
 
 // En-tête d'une page : titre, puis actions à côté (comme Odoo).
@@ -85,38 +107,9 @@ a:hover {
 .q-btn--outline::before {
   border: 0;
 }
-// Message seul (aucun bouton à proposer) : au milieu de la page.
-.notice {
-  padding: 24px 0;
-  text-align: center;
-  color: var(--stone);
-}
-
-// Cartes de chiffres : blocs gris séparés, titre à gauche, chiffre au centre.
-.figures {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px;
-  margin: 0 0 24px;
-
-  > div {
-    background: var(--card);
-    border-radius: 12px;
-    padding: 6px 10px 10px;
-    text-align: center;
-  }
-  dt {
-    text-align: left;
-    font-size: 17px;
-    color: var(--stone);
-  }
-  dd {
-    margin: 0;
-    font-size: clamp(22px, 2.3vw, 32px);
-    line-height: 1.4;
-    color: #000;
-    white-space: nowrap;
-  }
+// Sur une carte blanche, un bouton blanc serait invisible.
+.panel .q-btn--outline {
+  background: var(--bg) !important;
 }
 
 .ledger {
@@ -163,6 +156,9 @@ a:hover {
   }
   .print-only {
     display: block;
+  }
+  .print-only .section-title {
+    margin: 16px 0 6px;
   }
   .q-page-container {
     padding: 0 !important;

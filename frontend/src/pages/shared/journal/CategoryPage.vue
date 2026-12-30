@@ -4,9 +4,6 @@
     <p v-else-if="!category">Rubrique inconnue.</p>
     <template v-else>
       <PageTitle>{{ category.name }}</PageTitle>
-      <div v-if="journal" class="page-head">
-        <StatusStamp :status="journal.status" />
-      </div>
       <p v-if="error" class="text-negative" role="alert">{{ error }}</p>
 
       <q-spinner v-if="loading" size="2em" />
@@ -29,7 +26,6 @@
 
 <script setup lang="ts">
 import PageTitle from '@/components/PageTitle.vue';
-import StatusStamp from '@/components/StatusStamp.vue';
 import type { OperationInput } from '@/types/journal';
 import LineSheet from './components/LineSheet.vue';
 import { useCategoryPage } from './composables/pages/useCategoryPage';
@@ -57,16 +53,3 @@ async function saveLine(input: OperationInput, id?: number) {
   return save(input, id);
 }
 </script>
-
-<style scoped>
-.column-page {
-  max-width: 1288px;
-  margin: 0 auto;
-  padding: 8px 24px 24px;
-}
-@media (max-width: 600px) {
-  .column-page {
-    padding: 16px;
-  }
-}
-</style>
