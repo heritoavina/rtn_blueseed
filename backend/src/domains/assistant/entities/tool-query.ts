@@ -50,6 +50,7 @@ export const GROUPS: readonly GroupBy[] = [
   'month',
   'category',
   'direction',
+  'author',
 ];
 
 export function operationFilter(query: Query): OperationFilter {

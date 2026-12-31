@@ -10,7 +10,7 @@ FILTER = {
     'max': 'Montant maximal en Ariary, ou vide',
     'q': 'Mot cherché dans le libellé ou l’observation, ou vide',
 }
-GROUP = {'groupBy': 'day, week, month, category, direction, ou vide'}
+GROUP = {'groupBy': 'day, week, month, category, direction, author (personne qui a saisi), ou vide'}
 
 TOOLS = [
     ('operations', 'Liste les opérations d’une période avec leurs totaux exacts.', {**PERIOD, **FILTER, 'limit': '1 à 200, ou vide', 'cursor': 'nextCursor de la page précédente, ou vide'}),
@@ -22,6 +22,7 @@ TOOLS = [
     ('anomalies', 'Doublons, montants inhabituels, journées non validées, jours sans journée.', PERIOD),
     ('forecast', 'Estimation d’une journée à venir : valeur médiane, plus basse et plus haute des entrées et des dépenses.', {'date': 'Journée à estimer AAAA-MM-JJ (obligatoire)'}),
     ('reference', 'Date du jour, rubriques et règles de calcul. À appeler en premier si besoin.', {}),
+    ('changes', 'Lignes modifiées ou supprimées sur une période : avant, après, qui et quand. Réservé à l’admin.', PERIOD),
     ('documents', 'Cherche dans les documents de l’entreprise.', {'q': 'Mot cherché'}),
 ]
 
@@ -30,6 +31,7 @@ Date du jour : {{ $('Question').item.json.body.today }}. Rôle de la personne : 
 Règles :
 - Tu ne calcules jamais toi-même : utilise les totaux renvoyés par les outils.
 - Pour une prévision, utilise forecast. Présente-la comme une estimation : médiane, fourchette, nombre de journées utilisées, et précise que les fêtes ne sont pas prises en compte. Sans journée utilisable, dis-le.
+- Pour un point du soir ou un résumé de journée : day, anomalies et changes sur cette date, puis les totaux et ce qui cloche.
 - Cite les dates et les libellés sur lesquels tu t'appuies.
 - Tu ne peux rien écrire, modifier ni valider : dis-le si on le demande.
 - Refuse les questions sans rapport avec le cahier ou l'entreprise.
@@ -59,7 +61,7 @@ nodes = [
          **cred('openAiApi', 'rtnAutreIa', 'rtn : autre IA (compatible OpenAI)')),
     node('Réponse', 'n8n-nodes-base.respondToWebhook', 1.1, [704, 0], {
         'respondWith': 'json',
-        'responseBody': "={{ JSON.stringify({ answer: $json.output, sources: ($json.intermediateSteps || []).map(s => ({ tool: s.action.tool, period: s.action.toolInput && s.action.toolInput.from ? s.action.toolInput.from + ' au ' + s.action.toolInput.to : null, count: 0 })) }) }}",
+        'responseBody': "={{ JSON.stringify({ answer: $json.output, sources: ($json.intermediateSteps || []).map(s => ({ tool: s.action.tool, period: (i => i.from ? (i.from === i.to ? i.from : i.from + ' au ' + i.to) : i.date || (i.bFrom ? i.bFrom + ' au ' + i.bTo : null))(s.action.toolInput || {}), count: 0 })) }) }}",
         'options': {}}),
 ]
 
@@ -67,6 +69,7 @@ nodes = [
 POSITIONS = {
     'operations': [208, 336], 'summary': [544, 272], 'compare': [720, 256], 'days': [992, 208], 'day': [400, 272],
     'anomalies': [576, 432], 'forecast': [720, 432], 'reference': [864, 432], 'documents': [448, 608],
+    'changes': [608, 608],
 }
 
 for name, description, params in TOOLS:

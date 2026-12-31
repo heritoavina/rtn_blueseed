@@ -39,7 +39,12 @@
       </q-card-section>
 
       <q-card-section ref="thread" class="col scroll" aria-live="polite">
-        <p v-if="!turns.length" class="text-grey-7">Posez une question sur le cahier.</p>
+        <template v-if="!turns.length">
+          <p class="text-grey-7">Posez une question sur le cahier.</p>
+          <q-chip v-for="q in SUGGESTIONS" :key="q.label" clickable @click="ask(q.question)">
+            {{ q.label }}
+          </q-chip>
+        </template>
         <div v-for="(turn, i) in turns" :key="i" class="q-mb-md">
           <div class="text-caption text-grey-7">
             {{ turn.role === 'user' ? 'Vous' : 'Assistant' }}
@@ -48,9 +53,36 @@
           <div v-if="turn.role === 'assistant'" class="reponse" v-html="md.render(turn.text)" />
           <div v-else style="white-space: pre-wrap">{{ turn.text }}</div>
           <div v-for="(s, j) in turn.sources" :key="j" class="text-caption text-grey-7">
-            Source : {{ s.tool }}<template v-if="s.period">, {{ s.period }}</template
-            ><template v-if="s.count"> ({{ s.count }})</template>
+            Source : {{ TOOLS[s.tool] ?? s.tool
+            }}<template v-if="s.period"
+              >,
+              <router-link v-if="DATE.test(s.period)" :to="`/journal/${s.period}`">
+                journée du {{ s.period.split('-').reverse().join('/') }}
+              </router-link>
+              <template v-else>{{ s.period }}</template>
+            </template>
           </div>
+          <template v-if="turn.role === 'assistant'">
+            <q-btn
+              flat
+              dense
+              round
+              size="sm"
+              icon="content_copy"
+              aria-label="Copier la réponse"
+              @click="copyToClipboard(turn.text)"
+            />
+            <q-btn
+              v-if="i === turns.length - 1 && !waiting"
+              flat
+              dense
+              round
+              size="sm"
+              icon="refresh"
+              aria-label="Réessayer"
+              @click="retry"
+            />
+          </template>
         </div>
         <q-spinner-dots v-if="waiting" size="2em" />
         <p v-if="error" class="text-negative" role="alert">{{ error }}</p>
@@ -75,9 +107,32 @@
 
 <script setup lang="ts">
 import MarkdownIt from 'markdown-it';
-import { useQuasar } from 'quasar';
+import { copyToClipboard, useQuasar } from 'quasar';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useAssistant } from '@/composables/useAssistant';
+
+const SUGGESTIONS = [
+  {
+    label: 'Point du soir',
+    question: 'Fais le point du soir d’aujourd’hui : totaux et ce qui cloche.',
+  },
+  { label: 'Aujourd’hui', question: 'Que s’est-il passé aujourd’hui ?' },
+  { label: 'Cette semaine', question: 'Résume cette semaine et compare-la à la précédente.' },
+  { label: 'Anomalies', question: 'Y a-t-il des anomalies ce mois-ci ?' },
+];
+const TOOLS: Record<string, string> = {
+  operations: 'lignes',
+  summary: 'totaux',
+  compare: 'comparaison',
+  days: 'journées',
+  day: 'journée',
+  anomalies: 'contrôle des anomalies',
+  forecast: 'estimation',
+  reference: 'rubriques et règles',
+  documents: 'documents de l’entreprise',
+  changes: 'modifications',
+};
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 // La fenêtre vit dans le cadre : la conversation reste en changeant de page, et s'efface à la déconnexion.
 const opened = ref(false);
@@ -91,7 +146,7 @@ const size = computed(() => {
 });
 // Ni lien ni image : un libellé piégé ne doit pas faire sortir de données par la réponse.
 const md = new MarkdownIt({ breaks: true }).disable(['link', 'autolink', 'image']);
-const { turns, draft, waiting, error, send } = useAssistant();
+const { turns, draft, waiting, error, send, ask, retry } = useAssistant();
 const thread = useTemplateRef<{ $el: HTMLElement }>('thread');
 
 watch([() => turns.value.length, opened], async () => {

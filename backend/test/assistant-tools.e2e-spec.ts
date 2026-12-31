@@ -22,6 +22,7 @@ const ROUTES = [
   'reference',
   'forecast?date=2026-12-31',
   'documents?q=livraison',
+  `changes?${period}`,
 ].map((route) => `/api/assistant/tools/${route}`);
 
 describe('outils de l’assistant', () => {
@@ -67,7 +68,8 @@ describe('outils de l’assistant', () => {
       await http()
         .get(route)
         .set('Authorization', `Bearer ${token}`)
-        .expect(200);
+        // Les modifications sont refusées à un agent.
+        .expect(route.includes('/changes?') ? 403 : 200);
     }
   });
 
@@ -142,6 +144,27 @@ describe('outils de l’assistant', () => {
     expect(estimate.income.median).toBeGreaterThan(0);
     await get('forecast').expect(400);
     await get('forecast?date=demain').expect(400);
+  });
+
+  it('réserve les modifications à l’admin et totalise par agent', async () => {
+    await get(`changes?${period}`).expect(403);
+    const admin = (await db.orm.public.User.where({
+      username: 'admin',
+    }).first())!;
+    const own = app.get(ToolTokenStore, { strict: false }).issue(admin.id);
+    const changes = await http()
+      .get(`/api/assistant/tools/changes?${period}`)
+      .set('Authorization', `Bearer ${own}`)
+      .expect(200);
+    expect(Array.isArray(changes.body)).toBe(true);
+
+    const { rows, totals } = (
+      await get(`summary?${period}&groupBy=author`).expect(200)
+    ).body as {
+      rows: { key: string; income: number }[];
+      totals: { income: number };
+    };
+    expect(rows.reduce((sum, r) => sum + r.income, 0)).toBe(totals.income);
   });
 
   it('coupe l’accès d’un compte désactivé', async () => {

@@ -40,6 +40,7 @@ Tous en `GET` sous `/api/assistant/tools`, sur les calculs du domaine `report`.
 | `/anomalies` | période | `{ type, date, operationIds, detail }[]` |
 | `/forecast` | `date` | `{ date, weekday, basedOn, income, expense }` (médiane, min, max) |
 | `/reference` | | rubriques, règles de calcul, date du jour, rôle du demandeur |
+| `/changes` | période | lignes modifiées ou supprimées ; refusé à un agent ; `summary` accepte aussi `groupBy=author` |
 | `/documents` | `q` | `{ file, excerpt }[]` tirés de `backend/assistant-docs/*.md` (vide tant qu'aucun document n'est fourni) |
 
 - Anomalies (seuils à confirmer) : doublon = même date, rubrique, montant et libellé ; montant inhabituel = plus de 3 fois la médiane de la rubrique sur 90 jours (10 valeurs au moins) ; journée non validée ; jour sans journée, avec son jour de la semaine (les jours de fermeture ne sont pas connus).

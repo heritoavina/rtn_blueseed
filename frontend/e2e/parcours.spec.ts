@@ -554,3 +554,26 @@ test('P23 la réponse est mise en forme et la fenêtre s’agrandit à droite', 
   await page.getByLabel('Rétrécir l’assistant').click();
   expect((await fenetre.boundingBox())!.width).toBe(360);
 });
+
+test('P24 questions toutes prêtes, réessai et source qui ouvre la journée', async ({ page }) => {
+  let asked = 0;
+  await page.route('**/api/assistant/**', (route) => {
+    asked += 1;
+    return route.fulfill({
+      json: {
+        answer: `Réponse ${asked}`,
+        sources: [{ tool: 'day', period: '2026-12-29', count: 0 }],
+      },
+    });
+  });
+  await connecter(page, 'admin');
+  await page.getByLabel('Ouvrir l’assistant').click();
+  const fenetre = page.getByRole('dialog', { name: 'Assistant' });
+  await fenetre.getByText('Point du soir').click();
+  await expect(fenetre).toContainText('Réponse 1');
+  await fenetre.getByLabel('Réessayer').click();
+  await expect(fenetre).toContainText('Réponse 2');
+  await expect(fenetre).not.toContainText('Réponse 1');
+  await fenetre.getByRole('link', { name: 'journée du 29/12/2026' }).click();
+  await expect(page).toHaveURL(/journal\/2026-12-29/);
+});

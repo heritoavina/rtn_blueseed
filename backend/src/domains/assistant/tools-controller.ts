@@ -1,3 +1,5 @@
+import { BusinessError } from '../../common/errors/business-error.js';
+import { ListChangesUseCase } from '../report/use-case/list-changes.js';
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
 import {
   CurrentRequest,
@@ -21,6 +23,7 @@ export class ToolsController {
     private readonly anomalies: FindAnomaliesUseCase,
     private readonly reference: ReadReferenceUseCase,
     private readonly estimates: EstimateDayUseCase,
+    private readonly listChanges: ListChangesUseCase,
   ) {}
 
   @Get('operations')
@@ -56,6 +59,21 @@ export class ToolsController {
   @Get('forecast')
   forecast(@Query() query: Params) {
     return this.estimates.exec(query);
+  }
+
+  /** Comme l'écran « Modifications » : réservé à l'admin et au développeur. */
+  @Get('changes')
+  changes(
+    @Query() query: Params,
+    @CurrentRequest() request: AuthenticatedRequest,
+  ) {
+    if (request.user.role === 'agent') {
+      throw new BusinessError(
+        'forbidden',
+        'Les modifications sont réservées à l’admin.',
+      );
+    }
+    return this.listChanges.exec(query['from'], query['to']);
   }
 
   @Get('reference')

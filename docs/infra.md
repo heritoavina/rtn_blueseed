@@ -3,7 +3,7 @@ title: Infrastructure locale
 when: pour démarrer PostgreSQL ou n8n, ou toucher aux conteneurs
 tags: [kiri, docker, postgres, n8n, conteneurs, environnement]
 covers: [docker-compose.yml, docker/**, .env.example, n8n/**]
-reviewed: 2026-12-30
+reviewed: 2026-12-31
 ---
 
 # Infrastructure locale

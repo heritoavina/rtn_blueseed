@@ -28,5 +28,18 @@ export function useAssistant() {
     }
   }
 
-  return { turns, draft, waiting, error, send };
+  function ask(question: string) {
+    draft.value = question;
+    return send();
+  }
+
+  /** Repose la dernière question à la place de sa réponse. */
+  function retry() {
+    const question = turns.value.at(-2);
+    if (!question || waiting.value) return;
+    turns.value.splice(-2);
+    return ask(question.text);
+  }
+
+  return { turns, draft, waiting, error, send, ask, retry };
 }
