@@ -4,7 +4,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 HOTE=gasyrug-demo
-DOSSIER=quincaflow
+DOSSIER=rtn
 
 libre=$(ssh -o BatchMode=yes "$HOTE" 'df --output=avail -BG / | tail -1 | tr -dc 0-9')
 [ "$libre" -ge 8 ] || { echo "Refus : ${libre} Go libres sur le serveur, il en faut 8." >&2; exit 1; }
@@ -12,7 +12,7 @@ libre=$(ssh -o BatchMode=yes "$HOTE" 'df --output=avail -BG / | tail -1 | tr -dc
 # Des valeurs factices suffisent pour construire.
 env POSTGRES_PASSWORD=x N8N_DB_PASSWORD=x N8N_ENCRYPTION_KEY=x ASSISTANT_WEBHOOK_SECRET=x \
   docker compose -f docker-compose.demo.yml build api web
-docker save quincaflow_demo-api quincaflow_demo-web | gzip | ssh "$HOTE" 'gunzip | sudo docker load'
+docker save rtn_demo-api rtn_demo-web | gzip | ssh "$HOTE" 'gunzip | sudo docker load'
 tar czf - docker-compose.demo.yml docker/postgres docker/demo n8n/assistant.json |
   ssh "$HOTE" "mkdir -p $DOSSIER && tar xzf - -C $DOSSIER"
 

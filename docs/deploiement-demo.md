@@ -23,7 +23,7 @@ Le serveur est **partagé** avec d'autres démos (nginx, PostgreSQL 18, ports 30
 5. Construire en local. Aucun secret affiché ni commité.
 
 ## Docker sur ce serveur
-- Toujours `sudo docker …`, depuis `~/quincaflow`, avec `-f docker-compose.demo.yml`.
+- Toujours `sudo docker …`, depuis `~/rtn`, avec `-f docker-compose.demo.yml`.
 - Ports publiés sur `127.0.0.1` seulement : Docker contourne le pare-feu.
 - Disque : journaux limités à 3 × 10 Mo par conteneur, mémoire limitée par service. Après un déploiement, `docker image prune -f` seulement. **Jamais** `system prune`, `volume prune` ni `down -v`.
 - Contrôle : `sudo docker system df` et `df -h /`.
@@ -32,13 +32,13 @@ Le serveur est **partagé** avec d'autres démos (nginx, PostgreSQL 18, ports 30
 `sh tools/deploy-demo.sh` : refuse sous 8 Go libres, construit, envoie les images, relance.
 
 ## Secrets
-`~/quincaflow/.env` sur le serveur (droits 600), créé au premier déploiement : `POSTGRES_PASSWORD`, `N8N_DB_PASSWORD`, `N8N_ENCRYPTION_KEY`, `ASSISTANT_WEBHOOK_SECRET`. La clé Claude se saisit dans n8n, jamais ailleurs.
+`~/rtn/.env` sur le serveur (droits 600), créé au premier déploiement : `POSTGRES_PASSWORD`, `N8N_DB_PASSWORD`, `N8N_ENCRYPTION_KEY`, `ASSISTANT_WEBHOOK_SECRET`. La clé Claude se saisit dans n8n, jamais ailleurs.
 
 ## n8n
 Pas d'accès public : `ssh -L 5678:127.0.0.1:5678 gasyrug-demo`, puis http://localhost:5678. Avant tout import, lire la version en place ([infra](infra.md#scénario-n8n)).
 
 ## Retour arrière
-`sudo docker compose -f docker-compose.demo.yml down` (les données restent), retirer le site nginx `quincaflow` puis recharger. Désinstaller Docker : `sudo apt-get remove docker.io docker-compose-v2`.
+`sudo docker compose -f docker-compose.demo.yml down` (les données restent), retirer le site nginx `rtn.blueseed-business.com` puis recharger. Désinstaller Docker : `sudo apt-get remove docker.io docker-compose-v2`.
 
 ## Voir aussi
 - [Mise en ligne](deploiement.md)

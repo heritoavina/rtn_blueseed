@@ -1,6 +1,6 @@
 # Serveur de démo partagé : voir docs/deploiement-demo.md. Données fictives seulement.
 # Les images api et web sont construites en local puis envoyées (tools/deploy-demo.sh).
-name: quincaflow_demo
+name: rtn_demo
 
 x-logs: &logs
   restart: unless-stopped
@@ -51,7 +51,7 @@ services:
 
   api:
     <<: *logs
-    image: quincaflow_demo-api
+    image: rtn_demo-api
     build:
       context: .
       dockerfile: docker/production/api.Dockerfile
@@ -69,7 +69,7 @@ services:
 
   web:
     <<: *logs
-    image: quincaflow_demo-web
+    image: rtn_demo-web
     build:
       context: .
       dockerfile: docker/production/web.Dockerfile
