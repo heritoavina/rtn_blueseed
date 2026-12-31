@@ -1,21 +1,25 @@
 #!/bin/sh
-# Redéploiement sur le serveur de démo : construit ici, envoie les images, relance.
+# Redéploiement sur le serveur de démo : envoie le code commité, construit là-bas, relance.
 # Voir docs/deploiement-demo.md. Usage : sh tools/deploy-demo.sh
 set -eu
 cd "$(dirname "$0")/.."
 HOTE=gasyrug-demo
 DOSSIER=rtn
 
+git diff --quiet HEAD || { echo "Refus : des changements ne sont pas commités." >&2; exit 1; }
 libre=$(ssh -o BatchMode=yes "$HOTE" 'df --output=avail -BG / | tail -1 | tr -dc 0-9')
 [ "$libre" -ge 8 ] || { echo "Refus : ${libre} Go libres sur le serveur, il en faut 8." >&2; exit 1; }
 
-# Des valeurs factices suffisent pour construire.
-env POSTGRES_PASSWORD=x N8N_DB_PASSWORD=x N8N_ENCRYPTION_KEY=x ASSISTANT_WEBHOOK_SECRET=x \
-  docker compose -f docker-compose.demo.yml build api web
-docker save rtn_demo-api rtn_demo-web | gzip | ssh "$HOTE" 'gunzip | sudo docker load'
-tar czf - docker-compose.demo.yml docker/postgres docker/demo n8n/assistant.json |
-  ssh "$HOTE" "mkdir -p $DOSSIER && tar xzf - -C $DOSSIER"
+# Sauvegarde datée de la base avant tout changement, 5 gardées.
+ssh "$HOTE" "cd $DOSSIER && mkdir -p sauvegardes &&
+  sudo docker compose -f docker-compose.demo.yml exec -T postgres pg_dump -U rtn -Fc rtn > sauvegardes/avant-\$(date +%F-%H%M).dump &&
+  ls -t sauvegardes/avant-*.dump | tail -n +6 | xargs -r rm"
 
-ssh "$HOTE" "cd $DOSSIER && sudo docker compose -f docker-compose.demo.yml up -d --no-build"
-# Images remplacées seulement. Jamais « system prune » ni les volumes : serveur partagé.
-ssh "$HOTE" 'sudo docker image prune -f >/dev/null; df -h / | tail -1'
+# git archive : seulement les fichiers suivis, donc aucun fichier de secrets.
+git archive HEAD backend frontend docker docker-compose.demo.yml .dockerignore n8n/assistant.json |
+  gzip | ssh "$HOTE" "rm -rf $DOSSIER/backend $DOSSIER/frontend && tar xzf - -C $DOSSIER"
+
+ssh -o ServerAliveInterval=30 "$HOTE" "cd $DOSSIER && sudo docker compose -f docker-compose.demo.yml build api web &&
+  sudo docker compose -f docker-compose.demo.yml up -d --no-build"
+# Images remplacées et cache de plus d'une semaine. Jamais « system prune » ni les volumes : serveur partagé.
+ssh "$HOTE" 'sudo docker image prune -f >/dev/null; sudo docker builder prune -f --filter until=168h >/dev/null; df -h / | tail -1'

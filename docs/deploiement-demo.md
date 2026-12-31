@@ -8,7 +8,7 @@ reviewed: 2026-12-31
 
 # Serveur de démo
 
-État : fichiers écrits, premier déploiement pas encore fait.
+État : en ligne sur https://rtn.blueseed-business.com depuis le 2026-12-31 (données fictives). La clé Claude reste à saisir dans n8n.
 
 ## Accès
 `ssh gasyrug-demo` (Ubuntu, `sudo` sans mot de passe). La clé reste dans `~/.ssh` : ne jamais la copier, l'afficher ni la mettre dans le dépôt. Espacer les connexions de quelques secondes.
@@ -20,16 +20,22 @@ Le serveur est **partagé** avec d'autres démos (nginx, PostgreSQL 18, ports 30
 2. Ne toucher à aucun site, dossier, base ni service d'un autre projet.
 3. Sauvegarde datée et retour arrière annoncé avant tout changement.
 4. `sudo nginx -t` avant tout `reload`, puis vérifier que les autres sites répondent.
-5. Construire en local. Aucun secret affiché ni commité.
+5. Construire sur le serveur : la construction dans Docker sur la machine locale reste bloquée (`nest build`). Aucun secret affiché ni commité.
 
 ## Docker sur ce serveur
 - Toujours `sudo docker …`, depuis `~/rtn`, avec `-f docker-compose.demo.yml`.
 - Ports publiés sur `127.0.0.1` seulement : Docker contourne le pare-feu.
-- Disque : journaux limités à 3 × 10 Mo par conteneur, mémoire limitée par service. Après un déploiement, `docker image prune -f` seulement. **Jamais** `system prune`, `volume prune` ni `down -v`.
+- Disque : journaux limités à 3 × 10 Mo par conteneur, mémoire limitée par service. Après un déploiement, `docker image prune -f` et le cache de plus d'une semaine seulement. **Jamais** `system prune`, `volume prune` ni `down -v`.
 - Contrôle : `sudo docker system df` et `df -h /`.
 
 ## Déployer
-`sh tools/deploy-demo.sh` : refuse sous 8 Go libres, construit, envoie les images, relance.
+`sh tools/deploy-demo.sh` (code commité seulement) : refuse sous 8 Go libres, sauvegarde la base, envoie le code, construit, relance. Il ne touche pas au scénario n8n.
+
+## Comptes
+`admin`, `agent`, `dev` : mots de passe provisoires dans `~/rtn-demo-acces.txt` sur la machine du développeur. Ceux des tests sont publics : ne jamais les remettre en ligne.
+
+## Site nginx
+`/etc/nginx/sites-available/rtn.blueseed-business.com` (copie de `docker/demo/nginx.conf`, HTTPS ajouté par certbot, renouvelé automatiquement).
 
 ## Secrets
 `~/rtn/.env` sur le serveur (droits 600), créé au premier déploiement : `POSTGRES_PASSWORD`, `N8N_DB_PASSWORD`, `N8N_ENCRYPTION_KEY`, `ASSISTANT_WEBHOOK_SECRET`. La clé Claude se saisit dans n8n, jamais ailleurs.
