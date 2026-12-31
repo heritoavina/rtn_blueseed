@@ -20,7 +20,8 @@ TOOLS = [
     ('days', 'Liste les journées d’une période avec leur état et leurs totaux.', {**PERIOD, 'status': 'open, validated, locked, ou vide'}),
     ('day', 'Détail complet d’une journée.', {'date': 'Journée AAAA-MM-JJ'}),
     ('anomalies', 'Doublons, montants inhabituels, journées non validées, jours sans journée.', PERIOD),
-    ('forecast', 'Estimation d’une journée à venir : valeur médiane, plus basse et plus haute des entrées et des dépenses.', {'date': 'Journée à estimer AAAA-MM-JJ (obligatoire)'}),
+    ('forecast', 'Estimation d’une journée (date) : médiane, plus basse et plus haute. Ou d’une période de 31 jours au plus (from et to) : somme des médianes, jours habituellement fermés ignorés.', {'date': 'Journée à estimer AAAA-MM-JJ, vide pour une période', 'from': 'Début de la période, ou vide', 'to': 'Fin de la période, ou vide'}),
+    ('quantities', 'Quantités saisies, totalisées par libellé et unité exacts, avec le montant.', {**PERIOD, 'categoryId': FILTER['categoryId'], 'q': FILTER['q']}),
     ('reference', 'Date du jour, rubriques et règles de calcul. À appeler en premier si besoin.', {}),
     ('changes', 'Lignes modifiées ou supprimées sur une période : avant, après, qui et quand. Réservé à l’admin.', PERIOD),
     ('documents', 'Cherche dans les documents de l’entreprise.', {'q': 'Mot cherché'}),
@@ -70,6 +71,7 @@ POSITIONS = {
     'operations': [208, 336], 'summary': [544, 272], 'compare': [720, 256], 'days': [992, 208], 'day': [400, 272],
     'anomalies': [576, 432], 'forecast': [720, 432], 'reference': [864, 432], 'documents': [448, 608],
     'changes': [608, 608],
+    'quantities': [768, 608],
 }
 
 for name, description, params in TOOLS:

@@ -577,3 +577,97 @@ test('P24 questions toutes prêtes, réessai et source qui ouvre la journée', a
   await fenetre.getByRole('link', { name: 'journée du 29/12/2026' }).click();
   await expect(page).toHaveURL(/journal\/2026-12-29/);
 });
+
+test('P25 une conversation est gardée, renommée puis supprimée', async ({ page }) => {
+  await connecter(page, 'admin');
+  await page.getByLabel('Ouvrir l’assistant').click();
+  const fenetre = page.getByRole('dialog', { name: 'Assistant' });
+  await fenetre.getByLabel('Votre question').fill('Ventes du marché ?');
+  await fenetre.getByLabel('Envoyer').click();
+  await expect(fenetre).toContainText('Réponse simulée');
+
+  // Après un rechargement, la conversation se retrouve dans la liste.
+  await page.reload();
+  await page.getByLabel('Ouvrir l’assistant').click();
+  await fenetre.getByLabel('Mes conversations').click();
+  await fenetre.getByText('Ventes du marché ?').click();
+  await expect(fenetre).toContainText('Réponse simulée');
+  await fenetre.getByLabel('Nouvelle conversation').click();
+  await expect(fenetre).toContainText('Posez une question');
+
+  await fenetre.getByLabel('Mes conversations').click();
+  await fenetre.getByLabel('Renommer Ventes du marché ?').click();
+  const saisie = page.getByRole('dialog').filter({ hasText: 'Renommer la conversation' });
+  await saisie.getByRole('textbox').fill('Marché');
+  await saisie.getByRole('button', { name: 'Renommer' }).click();
+  await fenetre.getByLabel('Supprimer Marché').click();
+  await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+  await expect(fenetre).toContainText('Aucune conversation');
+});
+
+test('P26 les chiffres s’affichent, se trient, s’exportent et le volet s’élargit', async ({
+  page,
+}) => {
+  const figures = (income: number) => ({ income, expense: 0, balance: income });
+  await page.route('**/api/assistant/chat', (route) =>
+    route.fulfill({
+      json: {
+        answer: 'Voici les totaux.',
+        sources: [],
+        data: [
+          {
+            title: 'Totaux',
+            totals: figures(30),
+            rows: [
+              { label: 'Vente Tsena', ...figures(20) },
+              { label: 'Mvola', ...figures(10) },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+  await connecter(page, 'admin');
+  await page.getByLabel('Ouvrir l’assistant').click();
+  const fenetre = page.getByRole('dialog', { name: 'Assistant' });
+  await fenetre.getByText('Cette semaine').click();
+  const bloc = fenetre.getByRole('region', { name: 'Totaux' });
+  await expect(bloc.locator('tbody tr').first()).toContainText('Vente Tsena');
+  await bloc.getByRole('button', { name: 'Libellé' }).click();
+  await expect(bloc.locator('tbody tr').first()).toContainText('Mvola');
+
+  const fichier = page.waitForEvent('download');
+  await bloc.getByRole('button', { name: 'Exporter (CSV)' }).click();
+  expect((await fichier).suggestedFilename()).toBe('assistant.csv');
+
+  await fenetre.getByLabel('Agrandir l’assistant').click();
+  const avant = (await fenetre.boundingBox())!.width;
+  await fenetre.getByRole('separator', { name: 'Largeur du volet' }).press('ArrowLeft');
+  await expect.poll(async () => (await fenetre.boundingBox())!.width).toBe(avant + 40);
+});
+
+test('P27 arrêter une question et la dicter', async ({ page }) => {
+  await page.addInitScript(() => {
+    class Dictee {
+      onresult?: (event: unknown) => void;
+      onend?: () => void;
+      start() {
+        this.onresult?.({ results: [[{ transcript: 'ventes du jour' }]] });
+        this.onend?.();
+      }
+      stop() {}
+    }
+    Object.assign(window, { SpeechRecognition: Dictee });
+  });
+  // La réponse ne vient jamais : seul « Arrêter » rend la main.
+  await page.route('**/api/assistant/chat', () => {});
+  await connecter(page, 'admin');
+  await page.getByLabel('Ouvrir l’assistant').click();
+  const fenetre = page.getByRole('dialog', { name: 'Assistant' });
+  await fenetre.getByLabel('Dicter la question').click();
+  await expect(fenetre.getByLabel('Votre question')).toHaveValue('ventes du jour');
+  await fenetre.getByLabel('Envoyer').click();
+  await fenetre.getByRole('button', { name: 'Arrêter', exact: true }).click();
+  await expect(fenetre.getByLabel('Votre question')).toHaveValue('ventes du jour');
+  await expect(fenetre.getByRole('alert')).toBeHidden();
+});

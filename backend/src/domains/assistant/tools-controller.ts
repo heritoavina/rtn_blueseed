@@ -1,6 +1,14 @@
 import { BusinessError } from '../../common/errors/business-error.js';
 import { ListChangesUseCase } from '../report/use-case/list-changes.js';
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  Query,
+  UseGuards,
+  UseInterceptors,
+} from '@nestjs/common';
+import { ToolDataInterceptor } from './tool-data-interceptor.js';
 import {
   CurrentRequest,
   type AuthenticatedRequest,
@@ -16,6 +24,7 @@ import { ReadReferenceUseCase } from './use-case/read-reference.js';
 // Lecture seule : uniquement des @Get. @Public() ne va jamais sans ToolTokenGuard.
 @Public()
 @UseGuards(ToolTokenGuard)
+@UseInterceptors(ToolDataInterceptor)
 @Controller('assistant/tools')
 export class ToolsController {
   constructor(
@@ -29,6 +38,11 @@ export class ToolsController {
   @Get('operations')
   operations(@Query() query: Params) {
     return this.records.operations(query);
+  }
+
+  @Get('quantities')
+  quantities(@Query() query: Params) {
+    return this.records.quantities(query);
   }
 
   @Get('summary')

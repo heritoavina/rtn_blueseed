@@ -3,7 +3,7 @@ title: Design
 when: avant de dessiner ou modifier un écran
 tags: [design, écrans, menu, rubriques, maquette, boutons, couleurs]
 covers: [frontend/src/layouts/**, backend/prisma/seed.ts]
-reviewed: 2026-12-30
+reviewed: 2026-12-31
 ---
 
 # Design

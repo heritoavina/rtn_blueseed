@@ -397,7 +397,7 @@
         432
       ],
       "parameters": {
-        "toolDescription": "Estimation d’une journée à venir : valeur médiane, plus basse et plus haute des entrées et des dépenses.",
+        "toolDescription": "Estimation d’une journée (date) : médiane, plus basse et plus haute. Ou d’une période de 31 jours au plus (from et to) : somme des médianes, jours habituellement fermés ignorés.",
         "url": "http://api:3000/api/assistant/tools/forecast",
         "sendHeaders": true,
         "headerParameters": {
@@ -414,7 +414,60 @@
           "parameters": [
             {
               "name": "date",
-              "value": "={{ $fromAI('date', 'Journée à estimer AAAA-MM-JJ (obligatoire)', 'string') }}"
+              "value": "={{ $fromAI('date', 'Journée à estimer AAAA-MM-JJ, vide pour une période', 'string') }}"
+            },
+            {
+              "name": "from",
+              "value": "={{ $fromAI('from', 'Début de la période, ou vide', 'string') }}"
+            },
+            {
+              "name": "to",
+              "value": "={{ $fromAI('to', 'Fin de la période, ou vide', 'string') }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "rtn-quantities",
+      "name": "quantities",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        768,
+        608
+      ],
+      "parameters": {
+        "toolDescription": "Quantités saisies, totalisées par libellé et unité exacts, avec le montant.",
+        "url": "http://api:3000/api/assistant/tools/quantities",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Question').item.json.body.toolToken }}"
+            }
+          ]
+        },
+        "options": {},
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "from",
+              "value": "={{ $fromAI('from', 'Début AAAA-MM-JJ (obligatoire)', 'string') }}"
+            },
+            {
+              "name": "to",
+              "value": "={{ $fromAI('to', 'Fin AAAA-MM-JJ (obligatoire), 400 jours au plus', 'string') }}"
+            },
+            {
+              "name": "categoryId",
+              "value": "={{ $fromAI('categoryId', 'Identifiant de rubrique donné par reference, ou vide', 'string') }}"
+            },
+            {
+              "name": "q",
+              "value": "={{ $fromAI('q', 'Mot cherché dans le libellé ou l’observation, ou vide', 'string') }}"
             }
           ]
         }
@@ -616,6 +669,17 @@
       ]
     },
     "forecast": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "quantities": {
       "ai_tool": [
         [
           {

@@ -1,15 +1,17 @@
+import type { DataBlock } from './entities/data-block.js';
 import { Injectable } from '@nestjs/common';
 import { ClockService } from '../../services/clock-service.js';
 import { TokenService } from '../../services/token-service.js';
 
 const LIFETIME_MS = 5 * 60_000;
+const MAX_BLOCKS = 6;
 
 /** Jetons des outils de l'assistant : en mémoire (un seul serveur), lecture seule, 5 minutes. */
 @Injectable()
 export class ToolTokenStore {
   private readonly tokens = new Map<
     string,
-    { userId: number; expiresAt: number }
+    { userId: number; expiresAt: number; data: DataBlock[] }
   >();
 
   constructor(
@@ -26,8 +28,19 @@ export class ToolTokenStore {
     this.tokens.set(this.secrets.fingerprint(token), {
       userId,
       expiresAt: now + LIFETIME_MS,
+      data: [],
     });
     return token;
+  }
+
+  record(token: string, blocks: DataBlock[]) {
+    const data = this.tokens.get(this.secrets.fingerprint(token))?.data;
+    data?.push(...blocks.slice(0, MAX_BLOCKS - data.length));
+  }
+
+  /** Les chiffres retenus pour cette question. */
+  take(token: string) {
+    return this.tokens.get(this.secrets.fingerprint(token))?.data ?? [];
   }
 
   userId(token: string) {

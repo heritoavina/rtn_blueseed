@@ -1,4 +1,4 @@
-import { estimateDay } from './forecast-entity.js';
+import { estimateDay, estimatePeriod } from './forecast-entity.js';
 
 const day = (
   date: string,
@@ -41,5 +41,27 @@ describe('estimation d’une journée', () => {
       day('2026-12-31', 100),
     ]);
     expect(result).toMatchObject({ basedOn: [], income: null, expense: null });
+  });
+});
+
+describe('estimation d’une période', () => {
+  it('additionne les jours ouverts et ignore les jours habituellement fermés', () => {
+    const today = '2026-12-30';
+    // Huit mercredis saisis, aucun jeudi.
+    const days = Array.from({ length: 8 }, (_, i) => ({
+      date: new Date(Date.parse('2026-12-23') - i * 7 * 86_400_000)
+        .toISOString()
+        .slice(0, 10),
+      status: 'validated' as const,
+      income: 1000,
+      expense: 200,
+      count: 2,
+    }));
+    const result = estimatePeriod(['2027-01-06', '2027-01-07'], today, days);
+    expect(result.days).toEqual([
+      { date: '2027-01-06', income: 1000, expense: 200 },
+    ]);
+    expect(result.skipped).toEqual(['2027-01-07']);
+    expect(result.income).toBe(1000);
   });
 });

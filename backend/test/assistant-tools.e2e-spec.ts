@@ -22,6 +22,7 @@ const ROUTES = [
   'reference',
   'forecast?date=2026-12-31',
   'documents?q=livraison',
+  `quantities?${period}`,
   `changes?${period}`,
 ].map((route) => `/api/assistant/tools/${route}`);
 
@@ -142,6 +143,12 @@ describe('outils de l’assistant', () => {
     expect(estimate.basedOn).toHaveLength(8);
     expect(estimate.basedOn).not.toContain(today);
     expect(estimate.income.median).toBeGreaterThan(0);
+    const week = (
+      await get('forecast?from=2026-12-31&to=2027-01-06').expect(200)
+    ).body;
+    expect(week.days.length + week.skipped.length).toBe(7);
+    expect(week.income).toBeGreaterThan(0);
+    await get('forecast?from=2026-12-01&to=2027-01-31').expect(400);
     await get('forecast').expect(400);
     await get('forecast?date=demain').expect(400);
   });
@@ -165,6 +172,9 @@ describe('outils de l’assistant', () => {
       totals: { income: number };
     };
     expect(rows.reduce((sum, r) => sum + r.income, 0)).toBe(totals.income);
+    // Les mêmes chiffres sont retenus pour être montrés dans la discussion.
+    const kept = app.get(ToolTokenStore, { strict: false }).take(token);
+    expect(kept.at(-1)!.totals).toEqual(totals);
   });
 
   it('coupe l’accès d’un compte désactivé', async () => {

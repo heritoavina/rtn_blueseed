@@ -1,28 +1,42 @@
 import { ref } from 'vue';
-import { askAssistant, type Turn } from '@/services/assistant';
+import { askAssistant, readConversation, type Turn } from '@/services/assistant';
 
 export function useAssistant() {
   const turns = ref<Turn[]>([]);
   const draft = ref('');
   const waiting = ref(false);
   const error = ref('');
+  const conversationId = ref<number | null>(null);
 
-  async function send() {
+  let running: AbortController | null = null;
+  const stop = () => running?.abort();
+
+  async function send(replace = false) {
     const message = draft.value.trim();
     if (!message || waiting.value) return;
-    const history = turns.value.slice(-20).map(({ role, text }) => ({ role, text }));
+    const replaced = replace ? turns.value.splice(-2) : [];
     turns.value.push({ role: 'user', text: message });
     draft.value = '';
     error.value = '';
     waiting.value = true;
+    const controller = new AbortController();
+    running = controller;
     try {
-      const { answer, sources } = await askAssistant(message, history);
-      turns.value.push({ role: 'assistant', text: answer, sources });
+      const reply = await askAssistant(message, conversationId.value, replace, controller.signal);
+      conversationId.value = reply.conversationId ?? conversationId.value;
+      turns.value.push({
+        role: 'assistant',
+        text: reply.answer,
+        sources: reply.sources,
+        data: reply.data ?? [],
+      });
     } catch (e) {
       // La question revient dans le champ : rien à retaper.
       turns.value.pop();
+      turns.value.push(...replaced);
       draft.value = message;
-      error.value = (e as Error).message;
+      // Arrêt demandé : ce n'est pas une panne.
+      error.value = controller.signal.aborted ? '' : (e as Error).message;
     } finally {
       waiting.value = false;
     }
@@ -37,9 +51,25 @@ export function useAssistant() {
   function retry() {
     const question = turns.value.at(-2);
     if (!question || waiting.value) return;
-    turns.value.splice(-2);
-    return ask(question.text);
+    draft.value = question.text;
+    return send(true);
   }
 
-  return { turns, draft, waiting, error, send, ask, retry };
+  function reset() {
+    conversationId.value = null;
+    turns.value = [];
+    error.value = '';
+  }
+
+  async function open(id: number) {
+    error.value = '';
+    try {
+      turns.value = await readConversation(id);
+      conversationId.value = id;
+    } catch (e) {
+      error.value = (e as Error).message;
+    }
+  }
+
+  return { turns, draft, waiting, error, conversationId, send, ask, retry, reset, open, stop };
 }

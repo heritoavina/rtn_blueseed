@@ -82,6 +82,7 @@ export class AskAssistantUseCase {
     const secret = process.env['ASSISTANT_WEBHOOK_SECRET'];
     if (!secret) return down();
 
+    const toolToken = this.tokens.issue(user.id);
     let body: { answer?: unknown; sources?: unknown };
     try {
       const response = await fetch(url, {
@@ -92,7 +93,7 @@ export class AskAssistantUseCase {
           ...question,
           role: user.role,
           today: this.clock.today(),
-          toolToken: this.tokens.issue(user.id),
+          toolToken,
         }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
@@ -102,9 +103,11 @@ export class AskAssistantUseCase {
       return down();
     }
     if (typeof body?.answer !== 'string') return down();
+    const data = this.tokens.take(toolToken);
     return {
       answer: body.answer,
       sources: Array.isArray(body.sources) ? body.sources.filter(isSource) : [],
+      ...(data.length ? { data } : {}),
     };
   }
 

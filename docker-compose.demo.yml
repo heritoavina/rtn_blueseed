@@ -1,0 +1,87 @@
+# Serveur de démo partagé : voir docs/deploiement-demo.md. Données fictives seulement.
+# Les images api et web sont construites en local puis envoyées (tools/deploy-demo.sh).
+name: quincaflow_demo
+
+x-logs: &logs
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: '3' }
+
+services:
+  postgres:
+    <<: *logs
+    image: postgres:17-alpine
+    mem_limit: 384m
+    environment:
+      POSTGRES_USER: rtn
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+      POSTGRES_DB: rtn
+      N8N_DB_PASSWORD: ${N8N_DB_PASSWORD:?à définir dans .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U rtn -d rtn']
+      interval: 5s
+      retries: 20
+
+  n8n:
+    <<: *logs
+    image: n8nio/n8n:2.50.21
+    mem_limit: 768m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?à définir dans .env}
+      GENERIC_TIMEZONE: Indian/Antananarivo
+      TZ: Indian/Antananarivo
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+    # Boucle locale du serveur seulement : on y accède par un tunnel SSH.
+    ports:
+      - '127.0.0.1:5678:5678'
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+  api:
+    <<: *logs
+    image: quincaflow_demo-api
+    build:
+      context: .
+      dockerfile: docker/production/api.Dockerfile
+    mem_limit: 512m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://rtn:${POSTGRES_PASSWORD}@postgres:5432/rtn
+      HOST: 0.0.0.0
+      PORT: 3000
+      COOKIE_SECURE: 'true'
+      ASSISTANT_WEBHOOK_URL: http://n8n:5678/webhook/rtn-assistant
+      ASSISTANT_WEBHOOK_SECRET: ${ASSISTANT_WEBHOOK_SECRET:?à définir dans .env}
+
+  web:
+    <<: *logs
+    image: quincaflow_demo-web
+    build:
+      context: .
+      dockerfile: docker/production/web.Dockerfile
+    mem_limit: 128m
+    depends_on:
+      - api
+    environment:
+      # HTTP simple : le HTTPS est fait par le nginx du serveur.
+      DOMAINE: ':80'
+    ports:
+      - '127.0.0.1:8095:80'
+
+volumes:
+  postgres_data:
+  n8n_data:
