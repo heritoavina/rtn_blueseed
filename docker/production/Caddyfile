@@ -14,6 +14,8 @@
 		# Une nouvelle version s'affiche au prochain chargement.
 		header /index.html Cache-Control no-cache
 		header / Cache-Control no-cache
+		# Adresses sans « # » : toute adresse inconnue rend l'application.
+		try_files {path} /index.html
 		file_server
 	}
 }

@@ -41,7 +41,7 @@ Le serveur est **partagé** avec d'autres démos (nginx, PostgreSQL 18, ports 30
 `~/rtn/.env` sur le serveur (droits 600), créé au premier déploiement : `POSTGRES_PASSWORD`, `N8N_DB_PASSWORD`, `N8N_ENCRYPTION_KEY`, `ASSISTANT_WEBHOOK_SECRET`. La clé Claude se saisit dans n8n, jamais ailleurs.
 
 ## n8n
-Pas d'accès public : `ssh -L 5678:127.0.0.1:5678 gasyrug-demo`, puis http://localhost:5678. Avant tout import, lire la version en place ([infra](infra.md#scénario-n8n)).
+https://n8n.blueseed-business.com (`docker/demo/nginx-n8n.conf`). Deux barrières : d'abord le mot de passe nginx (`/etc/nginx/n8n-demo.htpasswd`, copie dans `~/rtn-n8n-acces.txt` sur la machine du développeur), puis le compte n8n. Ne pas retirer la première tant que le compte propriétaire n'existe pas. `/webhook/` est fermé de l'extérieur : le serveur appelle n8n dans Docker. Avant tout import, lire la version en place ([infra](infra.md#scénario-n8n)).
 
 ## Retour arrière
 `sudo docker compose -f docker-compose.demo.yml down` (les données restent), retirer le site nginx `rtn.blueseed-business.com` puis recharger. Désinstaller Docker : `sudo apt-get remove docker.io docker-compose-v2`.
