@@ -1,3 +1,4 @@
+import { quantities } from '../entities/quantity-entity.js';
 import { Injectable } from '@nestjs/common';
 import { BusinessError } from '../../../common/errors/business-error.js';
 import { ClockService } from '../../../services/clock-service.js';
@@ -59,6 +60,10 @@ export class QueryRecordsUseCase {
     const groupBy = oneOf(query, 'groupBy', GROUPS) ?? 'day';
     const rows = await this.filtered(query);
     return { rows: groupTotals(rows, groupBy), totals: sumTotals(rows) };
+  }
+
+  async quantities(query: Query) {
+    return { rows: quantities(await this.filtered(query)) };
   }
 
   async compare(query: Query) {

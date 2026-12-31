@@ -3,12 +3,12 @@ title: Assistant IA
 when: avant de construire la discussion avec Claude
 tags: [assistant, ia, claude, confidentialité]
 covers: []
-reviewed: 2026-12-30
+reviewed: 2026-12-31
 ---
 
 # Assistant IA (Claude)
 
-État : seulement prévu, rien de construit.
+État : discussion et outils en place, sur données de démo. Suite : [plan C](plans/c-assistant-besoins.md).
 
 Une discussion intégrée à l'application pour interroger les comptes en français (ou en malgache, à tester).
 

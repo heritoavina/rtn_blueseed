@@ -32,9 +32,10 @@ Seuls `carte:check` (au commit), les tests (au push) et le contrôle des docs so
 | Toucher aux écrans | [frontend](docs/frontend.md), [design](docs/DESIGN.md) |
 | Kiri, PostgreSQL, n8n | [infra](docs/infra.md) |
 | Mettre en ligne, sauvegarder, restaurer | [mise en ligne](docs/deploiement.md) |
+| Accéder au serveur de démo, utiliser Docker là-bas | [serveur de démo](docs/deploiement-demo.md) |
 | Comprendre le besoin | [README](README.md), [design](docs/DESIGN.md), [assistant IA](docs/ASSISTANT_IA.md) |
 | Nom, couleurs, logo | [marque](docs/brand.md) |
-| Construire la suite | [plan 0](docs/plans/0-socle-commun.md), [application](docs/plans/a-application.md), [assistant](docs/plans/b-assistant.md) |
+| Construire la suite | [plan 0](docs/plans/0-socle-commun.md), [application](docs/plans/a-application.md), [assistant](docs/plans/b-assistant.md), [besoins de l’assistant](docs/plans/c-assistant-besoins.md) |
 | Savoir ce qui est décidé ou en attente | [questions](docs/questions.md) |
 | Connaître les bugs et l'avancement | [journal](docs/journal-stabilisation.md) |
 

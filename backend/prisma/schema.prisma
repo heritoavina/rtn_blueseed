@@ -75,3 +75,26 @@ model OperationHistory {
 
   @@index([journalDate])
 }
+
+/// Conversation avec l'assistant : visible et supprimable par son auteur seulement.
+model Conversation {
+  id        Int           @id @default(autoincrement())
+  userId    Int
+  title     String
+  updatedAt BigInt
+  messages  ChatMessage[]
+
+  @@index([userId])
+}
+
+model ChatMessage {
+  id             Int          @id @default(autoincrement())
+  conversationId Int
+  role           String
+  text           String
+  sources        Json?
+  data           Json?
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+}

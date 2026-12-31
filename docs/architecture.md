@@ -3,7 +3,7 @@ title: Architecture
 when: avant d’ajouter un domaine, une page, un rôle ou un cas d’usage
 tags: [architecture, arborescence, domaine, couches]
 covers: [backend/src/app/**, backend/src/domains/*/*-module.ts, frontend/src/router/**]
-reviewed: 2026-12-30
+reviewed: 2026-12-31
 ---
 
 # Architecture

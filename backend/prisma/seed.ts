@@ -54,6 +54,8 @@ export async function seedTestDatabase() {
     );
   }
   await db.orm.public.Session.where((s) => s.userId.gt(0)).deleteAll();
+  await db.orm.public.ChatMessage.where((m) => m.id.gt(0)).deleteAll();
+  await db.orm.public.Conversation.where((c) => c.id.gt(0)).deleteAll();
   await db.orm.public.OperationHistory.where((h) => h.id.gt(0)).deleteAll();
   await db.orm.public.Operation.where((o) => o.id.gt(0)).deleteAll();
   await db.orm.public.Journal.where((j) => j.version.gte(0)).deleteAll();

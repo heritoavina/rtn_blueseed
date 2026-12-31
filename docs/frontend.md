@@ -19,6 +19,8 @@ reviewed: 2026-12-31
 - Tailwind avec le préfixe `tw:`.
 - Seule la réponse de l'assistant est rendue en HTML (`markdown-it`, HTML, liens et images désactivés) : ne pas les réactiver, les libellés saisis peuvent se retrouver dans la réponse.
 
+- Fenêtre de l'assistant : `components/assistant/` (discussion et liste des conversations) ; la conversation en cours est tenue par `composables/useAssistant.ts`. Les boîtes de dialogue ouvertes depuis la fenêtre passent `z-index: 7000`. `DataBlocks.vue` montre les chiffres du serveur (cartes, barres, tableau triable, CSV). Dictée : `composables/useDictation.ts` (service vocal du navigateur, la voix sort de la machine).
+
 ## Date choisie
 Elle vit dans l'adresse (`?date=`, ou `/journal/<date>`). `components/DayNav.vue`, dans la barre du haut, la change.
 

@@ -1,3 +1,6 @@
+import { ToolDataInterceptor } from './tool-data-interceptor.js';
+import { ConversationRepositoryPrisma } from './conversation-repository-prisma.js';
+import { ConverseUseCase } from './use-case/converse.js';
 import { Module } from '@nestjs/common';
 import { CategoryRepositoryPrisma } from '../category/category-repository-prisma.js';
 import { ReportModule } from '../report/report-module.js';
@@ -20,7 +23,10 @@ import { ReadReferenceUseCase } from './use-case/read-reference.js';
     UserRepositoryPrisma,
     ToolTokenGuard,
     ToolTokenStore,
+    ToolDataInterceptor,
     AskAssistantUseCase,
+    ConversationRepositoryPrisma,
+    ConverseUseCase,
     EstimateDayUseCase,
     FindAnomaliesUseCase,
     QueryRecordsUseCase,

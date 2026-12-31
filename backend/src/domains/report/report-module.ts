@@ -21,6 +21,6 @@ import { ListOperationsUseCase } from './use-case/list-operations.js';
     ListDaysUseCase,
     ListOperationsUseCase,
   ],
-  exports: [ReportRepositoryPrisma],
+  exports: [ReportRepositoryPrisma, ListChangesUseCase],
 })
 export class ReportModule {}

@@ -20,7 +20,7 @@ export interface Totals {
   count: number;
 }
 
-export type GroupBy = 'day' | 'week' | 'month' | 'category' | 'direction';
+export type GroupBy = 'day' | 'week' | 'month' | 'category' | 'direction' | 'author';
 export type OperationRow = Operation & { date: string; createdBy: string };
 export type DayRow = Totals & {
   date: string;
@@ -90,6 +90,7 @@ const KEYS: Record<GroupBy, (row: OperationRow) => string> = {
   month: (r) => r.date.slice(0, 7),
   category: (r) => r.categoryId,
   direction: (r) => r.direction,
+  author: (r) => r.createdBy,
 };
 
 export function groupBy<T>(rows: T[], keyOf: (row: T) => string) {
