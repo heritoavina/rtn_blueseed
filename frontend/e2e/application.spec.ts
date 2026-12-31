@@ -9,7 +9,7 @@ test.beforeEach(() => {
 });
 
 async function connecter(page: Page, identifiant: string) {
-  await page.goto('/#/login');
+  await page.goto('/login');
   await page.getByLabel('Identifiant').fill(identifiant);
   await page.getByLabel('Mot de passe').fill('test-rtn-2026');
   await page.getByRole('button', { name: 'Se connecter' }).click();
@@ -37,7 +37,7 @@ test('A3 le tableau de bord suit une saisie faite ailleurs', async ({ page, brow
 
   const autre = await (await browser.newContext()).newPage();
   await connecter(autre, 'admin');
-  await autre.goto('/#/categories/depenses');
+  await autre.goto('/categories/depenses');
   await autre.getByRole('button', { name: 'Ajouter une ligne' }).click();
   const ligne = autre.locator('table.lines tbody tr:not([data-id])');
   await ligne.getByLabel('Libellé').fill('Essence');
@@ -50,13 +50,13 @@ test('A3 le tableau de bord suit une saisie faite ailleurs', async ({ page, brow
 
 test('A4 calendrier, historique et comparaison en lecture seule', async ({ page }) => {
   await connecter(page, 'dev');
-  await page.goto('/#/calendar');
+  await page.goto('/calendar');
   await expect(page.getByTestId('day-today')).toContainText('Brouillon');
   const mois = await page.getByTestId('month').innerText();
   await page.getByRole('button', { name: 'Mois précédent' }).click();
   await expect(page.getByTestId('month')).not.toHaveText(mois);
 
-  await page.goto('/#/history');
+  await page.goto('/history');
   const cases = page.getByRole('checkbox');
   await cases.nth(0).click();
   await cases.nth(1).click();
@@ -66,7 +66,7 @@ test('A4 calendrier, historique et comparaison en lecture seule', async ({ page 
 
 test('A5 une rubrique liste ses lignes : numéro, libellé, montant', async ({ page }) => {
   await connecter(page, 'agent');
-  await page.goto('/#/categories/depenses');
+  await page.goto('/categories/depenses');
   for (const name of ['N°', 'Libellé', 'Quantité', 'Unité', 'Sens', 'Montant (Ar)']) {
     await expect(page.locator('table.lines').getByRole('columnheader', { name })).toBeVisible();
   }
@@ -75,7 +75,7 @@ test('A5 une rubrique liste ses lignes : numéro, libellé, montant', async ({ p
 
 test('A5 la date se choisit sur une rubrique', async ({ page }) => {
   await connecter(page, 'agent');
-  await page.goto('/#/categories/vente-tsena');
+  await page.goto('/categories/vente-tsena');
   await expect(page.getByRole('button', { name: 'Ajouter une ligne' })).toBeVisible();
   // Un clic sur le texte, loin de l'icône, ouvre le calendrier.
   await page
@@ -93,7 +93,7 @@ test('A5 la date se choisit sur une rubrique', async ({ page }) => {
 
 test('A6 export CSV du jour', async ({ page }) => {
   await connecter(page, 'agent');
-  await page.goto('/#/journal');
+  await page.goto('/journal');
   const attente = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Exporter en CSV' }).click();
   const texte = await readFile(await (await attente).path(), 'utf8');
@@ -107,7 +107,7 @@ test('A6 une cellule piégée est neutralisée, les accents conservés', () => {
 
 test('A7 créer et désactiver un compte', async ({ page }) => {
   await connecter(page, 'admin');
-  await page.goto('/#/admin/users');
+  await page.goto('/admin/users');
   await page.getByRole('button', { name: 'Nouveau compte' }).click();
   await page.getByLabel('Identifiant').fill('nirina');
   await page.getByRole('button', { name: 'Créer le compte' }).click();
@@ -121,7 +121,7 @@ test('A7 créer et désactiver un compte', async ({ page }) => {
 
 test('A11 récapitulation d’une période et export', async ({ page }) => {
   await connecter(page, 'agent');
-  await page.goto('/#/history/recap');
+  await page.goto('/history/recap');
   await expect(page.getByRole('cell', { name: 'Vente Tsena' })).toBeVisible();
   const attente = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Exporter en CSV' }).click();
@@ -130,7 +130,7 @@ test('A11 récapitulation d’une période et export', async ({ page }) => {
 });
 
 test('A12 l’œil montre puis masque le mot de passe', async ({ page }) => {
-  await page.goto('/#/login');
+  await page.goto('/login');
   const champ = page.getByLabel('Mot de passe');
   await champ.fill('secret');
   await expect(champ).toHaveAttribute('type', 'password');
@@ -179,7 +179,7 @@ test('A15 un admin redonne un mot de passe oublié', async ({ page, browser }) =
   await expect(page.getByRole('button', { name: 'Nouveau mot de passe pour dev' })).toHaveCount(0);
 
   const autre = await (await browser.newContext()).newPage();
-  await autre.goto('/#/login');
+  await autre.goto('/login');
   await autre.getByLabel('Identifiant').fill('agent');
   await autre.getByLabel('Mot de passe').fill(provisoire);
   await autre.getByRole('button', { name: 'Se connecter' }).click();
@@ -209,7 +209,7 @@ test('A16 l’historique est dans le menu et montre qui a modifié quoi', async 
   ]);
   await expect(page.getByRole('link', { name: 'Modifications' })).toHaveCount(0);
 
-  await page.goto('/#/categories/depenses');
+  await page.goto('/categories/depenses');
   const ligne = page.locator('table.lines tbody tr[data-id]').first();
   await ligne.getByLabel('Montant').fill('777');
   await ligne.getByLabel('Montant').press('Tab');

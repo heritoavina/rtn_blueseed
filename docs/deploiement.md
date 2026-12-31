@@ -3,7 +3,7 @@ title: Mise en ligne
 when: pour installer, mettre à jour, sauvegarder ou restaurer le site en ligne
 tags: [déploiement, production, https, sauvegarde, restauration, serveur, domaine]
 covers: [docker-compose.prod.yml, docker/production/**, .env.prod.example]
-reviewed: 2026-12-30
+reviewed: 2026-12-31
 ---
 
 # Mise en ligne

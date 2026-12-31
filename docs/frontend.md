@@ -21,6 +21,8 @@ reviewed: 2026-12-31
 
 - Fenêtre de l'assistant : `components/assistant/` (discussion et liste des conversations) ; la conversation en cours est tenue par `composables/useAssistant.ts`. Les boîtes de dialogue ouvertes depuis la fenêtre passent `z-index: 7000`. `DataBlocks.vue` montre les chiffres du serveur (cartes, barres, tableau triable, CSV). Dictée : `composables/useDictation.ts` (service vocal du navigateur, la voix sort de la machine).
 
+- Adresses sans « # » (`vueRouterMode: 'history'`) : tout serveur web doit rendre `index.html` pour une adresse inconnue (`docker/app/nginx.conf`, `docker/production/Caddyfile`).
+
 ## Date choisie
 Elle vit dans l'adresse (`?date=`, ou `/journal/<date>`). `components/DayNav.vue`, dans la barre du haut, la change.
 

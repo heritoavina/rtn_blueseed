@@ -33,7 +33,7 @@ export async function api<T>(
     // Plusieurs requêtes peuvent être refusées ensemble : un seul rechargement.
     if (!leaving) {
       leaving = true;
-      window.history.replaceState(null, '', '#/login');
+      window.history.replaceState(null, '', '/login');
       window.location.reload();
     }
   }

@@ -31,7 +31,7 @@ test.beforeEach(() => {
 });
 
 async function connecter(page: Page, identifiant: string, motDePasse = MOT_DE_PASSE) {
-  await page.goto('/#/login');
+  await page.goto('/login');
   await page.getByLabel('Identifiant').fill(identifiant);
   await page.getByLabel('Mot de passe').fill(motDePasse);
   await page.getByRole('button', { name: 'Se connecter' }).click();
@@ -52,9 +52,9 @@ async function deconnecter(page: Page) {
 async function ouvrirVentes(page: Page) {
   await connecter(page, 'agent');
   await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
-  await page.goto('/#/journal');
+  await page.goto('/journal');
   await page.getByRole('button', { name: 'Nouvelle journée' }).click();
-  await page.goto('/#/categories/vente-tsena');
+  await page.goto('/categories/vente-tsena');
 }
 
 const ajouter = (page: Page) => page.getByRole('button', { name: 'Ajouter une ligne' });
@@ -87,7 +87,7 @@ test('P1 connexion, rechargement, déconnexion', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await deconnecter(page);
   await expect(page).toHaveURL(/login/);
-  await page.goto('/#/journal');
+  await page.goto('/journal');
   await expect(page).toHaveURL(/login/);
 });
 
@@ -114,12 +114,12 @@ test('P3 valider rend la journée non modifiable', async ({ page }) => {
   await ouvrirVentes(page);
   await saisir(page, 'Riz', '1000');
   await libelles(page).toEqual(['Riz']);
-  await page.goto('/#/journal');
+  await page.goto('/journal');
   await page.getByRole('button', { name: 'Valider la journée' }).click();
   await expect(page.getByRole('dialog')).toContainText('irréversible');
   await page.getByRole('button', { name: 'Valider définitivement' }).click();
   await expect(page.getByText('Validée', { exact: true })).toBeVisible();
-  await page.goto('/#/categories/vente-tsena');
+  await page.goto('/categories/vente-tsena');
   await expect(page.getByRole('cell', { name: 'Riz', exact: true })).toBeVisible();
   await expect(page.getByLabel('Libellé', { exact: true })).toHaveCount(0);
   await expect(page.getByLabel('Supprimer Riz')).toHaveCount(0);
@@ -130,7 +130,7 @@ test('P4 un autre écran voit la saisie en temps réel', async ({ page, browser 
   const autre = await (await browser.newContext()).newPage();
   await connecter(autre, 'admin');
   await expect(autre.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
-  await autre.goto('/#/categories/vente-tsena');
+  await autre.goto('/categories/vente-tsena');
   await expect(ajouter(autre)).toBeVisible();
   await saisir(page, 'Riz', '1000');
   await libelles(autre).toEqual(['Riz']);
@@ -141,14 +141,14 @@ test('P5 droits : agent et développeur', async ({ page }) => {
   await connecter(page, 'agent');
   await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
   await expect(page.getByText('Utilisateurs')).toHaveCount(0);
-  await page.goto('/#/admin/users');
+  await page.goto('/admin/users');
   await expect(page).not.toHaveURL(/admin/);
   await deconnecter(page);
   await connecter(page, 'dev');
   await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
-  await page.goto('/#/admin/users');
+  await page.goto('/admin/users');
   await expect(page.getByRole('heading', { name: 'Utilisateurs' })).toBeVisible();
-  await page.goto('/#/journal');
+  await page.goto('/journal');
   await expect(page.getByText('Aucune journée')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Nouvelle journée' })).toHaveCount(0);
 });
@@ -212,14 +212,14 @@ test('P10 un changement pendant l’ouverture de la page n’est pas perdu', asy
     await new Promise((r) => setTimeout(r, 8000));
     await route.continue();
   });
-  await page.goto('/#/categories/vente-tsena');
+  await page.goto('/categories/vente-tsena');
   await expect(page.locator('table.lines')).toBeVisible();
   await expect(page.getByText('Brouillon')).toHaveCount(0);
 
   const autre = await (await browser.newContext()).newPage();
   await connecter(autre, 'admin');
   await expect(autre.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
-  await autre.goto('/#/journal');
+  await autre.goto('/journal');
   await autre.getByRole('button', { name: 'Nouvelle journée' }).click();
   await expect(autre.getByRole('button', { name: 'Valider la journée' })).toBeVisible();
 
@@ -257,7 +257,7 @@ test('P11 les rubriques d’une date passée montrent les lignes de cette date',
   );
   await connecter(page, 'agent');
   await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
-  await page.goto('/#/journal/2020-01-01');
+  await page.goto('/journal/2020-01-01');
   await page.getByRole('link', { name: /Vente Tsena\s*1/ }).click();
   await expect(page.getByText('Ancienne vente')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Choisir la date, 01/01/2020' })).toBeVisible();
@@ -276,7 +276,7 @@ test('P12 le temps réel reprend après un redémarrage du serveur', async ({ pa
   const autre = await (await browser.newContext()).newPage();
   await connecter(autre, 'admin');
   await expect(autre.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
-  await autre.goto('/#/categories/vente-tsena');
+  await autre.goto('/categories/vente-tsena');
   await saisir(autre, 'Après coupure', '1000');
   await libelles(page).toEqual(['Après coupure']);
   await autre.context().close();
@@ -299,7 +299,7 @@ test('P13 une réponse en retard n’efface pas une saisie récente', async ({ p
   const autre = await (await browser.newContext()).newPage();
   await connecter(autre, 'admin');
   await expect(autre.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
-  await autre.goto('/#/categories/vente-tsena');
+  await autre.goto('/categories/vente-tsena');
   await saisir(autre, 'Huile', '2000');
   await expect.poll(() => retenue).toBe(true);
   await saisir(page, 'Sucre', '3000');
@@ -311,7 +311,7 @@ test('P13 une réponse en retard n’efface pas une saisie récente', async ({ p
 test('P14 le tableau d’une rubrique est là avant la création de la journée', async ({ page }) => {
   await connecter(page, 'agent');
   await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
-  await page.goto('/#/categories/vente-tsena');
+  await page.goto('/categories/vente-tsena');
   await expect(page.locator('table.lines')).toBeVisible();
   // La première ligne crée la journée.
   await saisir(page, 'Riz', '1000');
@@ -322,14 +322,14 @@ test('P14 le tableau d’une rubrique est là avant la création de la journée'
 test('P15 un développeur voit le tableau sans pouvoir saisir', async ({ page }) => {
   await connecter(page, 'dev');
   await expect(page.getByRole('button', { name: /^Mon compte/ })).toBeVisible();
-  await page.goto('/#/categories/vente-tsena');
+  await page.goto('/categories/vente-tsena');
   await expect(page.locator('table.lines')).toBeVisible();
   await expect(ajouter(page)).toHaveCount(0);
 });
 
 test('P16 une sortie se soustrait du total, jamais l’inverse', async ({ page }) => {
   await ouvrirVentes(page);
-  await page.goto('/#/categories/vola-autre');
+  await page.goto('/categories/vola-autre');
   for (const [libelle, montant, sens] of [
     ['Riz', '1000', '+ Entrée'],
     ['Remboursement', '300', '− Sortie'],
@@ -344,7 +344,7 @@ test('P16 une sortie se soustrait du total, jamais l’inverse', async ({ page }
   await libelles(page).toEqual(['Riz', 'Remboursement']);
   await expect(page.getByText(/^Total/)).toHaveText(/700 Ar/);
 
-  await page.goto('/#/');
+  await page.goto('/');
   await expect(page.getByRole('region', { name: 'Vola autre' }).locator('tfoot')).toHaveText(
     /\+700/,
   );
@@ -386,14 +386,14 @@ test('P17 l’état d’enregistrement d’une ligne est visible, avec quantité
   await page.reload();
   await expect(lignes(page).first().getByLabel('Quantité')).toHaveValue('2,5');
   await expect(lignes(page).first().getByLabel('Unité')).toHaveValue('sac');
-  await page.goto('/#/categories/depenses');
+  await page.goto('/categories/depenses');
   await expect(page.getByRole('columnheader', { name: 'Montant (Ar)' })).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Quantité' })).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'Unité' })).toBeVisible();
 });
 
 test('P18 Entrée passe de l’identifiant au mot de passe, puis connecte', async ({ page }) => {
-  await page.goto('/#/login');
+  await page.goto('/login');
   await page.getByLabel('Identifiant').fill('agent');
   await page.getByLabel('Identifiant').press('Enter');
   await expect(page.getByLabel('Mot de passe')).toBeFocused();
@@ -438,7 +438,7 @@ test('P19 l’unité et le sens se choisissent dans une liste, à la souris ou a
   await libelles(page).toEqual(['Ciment']);
 
   // Rubrique à choix : le sens est demandé avant d'enregistrer.
-  await page.goto('/#/categories/arrivage');
+  await page.goto('/categories/arrivage');
   await ajouter(page).click();
   await ligne.getByLabel('Libellé').fill('Camion');
   await ligne.getByLabel('Montant').fill('7000');
@@ -471,7 +471,7 @@ test('P20 la carte du jour additionne toutes les rubriques, selon le sens choisi
       });
     }
   });
-  await page.goto('/#/');
+  await page.goto('/');
   const carte = page.getByRole('region', { name: 'Solde de la journée' });
   await expect(carte.locator('tbody tr')).toHaveCount(11);
   const ligne = (nom: RegExp) => carte.getByRole('row', { name: nom });
@@ -488,7 +488,7 @@ test('P21 du tableau de bord à la rubrique, puis au total de la journée, en ga
   await ouvrirVentes(page);
   await saisir(page, 'Riz', '1000');
   await libelles(page).toEqual(['Riz']);
-  await page.goto('/#/');
+  await page.goto('/');
   // Une ligne de la première carte, puis l'en-tête d'une carte.
   const carte = page.getByRole('region', { name: 'Solde de la journée' });
   await carte.getByRole('link', { name: 'Dépenses' }).click();

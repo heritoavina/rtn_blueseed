@@ -43,6 +43,10 @@ services:
       GENERIC_TIMEZONE: Indian/Antananarivo
       TZ: Indian/Antananarivo
       N8N_DIAGNOSTICS_ENABLED: 'false'
+      # Derrière le nginx du serveur.
+      N8N_HOST: n8n.blueseed-business.com
+      N8N_EDITOR_BASE_URL: https://n8n.blueseed-business.com/
+      N8N_PROXY_HOPS: '1'
     # Boucle locale du serveur seulement : on y accède par un tunnel SSH.
     ports:
       - '127.0.0.1:5678:5678'
