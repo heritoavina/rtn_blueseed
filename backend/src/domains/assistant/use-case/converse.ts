@@ -4,6 +4,8 @@ import { ClockService } from '../../../services/clock-service.js';
 import type { User } from '../../user/entities/user-entity.js';
 import { ConversationRepositoryPrisma } from '../conversation-repository-prisma.js';
 import { AskAssistantUseCase } from './ask-assistant.js';
+import { eveningDate } from '../entities/evening-entity.js';
+import { EveningReportUseCase } from './evening-report.js';
 
 const HISTORY = 20;
 const MAX_TEXT = 8000;
@@ -20,6 +22,7 @@ export class ConverseUseCase {
     private readonly ask: AskAssistantUseCase,
     private readonly conversations: ConversationRepositoryPrisma,
     private readonly clock: ClockService,
+    private readonly evening: EveningReportUseCase,
   ) {}
 
   async exec(
@@ -45,16 +48,23 @@ export class ConverseUseCase {
       { message: body['message'], history },
       user,
     );
-    if (stopped()) return { ...reply, conversationId };
+    const date = eveningDate(body['message'] as string, this.clock.today());
+    const data = date
+      ? await this.evening.exec(date, user.role)
+      : 'data' in reply
+        ? reply.data
+        : undefined;
+    const answered = { ...reply, ...(data ? { data } : {}) };
+    if (stopped()) return { ...answered, conversationId };
     const id = await this.conversations.append({
       userId: user.id,
       conversationId,
       question: (body['message'] as string).trim(),
-      ...reply,
+      ...answered,
       replace,
       at: this.clock.now(),
     });
-    return { ...reply, conversationId: id };
+    return { ...answered, conversationId: id };
   }
 
   list(userId: number, search: unknown) {

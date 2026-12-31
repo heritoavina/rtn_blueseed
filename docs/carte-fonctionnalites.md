@@ -72,6 +72,7 @@ graph LR
   outils["✅ 11 outils en lecture seule, dont estimation (jour ou période), quantités et modifications (admin), jeton 5 min"] --> discussion["✅ Point de discussion, 20 par minute"]
   discussion --> n8n["🟡 n8n branché sur Claude, réponses à vérifier"]
   discussion --> fenetre["✅ Fenêtre de discussion, réponses mises en forme, volet à droite, questions toutes prêtes, copier, réessayer, sources"]
+  fenetre --> cartes["✅ Cartes par type, point du soir toujours complet, questions proposées"]
   discussion --> conversations["✅ Conversations gardées : liste, recherche, renommer, supprimer"]
   fenetre --> chiffres["✅ Cartes de totaux, barres, tableau triable, CSV, largeur réglable, impression"]
   fenetre --> saisie["✅ Arrêter une question, dictée"]

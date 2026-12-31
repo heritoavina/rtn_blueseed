@@ -29,8 +29,14 @@
         @keydown.left.prevent="resize(width + 40)"
         @keydown.right.prevent="resize(width - 40)"
       />
-      <q-card-section class="row items-center q-py-sm bg-primary text-white">
-        <div class="col text-subtitle1">Assistant</div>
+      <q-card-section class="entete row items-center no-wrap q-py-sm q-px-sm">
+        <span class="avatar entete-avatar" aria-hidden="true">
+          <q-icon name="auto_awesome" />
+        </span>
+        <div class="col q-pl-sm">
+          <div class="text-weight-bold">{{ listing ? 'Mes conversations' : 'Assistant' }}</div>
+          <div class="sous-titre">Sur votre cahier · lecture seule</div>
+        </div>
         <q-btn
           flat
           dense
@@ -79,70 +85,126 @@
 
       <div v-if="listing" class="col scroll">
         <ConversationList @open="show" @deleted="forget" />
+        <div class="q-pa-sm">
+          <q-btn
+            unelevated
+            no-caps
+            color="primary"
+            class="full-width"
+            icon="add_comment"
+            label="Nouvelle conversation"
+            @click="newChat"
+          />
+        </div>
       </div>
 
-      <q-card-section v-show="!listing" ref="thread" class="col scroll" aria-live="polite">
-        <template v-if="!turns.length">
-          <p class="text-grey-7">Posez une question sur le cahier.</p>
-          <q-chip v-for="q in SUGGESTIONS" :key="q.label" clickable @click="ask(q.question)">
-            {{ q.label }}
-          </q-chip>
+      <q-card-section v-show="!listing" ref="thread" class="col scroll fil" aria-live="polite">
+        <div v-if="!turns.length" class="accueil column no-wrap">
+          <div class="text-center q-mt-md">
+            <span class="avatar grand" aria-hidden="true"><q-icon name="auto_awesome" /></span>
+            <div class="bonjour">Bonjour, que voulez-vous savoir ?</div>
+            <div class="discret">Posez une question sur le cahier. Je ne modifie jamais rien.</div>
+          </div>
+          <div class="tuiles">
+            <button
+              v-for="q in SUGGESTIONS"
+              :key="q.label"
+              type="button"
+              class="tuile"
+              @click="ask(q.question)"
+            >
+              <q-icon :name="q.icon" size="20px" color="primary" />
+              <span class="text-weight-bold">{{ q.label }}</span>
+              <span class="discret">{{ q.hint }}</span>
+            </button>
+          </div>
+        </div>
+
+        <template v-for="(turn, i) in turns" :key="i">
+          <div v-if="turn.role === 'user'" class="moi">
+            <span class="tw:sr-only">Vous :</span>
+            <div class="bulle">{{ turn.text }}</div>
+            <time v-if="turn.at">{{ formatTime(turn.at) }}</time>
+          </div>
+          <div v-else class="lui">
+            <span class="avatar petit" aria-hidden="true"><q-icon name="auto_awesome" /></span>
+            <div class="colonne">
+              <span class="tw:sr-only">Assistant :</span>
+              <!-- eslint-disable-next-line vue/no-v-html -- markdown-it échappe tout HTML -->
+              <div class="bulle reponse" v-html="md.render(turn.text)" />
+              <DataBlocks v-if="turn.data?.length" :blocks="turn.data" />
+              <div v-if="turn.sources?.length" class="sources">
+                <span class="discret">Sources</span>
+                <span v-for="(s, j) in turn.sources" :key="j" class="source">
+                  <q-icon name="event" size="14px" />
+                  <router-link v-if="s.period && DATE.test(s.period)" :to="`/journal/${s.period}`">
+                    Journée du {{ formatDate(s.period) }}
+                  </router-link>
+                  <template v-else>
+                    {{ TOOLS[s.tool] ?? s.tool }}{{ s.period ? `, ${s.period}` : '' }}
+                  </template>
+                </span>
+              </div>
+              <div v-if="i === turns.length - 1 && !waiting" class="suites">
+                <button
+                  v-for="q in followUps(turn)"
+                  :key="q.label"
+                  type="button"
+                  class="suite"
+                  @click="ask(q.question)"
+                >
+                  {{ q.label }}
+                </button>
+              </div>
+              <div class="actions">
+                <q-btn
+                  flat
+                  dense
+                  no-caps
+                  size="sm"
+                  icon="content_copy"
+                  label="Copier"
+                  aria-label="Copier la réponse"
+                  @click="copyToClipboard(turn.text)"
+                />
+                <q-btn
+                  v-if="i === turns.length - 1 && !waiting"
+                  flat
+                  dense
+                  no-caps
+                  size="sm"
+                  icon="refresh"
+                  label="Réessayer"
+                  aria-label="Réessayer"
+                  @click="retry"
+                />
+                <time v-if="turn.at">{{ formatTime(turn.at) }}</time>
+              </div>
+            </div>
+          </div>
         </template>
-        <div v-for="(turn, i) in turns" :key="i" class="q-mb-md">
-          <div class="text-caption text-grey-7">
-            {{ turn.role === 'user' ? 'Vous' : 'Assistant' }}
+
+        <div v-if="waiting" class="lui">
+          <span class="avatar petit" aria-hidden="true"><q-icon name="auto_awesome" /></span>
+          <div class="bulle row items-center no-wrap q-gutter-x-sm">
+            <q-spinner-dots size="2em" color="primary" />
+            <span class="discret">Lecture du cahier…</span>
+            <q-btn flat dense no-caps color="negative" icon="stop" label="Arrêter" @click="stop" />
           </div>
-          <!-- eslint-disable-next-line vue/no-v-html -- markdown-it échappe tout HTML -->
-          <div v-if="turn.role === 'assistant'" class="reponse" v-html="md.render(turn.text)" />
-          <div v-else style="white-space: pre-wrap">{{ turn.text }}</div>
-          <DataBlocks v-if="turn.data?.length" :blocks="turn.data" />
-          <div v-for="(s, j) in turn.sources" :key="j" class="text-caption text-grey-7">
-            Source : {{ TOOLS[s.tool] ?? s.tool
-            }}<template v-if="s.period"
-              >,
-              <router-link v-if="DATE.test(s.period)" :to="`/journal/${s.period}`">
-                journée du {{ s.period.split('-').reverse().join('/') }}
-              </router-link>
-              <template v-else>{{ s.period }}</template>
-            </template>
-          </div>
-          <template v-if="turn.role === 'assistant'">
-            <q-btn
-              flat
-              dense
-              round
-              size="sm"
-              icon="content_copy"
-              aria-label="Copier la réponse"
-              @click="copyToClipboard(turn.text)"
-            />
-            <q-btn
-              v-if="i === turns.length - 1 && !waiting"
-              flat
-              dense
-              round
-              size="sm"
-              icon="refresh"
-              aria-label="Réessayer"
-              @click="retry"
-            />
-          </template>
         </div>
-        <div v-if="waiting" class="row items-center q-gutter-sm">
-          <q-spinner-dots size="2em" />
-          <q-btn flat dense no-caps icon="stop" label="Arrêter" @click="stop" />
-        </div>
-        <p v-if="error" class="text-negative" role="alert">{{ error }}</p>
+        <p v-if="error" class="text-negative q-mt-sm" role="alert">{{ error }}</p>
       </q-card-section>
 
-      <q-form v-show="!listing" class="row items-end no-wrap q-pa-sm" @submit="send()">
+      <q-form v-show="!listing" class="pied row items-end no-wrap q-pa-sm" @submit="send()">
         <q-input
           v-model="draft"
           class="col"
           dense
+          rounded
           outlined
           autogrow
-          label="Votre question"
+          aria-label="Votre question"
+          placeholder="Posez votre question…"
           maxlength="1000"
           @keydown.enter.exact.prevent="send()"
         />
@@ -151,12 +213,20 @@
           flat
           round
           :icon="dictation.listening.value ? 'mic_off' : 'mic'"
-          :color="dictation.listening.value ? 'negative' : undefined"
+          :color="dictation.listening.value ? 'negative' : 'primary'"
           :aria-label="dictation.listening.value ? 'Arrêter la dictée' : 'Dicter la question'"
           title="La voix est traitée par le service du navigateur"
           @click="dictation.toggle"
         />
-        <q-btn flat round type="submit" icon="send" aria-label="Envoyer" :disable="waiting" />
+        <q-btn
+          unelevated
+          round
+          color="primary"
+          type="submit"
+          icon="send"
+          aria-label="Envoyer"
+          :disable="waiting"
+        />
       </q-form>
     </q-card>
   </div>
@@ -170,16 +240,70 @@ import ConversationList from './ConversationList.vue';
 import DataBlocks from './DataBlocks.vue';
 import { useAssistant } from '@/composables/useAssistant';
 import { useDictation } from '@/composables/useDictation';
+import type { Turn } from '@/services/assistant';
+import { addDays, formatDate, formatTime } from '@/utils/format';
 
 const SUGGESTIONS = [
   {
     label: 'Point du soir',
+    hint: 'Totaux et ce qui cloche',
+    icon: 'auto_awesome',
     question: 'Fais le point du soir d’aujourd’hui : totaux et ce qui cloche.',
   },
-  { label: 'Aujourd’hui', question: 'Que s’est-il passé aujourd’hui ?' },
-  { label: 'Cette semaine', question: 'Résume cette semaine et compare-la à la précédente.' },
-  { label: 'Anomalies', question: 'Y a-t-il des anomalies ce mois-ci ?' },
+  {
+    label: 'Aujourd’hui',
+    hint: 'Les lignes de la journée',
+    icon: 'today',
+    question: 'Que s’est-il passé aujourd’hui ?',
+  },
+  {
+    label: 'Cette semaine',
+    hint: 'Comparée à la précédente',
+    icon: 'history',
+    question: 'Résume cette semaine et compare-la à la précédente.',
+  },
+  {
+    label: 'Anomalies',
+    hint: 'Doublons, oublis, montants',
+    icon: 'warning_amber',
+    question: 'Y a-t-il des anomalies ce mois-ci ?',
+  },
 ];
+
+type FollowUp = { label: string; question: string };
+const WEEK: FollowUp = {
+  label: 'Et la semaine ?',
+  question: 'Résume cette semaine et compare-la à la précédente.',
+};
+const TOMORROW: FollowUp = {
+  label: 'Estimation de demain',
+  question: 'Quelle est l’estimation pour demain ?',
+};
+
+const before = (date: string) => formatDate(addDays(date, -1));
+
+/** Questions proposées : liste fixe choisie d'après les cartes de la réponse, jamais par le modèle. */
+function followUps(turn: Turn): FollowUp[] {
+  const blocks = turn.data ?? [];
+  const day = blocks.find((b) => b.kind === 'day');
+  const deleted = blocks.some((b) => b.checks?.some((c) => c.level === 'bad'));
+  const found: FollowUp[] = [];
+  if (deleted) {
+    found.push({
+      label: 'Qui a supprimé la ligne ?',
+      question: 'Qui a modifié ou supprimé des lignes, et quand ?',
+    });
+  }
+  if (day && !day.status) {
+    const date = formatDate(day.date!);
+    found.push(
+      { label: 'Résumer la veille', question: `Fais le point du soir du ${before(day.date!)}.` },
+      { label: 'Estimation de ce jour', question: `Quelle est l’estimation pour le ${date} ?` },
+    );
+  } else if (day) found.push(WEEK, TOMORROW);
+  else if (blocks.some((b) => b.kind === 'compare')) found.push(TOMORROW);
+  return found;
+}
 const TOOLS: Record<string, string> = {
   operations: 'lignes',
   summary: 'totaux',
@@ -211,7 +335,7 @@ const size = computed(() => {
   if ($q.screen.lt.sm) return '';
   return expanded.value
     ? `position: fixed; top: 0; right: 0; bottom: 0; width: min(${width.value}px, 100vw)`
-    : 'width: 360px; height: 500px; max-height: 80vh';
+    : 'width: 360px; height: 620px; max-height: 85vh';
 });
 // Ni lien ni image : un libellé piégé ne doit pas faire sortir de données par la réponse.
 const md = new MarkdownIt({ breaks: true }).disable(['link', 'autolink', 'image']);
@@ -279,11 +403,176 @@ watch([() => turns.value.length, opened], async () => {
 .poignee:is(:hover, :focus-visible) {
   background: var(--q-primary);
 }
+.entete {
+  background: var(--q-primary);
+  color: #fff;
+}
+.entete :deep(.q-btn) {
+  font-size: 12px;
+}
+.sous-titre {
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  opacity: 0.8;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--q-primary);
+  color: #fff;
+}
+.avatar.grand {
+  display: inline-grid;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  font-size: 26px;
+}
+.entete-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--q-primary);
+  font-size: 18px;
+}
+.fil {
+  background: #eae8f0;
+}
+.pied {
+  background: var(--card);
+  border-top: 1px solid var(--rule);
+}
+.accueil {
+  min-height: 100%;
+}
+.bonjour {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-top: 12px;
+}
+.discret {
+  color: var(--stone);
+  font-size: 0.75rem;
+}
+.tuiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.tuile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  text-align: left;
+  padding: 12px;
+  border: 1px solid #d8d4e2;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: 0 4px 14px rgb(42 28 48 / 8%);
+  font: inherit;
+  cursor: pointer;
+}
+.tuile:hover {
+  border-color: var(--q-primary);
+}
+.bulle {
+  padding: 10px 14px;
+  overflow-wrap: anywhere;
+}
+.moi {
+  margin: 0 0 14px auto;
+  max-width: 82%;
+  width: fit-content;
+  text-align: right;
+}
+.moi .bulle {
+  background: var(--q-primary);
+  color: #fff;
+  border-radius: 18px 18px 4px;
+  text-align: left;
+  white-space: pre-wrap;
+}
+time {
+  display: block;
+  color: var(--stone);
+  font-size: 0.6875rem;
+}
+.lui {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.colonne {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.colonne > :deep(.cartes) {
+  align-self: stretch;
+}
+.lui .bulle {
+  background: var(--card);
+  border-radius: 4px 18px 18px;
+  box-shadow: 0 1px 2px rgb(42 28 48 / 14%);
+  max-width: 100%;
+}
+.sources,
+.suites,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid #d8d4e2;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--q-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.suite {
+  border: 1.5px solid var(--q-primary);
+  border-radius: 99px;
+  background: none;
+  color: var(--q-primary);
+  padding: 5px 12px;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.suite:hover {
+  background: var(--card);
+}
+.actions {
+  color: var(--stone);
+}
 .reponse {
   overflow-x: auto;
 }
 .reponse :deep(:is(p, ul, ol, table)) {
   margin: 0 0 8px;
+}
+.reponse :deep(> :last-child) {
+  margin-bottom: 0;
 }
 .reponse :deep(:is(ul, ol)) {
   padding-left: 20px;

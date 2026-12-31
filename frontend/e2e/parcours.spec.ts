@@ -671,3 +671,27 @@ test('P27 arrêter une question et la dicter', async ({ page }) => {
   await expect(fenetre.getByLabel('Votre question')).toHaveValue('ventes du jour');
   await expect(fenetre.getByRole('alert')).toBeHidden();
 });
+
+test('P30 le point du soir montre ses cartes et propose la suite', async ({ page }) => {
+  await connecter(page, 'admin');
+  await page.getByLabel('Ouvrir l’assistant').click();
+  const fenetre = page.getByRole('dialog', { name: 'Assistant' });
+  await fenetre.getByText('Point du soir').click();
+
+  // Préparées par le serveur : présentes même quand l'assistant est simulé.
+  await expect(fenetre.getByRole('region', { name: /^Journée du/ })).toBeVisible();
+  await expect(fenetre.getByRole('region', { name: 'À vérifier' })).toBeVisible();
+
+  await fenetre
+    .getByRole('button', { name: 'Résumer la veille' })
+    .or(fenetre.getByRole('button', { name: 'Et la semaine ?' }))
+    .click();
+  await expect(fenetre.getByText('Réponse simulée')).toHaveCount(2);
+
+  // Après un rechargement, les cartes reviennent avec la conversation.
+  await page.reload();
+  await page.getByLabel('Ouvrir l’assistant').click();
+  await fenetre.getByLabel('Mes conversations').click();
+  await fenetre.getByText('Fais le point du soir').first().click();
+  await expect(fenetre.getByRole('region', { name: 'À vérifier' }).first()).toBeVisible();
+});

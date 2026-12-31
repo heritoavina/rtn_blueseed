@@ -35,7 +35,9 @@ export class ToolTokenStore {
 
   record(token: string, blocks: DataBlock[]) {
     const data = this.tokens.get(this.secrets.fingerprint(token))?.data;
-    data?.push(...blocks.slice(0, MAX_BLOCKS - data.length));
+    data?.push(...blocks);
+    // Au-delà du plafond, les consultations les plus récentes restent : la réponse s'appuie dessus.
+    data?.splice(0, data.length - MAX_BLOCKS);
   }
 
   /** Les chiffres retenus pour cette question. */
