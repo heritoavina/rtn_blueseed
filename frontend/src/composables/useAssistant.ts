@@ -15,7 +15,7 @@ export function useAssistant() {
     const message = draft.value.trim();
     if (!message || waiting.value) return;
     const replaced = replace ? turns.value.splice(-2) : [];
-    turns.value.push({ role: 'user', text: message });
+    turns.value.push({ role: 'user', text: message, at: Date.now() });
     draft.value = '';
     error.value = '';
     waiting.value = true;
@@ -26,6 +26,7 @@ export function useAssistant() {
       conversationId.value = reply.conversationId ?? conversationId.value;
       turns.value.push({
         role: 'assistant',
+        at: Date.now(),
         text: reply.answer,
         sources: reply.sources,
         data: reply.data ?? [],

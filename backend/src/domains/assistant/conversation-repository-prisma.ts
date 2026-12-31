@@ -21,11 +21,17 @@ export class ConversationRepositoryPrisma {
     // shortcut: recherche en mémoire, une requête par conversation ; en SQL si la lenteur se voit.
     const found = [];
     for (const { id, title, updatedAt } of rows) {
+      const messages = await this.messages(id);
       const inside =
         !search ||
         matchesText(title, search) ||
-        (await this.messages(id)).some((m) => matchesText(m.text, search));
-      if (inside) found.push({ id, title, updatedAt: Number(updatedAt) });
+        messages.some((m) => matchesText(m.text, search));
+      const preview = (messages.at(-1)?.text ?? '')
+        .replace(/[*#|_`]/g, '')
+        .replace(/\s+/g, ' ')
+        .slice(0, 80);
+      if (inside)
+        found.push({ id, title, updatedAt: Number(updatedAt), preview });
     }
     return found;
   }

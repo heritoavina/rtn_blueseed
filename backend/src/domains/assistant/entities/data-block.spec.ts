@@ -13,10 +13,25 @@ describe('chiffres montrés dans la discussion', () => {
     expect(block!.rows).toEqual([{ label: 'Dépenses', ...totals }]);
   });
 
-  it('ne montre rien pour une journée absente ou un autre outil', () => {
+  it('compare la période récente à l’ancienne, quel que soit l’ordre', () => {
+    const side = (from: string, income: number) => ({
+      period: { from, to: from },
+      totals: { ...totals, income },
+      rows: [],
+    });
+    const [block] = dataBlocks(
+      'compare',
+      { a: side('2026-12-28', 110), b: side('2026-12-21', 100) },
+      new Map(),
+    );
+    expect(block!.previous!.income).toBe(100);
+    expect(block!.change!.income).toBe(10);
+  });
+
+  it('signale une journée absente, et rien pour un autre outil', () => {
     expect(
-      dataBlocks('day', { date: '2026-12-01', day: null }, new Map()),
-    ).toEqual([]);
+      dataBlocks('day', { date: '2026-12-01', day: null }, new Map())[0],
+    ).toMatchObject({ kind: 'day', status: null });
     expect(dataBlocks('reference', {}, new Map())).toEqual([]);
   });
 });
